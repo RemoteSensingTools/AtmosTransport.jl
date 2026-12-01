@@ -99,17 +99,17 @@ end
 function _install_observation_sampler!(output::RunSnapshotOutput, output_cfg::AbstractDict,
                                        partition::AbstractOutputPartition, state, grid;
                                        cfg, binary_paths, halo_width::Integer, has_humidity::Bool,
-                                       offset_seconds::Real = 0.0, span_seconds::Real = Inf)
+                                       offset_seconds::Real = 0.0, span_seconds::Real = Inf, gravity_law = nothing)
     spec = observation_output_spec(output_cfg; partition)
     sampler = _build_sampler(spec, state, grid; cfg, binary_paths, halo_width, has_humidity,
-                             offset_seconds, span_seconds)
+                             offset_seconds, span_seconds, gravity_law)
     output.observations = sampler
     return sampler
 end
 
 _build_sampler(::NoObservationOutput, state, grid; kwargs...) = NoObservationSampler()
 function _build_sampler(spec::ObservationOutputSpec, state, grid; cfg, binary_paths, halo_width,
-                        has_humidity, offset_seconds, span_seconds)
+                        has_humidity, offset_seconds, span_seconds, gravity_law = nothing)
     origin = _observation_time_origin(spec, cfg)
     _check_origin_against_binaries(origin, binary_paths)
     for mode in (SoundingMode(), SiteMode())
@@ -122,7 +122,8 @@ function _build_sampler(spec::ObservationOutputSpec, state, grid; cfg, binary_pa
     @info "observation sampling window: $(origin + Millisecond(round(Int, 1000 * window_seconds[1]))) " *
           "to $(origin + Millisecond(round(Int, 1000 * window_seconds[2]))) UTC"
     terrain = _observation_terrain(spec.placement, grid.horizontal)
-    return build_observation_sampler(spec, state, grid; origin, window_seconds, halo_width, terrain, has_humidity)
+    gravity_kw = gravity_law === nothing ? (;) : (; gravity_law)
+    return build_observation_sampler(spec, state, grid; origin, window_seconds, halo_width, terrain, has_humidity, gravity_kw...)
 end
 
 # Where the sampler's boundary humidity comes from (`_boundary_humidity`).

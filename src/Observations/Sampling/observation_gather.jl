@@ -222,6 +222,12 @@ end
 
 # -- host reconstruction ----------------------------------------------------
 
+_layer_g(g::Real, k) = Float64(g)
+_layer_g(g::AbstractVector, k) = Float64(g[k])
+_check_gravity_levels(g::Real, n) = nothing
+_check_gravity_levels(g::AbstractVector, n) = length(g) == n ||
+    throw(DimensionMismatch("gravity profile length must match air column"))
+
 """
     interface_pressures!(p_half, air_column, area, g, p_top)
 
@@ -230,15 +236,15 @@ Interface pressures (Pa) from a column of air mass per cell (kg), top down:
 state this is the dry partial pressure.
 """
 function interface_pressures!(p_half::AbstractVector{Float64}, air_column::AbstractVector,
-                              area::Real, g::Real, p_top::Real)
+                              area::Real, g, p_top::Real)
     nlevel = length(air_column)
     length(p_half) == nlevel + 1 || throw(DimensionMismatch(
         "p_half needs $(nlevel + 1) entries for $(nlevel) layers; got $(length(p_half))"))
-    g_over_a = Float64(g) / Float64(area)
+    _check_gravity_levels(g, nlevel)
     p = Float64(p_top)
     @inbounds p_half[1] = p
     @inbounds for k in 1:nlevel
-        p += Float64(air_column[k]) * g_over_a
+        p += Float64(air_column[k]) * (_layer_g(g, k) / Float64(area))
         p_half[k + 1] = p
     end
     return p_half
@@ -256,20 +262,20 @@ weight of the moist air `m[k]/(1 − q[k])` (see `TotalFromHumidity`). Every
 undershoot) are used as they are.
 """
 function total_interface_pressures!(p_half::AbstractVector{Float64}, air_column::AbstractVector,
-                                    humidity_column::AbstractVector, area::Real, g::Real, p_top::Real)
+                                    humidity_column::AbstractVector, area::Real, g, p_top::Real)
     nlevel = length(air_column)
     length(p_half) == nlevel + 1 || throw(DimensionMismatch(
         "p_half needs $(nlevel + 1) entries for $(nlevel) layers; got $(length(p_half))"))
     length(humidity_column) == nlevel || throw(DimensionMismatch(
         "the humidity column has $(length(humidity_column)) layers; the air column has $(nlevel)"))
-    g_over_a = Float64(g) / Float64(area)
+    _check_gravity_levels(g, nlevel)
     p = Float64(p_top)
     @inbounds p_half[1] = p
     @inbounds for k in 1:nlevel
         q = Float64(humidity_column[k])
         isfinite(q) && q < 1 || throw(ArgumentError(
             "specific humidity must be finite and below 1 kg/kg; layer $(k) has $(q)"))
-        p += Float64(air_column[k]) * g_over_a / (1 - q)
+        p += Float64(air_column[k]) * (_layer_g(g, k) / Float64(area)) / (1 - q)
         p_half[k + 1] = p
     end
     return p_half
@@ -372,18 +378,19 @@ temperature. A non-positive or non-monotone pressure gives an infinite height
 from that layer upward.
 """
 function layer_heights_agl!(z_half::AbstractVector{Float64}, p_half::AbstractVector{Float64},
-                            temperature::AbstractLayerTemperature, g::Real;
+                            temperature::AbstractLayerTemperature, g;
                             R_dry::Float64 = R_DRY_AIR)
     nlevel = length(p_half) - 1
     length(z_half) == nlevel + 1 || throw(DimensionMismatch(
         "z_half needs $(nlevel + 1) entries; got $(length(z_half))"))
+    _check_gravity_levels(g, nlevel)
     _check_layer_temperature(temperature, nlevel)
     z = 0.0
     @inbounds z_half[nlevel + 1] = z
     @inbounds for k in nlevel:-1:1
         if isfinite(z) && p_half[k] > 0 && p_half[k + 1] >= p_half[k]
             T = layer_temperature(temperature, k, z)
-            z += R_dry * T / Float64(g) * log(p_half[k + 1] / p_half[k])
+            z += R_dry * T / _layer_g(g, k) * log(p_half[k + 1] / p_half[k])
         else
             z = Inf
         end
@@ -463,7 +470,7 @@ point observations both choose their layers with this function.
 """
 function sample_column_layer!(column::PlacementColumn, p_half::AbstractVector{Float64},
                               z_half::AbstractVector{Float64}, placement::VerticalPlacement,
-                              air_column::AbstractVector, area::Real, g::Real, p_top::Real,
+                              air_column::AbstractVector, area::Real, g, p_top::Real,
                               temperature::AbstractLayerTemperature, basis::AbstractPressureBasis,
                               mass_basis::AbstractMassBasis)
     interface_pressures!(p_half, air_column, area, g, p_top)

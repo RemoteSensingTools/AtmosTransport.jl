@@ -1125,6 +1125,7 @@ function parse_transport_header(raw_bytes::Vector{UInt8};
     omega_fidelity = parse_omega_fidelity_header(hdr)
     column_closure = parse_column_closure_header(hdr, nwindow)
     raw_header = Dict{String, Any}(String(k) => v for (k, v) in pairs(hdr))
+    haskey(raw_header, "transport_gravity") && transport_gravity(raw_header, nlevel)
     flux_construction = parse_flux_construction_header(raw_header, format_version)
 
     return TransportBinaryHeader(

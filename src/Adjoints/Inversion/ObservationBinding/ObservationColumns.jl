@@ -63,25 +63,25 @@ cell, k = 1 at the top) of the sampled state and the cell area ``A``:
 `mass_basis` is the basis of the air mass (`DryBasis()`, the default of
 transport binaries, or `MoistBasis()`).
 """
-struct CSObservationColumnMet{T, Q, B <: AbstractMassBasis}
+struct CSObservationColumnMet{T, Q, B <: AbstractMassBasis, G}
     p_top::Float64
-    gravity::Float64
+    gravity::G
     temperature::T
     humidity::Q
     mass_basis::B
 end
 
-function CSObservationColumnMet(; p_top::Real, gravity::Real = STANDARD_GRAVITY,
+function CSObservationColumnMet(; p_top::Real, gravity::Union{Real,WGS84LevelGravity} = STANDARD_GRAVITY,
                                 temperature = DEFAULT_OBSERVATION_LAYER_TEMPERATURE_KELVIN,
                                 humidity = nothing, mass_basis::AbstractMassBasis = DryBasis())
     isfinite(p_top) && p_top >= 0 || throw(ArgumentError(
         "CSObservationColumnMet p_top must be a finite pressure >= 0 Pa, got $p_top"))
-    isfinite(gravity) && gravity > 0 || throw(ArgumentError(
+    gravity isa WGS84LevelGravity || (isfinite(gravity) && gravity > 0) || throw(ArgumentError(
         "CSObservationColumnMet gravity must be finite and positive, got $gravity"))
     t = _layer_temperature_source(temperature)
     _check_temperature_source(t)
     _check_humidity_source(humidity)
-    return CSObservationColumnMet(Float64(p_top), Float64(gravity), t, humidity, mass_basis)
+    return CSObservationColumnMet(Float64(p_top), gravity isa Real ? Float64(gravity) : gravity, t, humidity, mass_basis)
 end
 
 function _layer_temperature_source(kelvin::Real)
@@ -196,6 +196,12 @@ function _host_column(panels::NTuple{6}, p::Int, i::Int, j::Int, mesh::CubedSphe
     return vec(Array(a[ii:ii, jj:jj, :]))
 end
 
+_objective_gravity(g::Real, obj, mesh) = g
+function _objective_gravity(law::WGS84LevelGravity, obj, mesh)
+    xyz = _cell_center_xyz(cs_definition(mesh), mesh.Nc, obj.i, obj.j, obj.panel, Float64)
+    return column_gravity(law, asind(xyz[3] / sqrt(sum(abs2, xyz))))
+end
+
 _step_panels(panels::NTuple{6}, ::Int) = panels
 _step_panels(steps::AbstractVector{<:NTuple{6}}, step::Int) = steps[step]
 
@@ -221,7 +227,7 @@ function _placed_level(obj::CSPlacedPointObjective, step::Int, panels_m, mesh::C
     end
     p_half = Vector{Float64}(undef, nlevel + 1)
     z_half = Vector{Float64}(undef, nlevel + 1)
-    return sample_column_layer!(column, p_half, z_half, obj.placement, air, obj.area, met.gravity,
+    return sample_column_layer!(column, p_half, z_half, obj.placement, air, obj.area, _objective_gravity(met.gravity, obj, mesh),
                                 met.p_top, _column_temperature(met.temperature, step, obj, mesh),
                                 obj.pressure_basis, met.mass_basis)
 end
@@ -275,7 +281,7 @@ function _sample_objective(obj::CSRetrievalColumnObjective, step::Int, panels_rm
     humidity = needs_column_humidity(obj.pressure_basis, met.mass_basis) ?
         _host_column(_step_panels(met.humidity, step), obj.panel, obj.i, obj.j, mesh) : Float64[]
     p_half = placement_pressures!(Vector{Float64}(undef, nz + 1), obj.pressure_basis, met.mass_basis, air,
-                                  humidity, obj.area, met.gravity, met.p_top)
+                                  humidity, obj.area, _objective_gravity(met.gravity, obj, mesh), met.p_top)
     s = Vector{Float64}(undef, nz + 1)
     H = retrieval_column_weights!(Vector{Float64}(undef, nz), s, p_half, air, obj.retrieval)
     floor = Float64(_objective_mass_floor(FT))
