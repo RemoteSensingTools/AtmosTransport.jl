@@ -14,6 +14,9 @@ _supports_gchp_vdiff(
 
 function binary_dry_mass_target(reader::TransportBinaryReader)
     raw = reader.header.raw_header
+    if get(raw, "transport_gravity", "constant") == "wgs84_level"
+        return (ps_dry_pa = nothing, source = :gravity_target_kg, pinned = true)
+    end
     label = basename(reader.path)
     enabled = dry_mass_pin_enabled(raw, label)
     recorded = get(raw, "mass_fix_target_ps_dry_pa", nothing)
@@ -75,6 +78,9 @@ function binary_capabilities(reader::TransportBinaryReader)
         cmfmc_cloud_base = has_cmfmc_cloud_base(reader),
         surface_pressure = :ps in hdr.payload_sections,
         humidity         = has_qv_endpoints(reader),
+        gravity_signature = (model = get(raw, "transport_gravity", "constant"),
+                             heights_m = get(raw, "gravity_level_heights_m", nothing),
+                             target_kg = get(raw, "gravity_target_kg", nothing)),
         mass_basis       = hdr.mass_basis,
         surface_pressure_basis = surface_pressure_basis(reader),
         grid_type        = grid_type(hdr),

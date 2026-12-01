@@ -347,6 +347,7 @@ files = [
     "core/test_cs_face_fluxes.jl",
     "core/test_ll_to_cs_regrid_script.jl",
     "core/test_cs_binary_coarsener.jl",
+    "core/test_cs_variable_gravity.jl",
 ]
 paths = [
     "src/Preprocessing/**",

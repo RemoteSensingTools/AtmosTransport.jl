@@ -684,7 +684,7 @@ cell `area` (m²), gravity `g`, the model-top pressure `p_top` and, for
 [`TotalFromHumidity`](@ref) on a dry basis, `column.humidity`.
 """
 function column_layer!(column::PlacementColumn, placement::VerticalPlacement, z_half::AbstractVector,
-                       air_column::AbstractVector, area::Real, g::Real, p_top::Real,
+                       air_column::AbstractVector, area::Real, g, p_top::Real,
                        basis::AbstractPressureBasis, mass_basis::AbstractMassBasis)
     placement.method == VERTICAL_PLACEMENT_CODES.pressure || return placement_layer(placement, z_half, column.p_half)
     placement_pressures!(column.p_half, basis, mass_basis, air_column, column.humidity, area, g, p_top)

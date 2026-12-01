@@ -63,6 +63,7 @@ const PAGES = [
             "preprocessing/unified_binary_generation.md",
             "preprocessing/spectral_era5.md",
             "preprocessing/tm5_spectral_fluxes.md",
+            "preprocessing/variable_gravity_experiment.md",
             "preprocessing/geos_native_cs.md",
             "preprocessing/regridding.md",
             "preprocessing/conventions.md",

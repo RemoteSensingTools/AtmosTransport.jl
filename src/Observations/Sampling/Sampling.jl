@@ -14,6 +14,7 @@ using KernelAbstractions: @kernel, @index, get_backend, synchronize, CPU as KA_C
 
 using ...ConfigChecks: config_bool as _config_bool, check_known_keys as _check_known_keys
 
+using ...Parameters: WGS84LevelGravity, column_gravity
 using ...Parameters: DEFAULT_OBSERVATION_LAYER_TEMPERATURE_KELVIN, R_DRY_AIR, STANDARD_LAPSE_RATE,
                      STANDARD_TROPOPAUSE_TEMPERATURE, VIRTUAL_TEMPERATURE_FACTOR
 import ...expand_data_path
