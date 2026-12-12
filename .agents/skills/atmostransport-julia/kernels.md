@@ -3,8 +3,8 @@
 Kernels are KernelAbstractions `@kernel` functions that run unchanged on the host and on
 CUDA, ROCm and Metal devices. How the model launches them is described in
 `docs/src/concepts/architecture.md`; the helpers are in `src/Architectures.jl`. The loop
-order, the source-and-destination rule for sweeps and the backend dispatch rule are in
-`CLAUDE.md`.
+order is in the root `AGENTS.md`, the source-and-destination rule for sweeps in
+`src/Operators/Advection/AGENTS.md`, and the backend dispatch rule in `src/AGENTS.md`.
 
 For KernelAbstractions, CUDA.jl, AMDGPU.jl and Metal.jl, read the current package
 documentation instead of recalling an API, and measure before claiming that a change is

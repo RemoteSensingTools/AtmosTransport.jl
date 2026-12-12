@@ -1,8 +1,8 @@
 # Tests and checks
 
 The tiers, topics, the quick gate, the golden outputs and the CI policy are in
-`test/README.md` and `test/golden/README.md`; `CLAUDE.md` has the rules for observing state
-and for refactors.
+`test/README.md` and `test/golden/README.md`; `test/AGENTS.md` has the rules for observing
+state and for refactors.
 
 ## What a test is for
 
