@@ -27,7 +27,7 @@
 #   6. Calls `_tm5_solve_column!` with the column's ledger carries
 #      (`ledger_carry[cell..., :]`, one per tracer; see `_ledger_deposit`).
 #
-# CLAUDE.md gotcha: the kernel uses `@view` for per-column slices
+# The kernel uses `@view` for per-column slices
 # because KA + CUDA tolerate SubArrays here — the surrounding
 # kernel body is non-trivial.  No allocation inside the kernel
 # (mandatory for GPU correctness).

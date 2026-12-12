@@ -35,6 +35,16 @@ const MAINTAINED_DOCUMENTS = let
         "README.md" in files && push!(documents, joinpath(root, "README.md"))
     end
 
+    # Agent instructions (AGENTS.md outside hidden folders) and the project skills.
+    for (root, subdirs, files) in walkdir(REPOSITORY_ROOT)
+        filter!(s -> !startswith(s, ".") && s != "node_modules", subdirs)
+        "AGENTS.md" in files && push!(documents, joinpath(root, "AGENTS.md"))
+    end
+    for (root, _, files) in walkdir(joinpath(REPOSITORY_ROOT, ".agents", "skills"))
+        append!(documents,
+                joinpath.(Ref(root), filter(file -> endswith(file, ".md"), files)))
+    end
+
     sort!(unique!(documents))
 end
 

@@ -127,8 +127,7 @@ This ensures:
   mass is conserved. Only the tracer distribution is limited.
 
 The gamma clamping should ideally not be needed if CFL < 1 via the
-subcycling pilot. It's a safety net for preprocessing flux-inconsistency
-(see CLAUDE.md: clamps should ideally not be needed).
+subcycling pilot. It's a safety net for preprocessing flux-inconsistency.
 """
 @inline function _gamma_clamped_x_flux(F::FT, m_donor::FT, rm_donor::FT) where FT
     m_donor > zero(FT) || return zero(FT)
