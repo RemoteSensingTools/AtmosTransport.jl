@@ -6,7 +6,7 @@ MERRA-2 meteorology, with mass-conserving advection, convection, and
 boundary-layer diffusion. KernelAbstractions provides CPU/GPU portability.
 
 This file holds the repository-wide rules for every coding agent. Each
-`CLAUDE.md` only imports the `AGENTS.md` beside it.
+`CLAUDE.md` is a symlink to the `AGENTS.md` beside it.
 
 ## Directory Instructions
 

@@ -1,5 +1,5 @@
 # Agent instruction files (see CONTRIBUTING.md, Agent Instructions): every
-# AGENTS.md has a sibling CLAUDE.md that only imports it, the root AGENTS.md
+# AGENTS.md has a sibling CLAUDE.md with the same text, the root AGENTS.md
 # indexes every nested one, the AGENTS.md chain Codex reads stays under its byte
 # cap, and the project skills live in .agents/skills with .claude/skills
 # serving the same files.
@@ -9,9 +9,8 @@ using .RepositoryFiles: folders_with
 
 const REPOSITORY_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const AGENTS_FILE = "AGENTS.md"
+# A symlink to the AGENTS.md beside it, or a copy where symlinks are not checked out.
 const CLAUDE_FILE = "CLAUDE.md"
-# The whole non-comment content of a CLAUDE.md.
-const CLAUDE_IMPORT = "@AGENTS.md"
 # The section of the root AGENTS.md that indexes the nested files (a whole line).
 const INDEX_HEADING = "## Directory Instructions"
 # A Markdown heading of level 1 or 2, which ends the index section.
@@ -30,8 +29,6 @@ const SKILLS_FOLDER = joinpath(".agents", "skills")
 const CLAUDE_SKILLS_FOLDER = joinpath(".claude", "skills")
 # Skill names: lowercase words joined by hyphens, equal to the folder name.
 const SKILL_NAME = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
-
-without_html_comments(text) = strip(replace(text, r"<!--.*?-->"s => ""))
 
 "Folders of the AGENTS.md files linked from the root file's index section."
 function indexed_folders(root_agents::AbstractString)
@@ -75,12 +72,23 @@ end
 const AGENTS_FOLDERS = folders_with(REPOSITORY_ROOT, AGENTS_FILE)
 const ROOT_AGENTS = joinpath(REPOSITORY_ROOT, AGENTS_FILE)
 
-@testset "each AGENTS.md has a CLAUDE.md that only imports it" begin
+@testset "each AGENTS.md has a CLAUDE.md serving the same text" begin
     @test "." in AGENTS_FOLDERS
     @test folders_with(REPOSITORY_ROOT, CLAUDE_FILE) == AGENTS_FOLDERS
     for folder in AGENTS_FOLDERS
         claude = joinpath(REPOSITORY_ROOT, folder, CLAUDE_FILE)
-        @test isfile(claude) && without_html_comments(read(claude, String)) == CLAUDE_IMPORT
+        agents = joinpath(REPOSITORY_ROOT, folder, AGENTS_FILE)
+        # Content, not `islink`: checkouts without symlinks hold a copy.
+        same = isfile(claude) && read(claude) == read(agents)
+        if !same
+            # With `core.symlinks=false` git writes the link target as plain text.
+            as_text = isfile(claude) && read(claude, String) == AGENTS_FILE
+            @error "$(joinpath(folder, CLAUDE_FILE)) must be a symlink to the " *
+                   "$AGENTS_FILE beside it" *
+                   (as_text ? "; it holds the link target as text: clone with " *
+                              "`git clone -c core.symlinks=true`" : "")
+        end
+        @test same
     end
 end
 

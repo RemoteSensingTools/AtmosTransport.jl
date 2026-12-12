@@ -184,14 +184,16 @@ Instructions for coding agents live in `AGENTS.md` files.
 index of the folders with their own `AGENTS.md`, which an agent reads before
 editing anything under that folder; a deeper file adds to the shallower ones
 and may refine but never relax the root rules. Each `AGENTS.md` has a sibling
-`CLAUDE.md` whose only content, apart from HTML comments, is the line
-`@AGENTS.md`, so Claude Code, which reads `CLAUDE.md`, loads the same text.
+`CLAUDE.md` that is a symlink to it, so Claude Code, which reads `CLAUDE.md`,
+loads the same text. (An `@AGENTS.md` import does not work here: Claude Code
+resolves the imports of the `CLAUDE.md` files above its working folder against
+that folder, so a session started in `src/` would miss the root rules.)
 The project skill for writing Julia here is in
 [`.agents/skills/atmostransport-julia/`](.agents/skills/atmostransport-julia/SKILL.md);
 `.claude/skills` is a symlink to `.agents/skills`. On Windows, clone with
 `git clone -c core.symlinks=true` (Developer Mode or an administrator shell),
-or `.claude/skills` is checked out as a plain text file and Claude Code finds
-no skills.
+or these symlinks are checked out as plain text files holding the link target,
+and Claude Code finds no skills and no instructions.
 
 To add rules for a folder:
 
@@ -199,14 +201,14 @@ To add rules for a folder:
    a pointer to the README sections that hold its further invariants (do not
    copy README content). Keep it short; rules that apply everywhere belong in
    the root file.
-2. Add `<folder>/CLAUDE.md` with the single line `@AGENTS.md`.
+2. Add `<folder>/CLAUDE.md` as a symlink: `ln -s AGENTS.md <folder>/CLAUDE.md`.
 3. Add a row for the folder to the index table in the root `AGENTS.md`.
 
 [`test/core/test_agent_instructions.jl`](test/core/test_agent_instructions.jl)
-checks the pairs, the index, the size limits (the chain of `AGENTS.md` files
-from the root to any folder stays below Codex's 32 KiB default, the root file
-at most 200 lines) and that `.claude/skills` serves the same skill files as
-`.agents/skills`.
+checks that each `CLAUDE.md` serves the text of its `AGENTS.md`, the index,
+the size limits (the chain of `AGENTS.md` files from the root to any folder
+stays below Codex's 32 KiB default, the root file at most 200 lines) and that
+`.claude/skills` serves the same skill files as `.agents/skills`.
 
 ## Submitting Changes
 
