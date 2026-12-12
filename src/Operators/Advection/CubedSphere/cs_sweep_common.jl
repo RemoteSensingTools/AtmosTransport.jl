@@ -126,8 +126,12 @@ This ensures:
 - Mass update `m_new = m + F_west − F_east` is EXACT (unclamped), so total
   mass is conserved. Only the tracer distribution is limited.
 
-The gamma clamping should ideally not be needed if CFL < 1 via the
-subcycling pilot. It's a safety net for preprocessing flux-inconsistency.
+With the palindrome subcycle count (`_cs_static_palindrome_subcycle_count`,
+or the binary's own count, which `[advection] check_binary_cfl = true` checks
+against it) |F|/m_donor normally stays ≤ 1 and the clamp is a no-op. It is a
+safety net for cells where it does not: donor mass that falls during the
+palindrome below the budget's reference `min(m, m_end)`, or fluxes
+inconsistent with the stored mass.
 """
 @inline function _gamma_clamped_x_flux(F::FT, m_donor::FT, rm_donor::FT) where FT
     m_donor > zero(FT) || return zero(FT)

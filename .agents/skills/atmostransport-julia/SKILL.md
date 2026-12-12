@@ -35,9 +35,9 @@ written. The files next to this one hold the details; read the one a task touche
    that adds small increments to large values or sums many terms.
 7. **Docstrings follow the Julia manual.** See `docstrings.md`. Apply it to docstrings you
    write or touch; do not rewrite a file for it.
-8. **Physics is documented in the manual first (root `AGENTS.md`) and summarized in the
-   docstring:** equations with defined symbols, the reference, and the differences from TM5
-   or GCHP.
+8. **Physics is documented in the manual first (rule in the root `AGENTS.md`) and
+   summarized in the docstring:** equations with defined symbols, the reference, and the
+   differences from TM5 or GCHP.
 9. **Comments say what is true now**, not how the code came to be. See `style.md`.
 10. **`@inbounds` is earned, not added by reflex.** See `style.md`.
 11. **Fail fast.** Reject bad input with a clear error before any state changes.

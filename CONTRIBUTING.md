@@ -162,26 +162,20 @@ the full picture.
 
 ## Adding a New Physics Operator
 
-- **New advection scheme:** add the type in
-  `src/Operators/Advection/Reconstruction/schemes.jl`, wire its reconstruction
-  in `Reconstruction/reconstruction.jl`, and follow the sweep path from the
-  `apply!` methods in `Structured/strang_apply.jl`;
+- **New advection scheme:** the steps are in
+  [`src/Operators/Advection/AGENTS.md`](src/Operators/Advection/AGENTS.md);
   [`src/Operators/Advection/README.md`](src/Operators/Advection/README.md)
   maps the files.
 - **New operator family member** (convection, diffusion, surface flux,
-  chemistry): subtype the family's abstract type and implement
-  `apply!(state, forcing, grid, op, dt; workspace)`, where the forcing
-  argument is family-specific (for example `ConvectionForcing` for
-  convection). A new family ships a `No<Operator>` default and is wired
-  through `TransportModel`.
+  chemistry) or new family: the steps are in
+  [`src/Operators/AGENTS.md`](src/Operators/AGENTS.md).
 - **Adjoint** (for 4D-Var and footprints): the per-operator reverse kernels
   live in `src/Adjoints/`; see [`src/Adjoints/README.md`](src/Adjoints/README.md).
 
 Test what applies to the operator: transport operators keep a uniform mixing
 ratio uniform and conserve mass; sources and sinks (emissions, decay) match
 their analytic budget; operators with a reverse kernel pass the adjoint
-identity test; and CPU and GPU results agree. For a new family, also test
-that the default path is bit-identical to the explicit no-op path.
+identity test; and CPU and GPU results agree.
 
 ## Agent Instructions
 
@@ -189,11 +183,15 @@ Instructions for coding agents live in `AGENTS.md` files.
 [`AGENTS.md`](AGENTS.md) at the root holds the repository-wide rules and an
 index of the folders with their own `AGENTS.md`, which an agent reads before
 editing anything under that folder; a deeper file adds to the shallower ones
-and takes precedence on conflict. Each `AGENTS.md` has a sibling `CLAUDE.md`
-whose only content, apart from HTML comments, is the line `@AGENTS.md`, so
-Claude Code, which reads `CLAUDE.md`, loads the same text. The project skill for writing Julia here is
-in [`.agents/skills/atmostransport-julia/`](.agents/skills/atmostransport-julia/SKILL.md);
-`.claude/skills` is a symlink to `.agents/skills`.
+and may refine but never relax the root rules. Each `AGENTS.md` has a sibling
+`CLAUDE.md` whose only content, apart from HTML comments, is the line
+`@AGENTS.md`, so Claude Code, which reads `CLAUDE.md`, loads the same text.
+The project skill for writing Julia here is in
+[`.agents/skills/atmostransport-julia/`](.agents/skills/atmostransport-julia/SKILL.md);
+`.claude/skills` is a symlink to `.agents/skills`. On Windows, clone with
+`git clone -c core.symlinks=true` (Developer Mode or an administrator shell),
+or `.claude/skills` is checked out as a plain text file and Claude Code finds
+no skills.
 
 To add rules for a folder:
 
@@ -207,7 +205,8 @@ To add rules for a folder:
 [`test/core/test_agent_instructions.jl`](test/core/test_agent_instructions.jl)
 checks the pairs, the index, the size limits (the chain of `AGENTS.md` files
 from the root to any folder stays below Codex's 32 KiB default, the root file
-at most 200 lines) and the skill layout.
+at most 200 lines) and that `.claude/skills` serves the same skill files as
+`.agents/skills`.
 
 ## Submitting Changes
 

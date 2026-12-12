@@ -43,6 +43,7 @@ __pycache__/
 .env.local
 *.local
 .mcp.json
+
 # Agent skills live in .agents/skills/ (tracked). Claude Code reads them through
 # the tracked symlink .claude/skills -> ../.agents/skills; all other .claude/
 # state is local.

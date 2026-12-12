@@ -27,6 +27,39 @@ Adds to the root `AGENTS.md`; the deeper `AGENTS.md` files under `src/` add to t
   is covered by its parent's); read it before editing the folder. A `.jl` file
   added, renamed or removed changes its file map (`test/core/test_readme_current.jl`).
 
+## Cross-cutting physical contracts
+
+These bind every folder under `src/`: preprocessing writes them, `MetDrivers`
+replays them, and the operators, adjoints and tape rely on them.
+
+- Model levels run top (k = 1) to surface (k = Nz); `cm[k]` is the air-mass
+  flux through the top interface of layer k, positive downward
+  (`cm[1] = cm[Nz+1] = 0`).
+- Transport binaries are dry-basis by default; preprocessing is responsible for
+  carrier-mass conversion and continuity closure.
+- Transport binaries must satisfy explicit-`dm` `cm` closure at write time. If
+  replay or continuity checks fail, regenerate the binary. `cm` is diagnosed
+  from the explicit per-layer air-mass change to the next window
+  (`m_next − m_cur`, per flux application), integrated from `cm[1] = 0`, not
+  from the hybrid `Δb·Σdm` form, so each cell's replay
+  `m_cur − 2n(div_h + cm[k+1] − cm[k]) = m_next` closes to round-off
+  (`MetDrivers.recompute_cm_from_dm_target!`, on the cubed sphere
+  `diagnose_cs_cm!`; `verify_window_continuity`).
+- Cubed-sphere code uses the GEOS file panel convention. Panel connectivity and
+  edge orientation live in `src/Grids/PanelConnectivity.jl`.
+- Adjoint and tape changes that are not meant to change gradients keep them
+  bitwise identical on CPU (Float64 and Float32, one thread):
+  `test/core/test_cs_adjoint_tape_bitwise.jl` runs
+  `test/helpers/cs_adjoint_tape_harness.jl`; its committed digests are checked
+  only on the reference host, so elsewhere A/B with `--record` on main and
+  `--check` on the branch (see `test/README.md`). GPU gradients can differ in
+  the last bits run to run (atomic adds), so bitwise checks run on CPU. This
+  applies to any adjoint kernel or tape change (`*adjoint*` files under
+  `src/Operators`, `src/Models`, `src/Adjoints`, `src/Tape`).
+- Forward and adjoint stay mirrors: if a folder README lists a mirror for a
+  file, change both or state why not; a new operator declares its adjoint
+  support or refusal.
+
 ## Code rules
 
 - Physical constants live in `src/Parameters/PhysicalConstants.jl`; import
@@ -54,5 +87,4 @@ Adds to the root `AGENTS.md`; the deeper `AGENTS.md` files under `src/` add to t
   window/time methods in `src/MetDrivers/AbstractMetDriver.jl`, and add a
   source mapping in `config/met_sources/`.
 
-More in `src/README.md`: Folder Map, Read This First For Common Goals,
-Structure checks; and in each folder's `README.md`.
+More in [`src/README.md`](README.md) and in each folder's `README.md`.

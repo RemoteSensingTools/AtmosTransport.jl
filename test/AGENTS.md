@@ -16,7 +16,7 @@ Adds to the root `AGENTS.md`.
   (`test/core/test_test_groups.jl` checks it). A test that reads `docs/` or
   `*.md` files also belongs to the quick set.
 - The adjoint bitwise harness (`helpers/cs_adjoint_tape_harness.jl`) and its
-  rule: `src/Adjoints/AGENTS.md`.
+  rule: `src/AGENTS.md`, Cross-cutting physical contracts.
 
-More in `test/README.md`: Usage, Quick set, topics, and the quick gate, CI and
-merging, Adding a new test; and in `test/golden/README.md`.
+More in [`test/README.md`](README.md) and
+[`test/golden/README.md`](golden/README.md).

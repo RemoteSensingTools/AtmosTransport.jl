@@ -10,11 +10,9 @@ Adds to `src/AGENTS.md` and the root `AGENTS.md`.
   `Targets/`) -> `GEOS`, `ERA5`, `MERRA2` (folder `Sources/`). The root owns
   only the config entry point, which dispatches to the `process_day` methods
   of the targets (ERA5 spectral) and the sources.
-- Transport binaries are dry-basis by default; preprocessing is responsible for
-  carrier-mass conversion and continuity closure.
 - Preprocessing must Poisson-balance horizontal fluxes before diagnosing `cm`.
-- Transport binaries must satisfy explicit-`dm` `cm` closure at write time. If
-  replay or continuity checks fail, regenerate the binary.
+- Dry-basis binaries and the explicit-`dm` `cm` closure: `src/AGENTS.md`,
+  Cross-cutting physical contracts.
 
 ## Sources
 
@@ -29,5 +27,5 @@ Adds to `src/AGENTS.md` and the root `AGENTS.md`.
 - ERA5 spectral preprocessing pins global-mean `ps`; otherwise raw ERA5
   analysis drifts in total mass.
 
-More in `src/Preprocessing/README.md`: Pipeline, Common Tasks, Invariants;
-and in the README of each stage folder.
+More in [`src/Preprocessing/README.md`](README.md) and in the README of each
+stage folder.

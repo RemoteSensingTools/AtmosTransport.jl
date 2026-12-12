@@ -76,6 +76,7 @@ paths = [
     "test/runtests.jl",
     "test/groups.toml",
     "test/helpers/test_groups.jl",
+    "test/helpers/repository_files.jl",
     "test/structure/**",
     "src/LAYERS.toml",
     "src/AtmosTransport.jl",

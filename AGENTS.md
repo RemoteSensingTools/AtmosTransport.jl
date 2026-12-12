@@ -13,19 +13,20 @@ This file holds the repository-wide rules for every coding agent. Each
 The folders below have their own `AGENTS.md`. Before editing anything under
 one of them, an agent MUST read that folder's file and every listed file
 between the repository root and that folder; agents that do not load nested
-files on their own depend on this list. Deeper files add to shallower ones
-and, on conflict, take precedence over them.
+files on their own depend on this list. Deeper files add to shallower ones;
+they may refine but never relax the root rules, and on any other conflict the
+deeper file takes precedence.
 
 | Folder | Instructions | Scope |
 |---|---|---|
-| `src/` | [`src/AGENTS.md`](src/AGENTS.md) | include order and layering, structure check and code map, folder READMEs, constants, imports and module names, constructors and GPU-aware structs, `GriddedIO`, new met drivers |
-| `src/Preprocessing/` | [`src/Preprocessing/AGENTS.md`](src/Preprocessing/AGENTS.md) | pipeline order, dry-basis binaries and `cm` closure, GEOS mass fluxes, level order and moisture, spectral synthesis, ERA5 global-mean `ps` |
+| `src/` | [`src/AGENTS.md`](src/AGENTS.md) | include order and layering, structure check and code map, folder READMEs, cross-cutting physical contracts (level order and `cm` sign, dry-basis binaries and the `cm` closure, cubed-sphere panels, bitwise adjoint gradients, forward/adjoint mirrors), constants, imports and module names, constructors and GPU-aware structs, `GriddedIO`, new met drivers |
+| `src/Preprocessing/` | [`src/Preprocessing/AGENTS.md`](src/Preprocessing/AGENTS.md) | pipeline order, Poisson balance before `cm`, GEOS mass fluxes, level order and moisture, spectral synthesis, ERA5 global-mean `ps` |
 | `src/Operators/` | [`src/Operators/AGENTS.md`](src/Operators/AGENTS.md) | operator order, the `StepPlans` midpoint, new operators, invisible emissions |
-| `src/Operators/Advection/` | [`src/Operators/Advection/AGENTS.md`](src/Operators/Advection/AGENTS.md) | ping-pong sweeps, cubed-sphere panels, halos and seams, new advection schemes |
-| `src/Adjoints/` | [`src/Adjoints/AGENTS.md`](src/Adjoints/AGENTS.md) | adjoint module order, bitwise gradients and their harness, forward/adjoint mirrors |
-| `src/Tape/` | [`src/Tape/AGENTS.md`](src/Tape/AGENTS.md) | mmap tape storage directories, bitwise gradients |
+| `src/Operators/Advection/` | [`src/Operators/Advection/AGENTS.md`](src/Operators/Advection/AGENTS.md) | ping-pong sweeps, cubed-sphere halos and seams, new advection schemes |
+| `src/Adjoints/` | [`src/Adjoints/AGENTS.md`](src/Adjoints/AGENTS.md) | adjoint module order |
+| `src/Tape/` | [`src/Tape/AGENTS.md`](src/Tape/AGENTS.md) | mmap tape storage directories |
 | `test/` | [`test/AGENTS.md`](test/AGENTS.md) | observing state, focused tests and the quick gate, golden outputs, test topics |
-| `ext/` | [`ext/AGENTS.md`](ext/AGENTS.md) | GPU extension loading, Metal and `Float32`, kernels, the code map |
+| `ext/` | [`ext/AGENTS.md`](ext/AGENTS.md) | kernels, the code map |
 
 How to add a directory-level file: `CONTRIBUTING.md`, Agent Instructions.
 
@@ -63,6 +64,10 @@ julia --project=. -e 'using Pkg; Pkg.test()'
 Use the binary inspector before debugging runtime behavior. It reports topology,
 mass basis, supported operators, and load-time consistency gates.
 
+GPU extensions load when `using CUDA`, `using AMDGPU`, or `using Metal` happens before
+`using AtmosTransport`; `scripts/run_transport.jl` preloads the requested
+backend from `[architecture].backend`. Metal GPU runs require Float32.
+
 ## Layout
 
 - Entry point: `scripts/run_transport.jl` ->
@@ -86,10 +91,10 @@ mass basis, supported operators, and load-time consistency gates.
 
 | Symptom | First check |
 |---|---|
-| Transport is about 8x too slow | `mass_flux_dt_seconds = 450` |
+| Transport is about 8x too slow | `[preprocessing].mass_flux_dt_seconds = 450` (GEOS sources; MFXC/MFYC are per dynamics step) |
 | Extreme CFL or NaNs | vertical ordering, stale binary, or broken `cm` |
 | About 10% mass loss per step | in-place sweep update |
-| Panel-edge waves on cubed sphere | panel convention, flux rotation, or missing `linrood` |
+| Panel-edge waves on cubed sphere | panel convention, flux rotation, or missing `[advection].scheme = "linrood"` |
 | Surface emissions look invisible in column means | diffusion disabled |
 | Uniform tracer jumps from 400 to about 535 ppm near the surface | hybrid PE in vertical remap |
 | Day-boundary continuity or replay warnings | regenerate binary with current preprocessor |
@@ -97,8 +102,8 @@ mass basis, supported operators, and load-time consistency gates.
 ## Before Pushing And Merging
 
 - Before pushing, run `scripts/dev/quick_gate.sh`; what it runs, the golden
-  outputs a refactor must reproduce bit for bit, and their disk needs are in
-  `test/AGENTS.md`.
+  outputs a refactor must reproduce bit for bit (a change that alters results
+  states its deltas), and their disk needs are in `test/AGENTS.md`.
 - Every PR runs the quick set (Julia 1; it includes the structure check) and the
   docs build. A PR with any path outside `docs/` that does not end in `.md` also
   runs the full suite on Julia 1.10 (LTS) and 1.13. A PR is mergeable only when
