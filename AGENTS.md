@@ -84,8 +84,15 @@ backend from `[architecture].backend`. Metal GPU runs require Float32.
 - Julia is column-major: for `A[i, j, k]`, `i` must be the innermost loop.
 - Dry basis is the default runtime contract. Trace-gas VMRs are always dry
   VMRs, including column averages.
-- If uniform tracers pump vertically under remap, check for hybrid-PE logic.
-  The intended GCHP-matching path uses direct `cumsum` PE.
+- Vertical tracer transport stays consistent with the air mass the model
+  carries. At run time tracers move vertically only through `cm`, which the
+  binary closes against the next window's `m` (explicit-`dm` closure,
+  `src/AGENTS.md`); a uniform tracer that drifts vertically means `cm`, `m` and
+  the horizontal fluxes disagree. Where layer interfaces come from `A + B·ps`
+  (`endpoint_dry_mass!`, the pressure-overlap remaps, `_remap_hybrid_profile!`),
+  the same interfaces define the layer masses in that balance; never mix them
+  with layer masses from another source (GEOS `DELP` departs from `A + B·ps` by
+  0.1–1 % per level, up to 250 Pa).
 
 ## Fast Failure Triage
 
@@ -96,7 +103,7 @@ backend from `[architecture].backend`. Metal GPU runs require Float32.
 | About 10% mass loss per step | in-place sweep update |
 | Panel-edge waves on cubed sphere | panel convention, flux rotation, or missing `[advection].scheme = "linrood"` |
 | Surface emissions look invisible in column means | diffusion disabled |
-| Uniform tracer jumps from 400 to about 535 ppm near the surface | hybrid PE in vertical remap |
+| Uniform tracer drifts vertically (once 400 → about 535 ppm near the surface) | binary `cm` closure / replay; layer edges and layer masses from different definitions |
 | Day-boundary continuity or replay warnings | regenerate binary with current preprocessor |
 
 ## Before Pushing And Merging
