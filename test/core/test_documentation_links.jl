@@ -1,4 +1,6 @@
 using Test
+include(joinpath(@__DIR__, "..", "helpers", "repository_files.jl"))
+using .RepositoryFiles: folders_with
 
 const REPOSITORY_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const MAINTAINED_DOCUMENTS = let
@@ -33,6 +35,15 @@ const MAINTAINED_DOCUMENTS = let
 
     for (root, _, files) in walkdir(joinpath(REPOSITORY_ROOT, "src"))
         "README.md" in files && push!(documents, joinpath(root, "README.md"))
+    end
+
+    # Agent instructions and the project skills.
+    for folder in folders_with(REPOSITORY_ROOT, "AGENTS.md")
+        push!(documents, normpath(joinpath(REPOSITORY_ROOT, folder, "AGENTS.md")))
+    end
+    for (root, _, files) in walkdir(joinpath(REPOSITORY_ROOT, ".agents", "skills"))
+        append!(documents,
+                joinpath.(Ref(root), filter(file -> endswith(file, ".md"), files)))
     end
 
     sort!(unique!(documents))

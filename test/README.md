@@ -84,6 +84,7 @@ julia --project=. -e 'using Pkg; Pkg.test(test_args=["--quick"])'
   first), the metadata gates (`test_physical_constants`, `test_readme_current`,
   `test_public_api_surface`, `test_public_docstrings`, `test_public_contracts`,
   `test_environment_variables`, `test_documentation_links`,
+  `test_agent_instructions`,
   `test_config_schema_agreement`, `test_config_key_checks`,
   `test_config_matrix_contract`), the groups
   meta-test, the source-structure ratchet (`test_structure`), the
@@ -161,7 +162,8 @@ the benchmark workflow still run.
 **Every test that reads `docs/` or `*.md` files belongs to the quick set**
 (`groups.toml`), because the quick set is all that tests a
 documentation-only PR. Today these are `test_readme_current`,
-`test_documentation_links`, `test_environment_variables`, `test_structure`
+`test_documentation_links`, `test_agent_instructions`,
+`test_environment_variables`, `test_structure`
 (code map and `# shared:` README lines), `test_keyword_calls`
 (`docs/literate/` and `docs/scripts/`) and `test_config_matrix_contract`
 (script citations in `src/`, `config/` and `docs/src/`).

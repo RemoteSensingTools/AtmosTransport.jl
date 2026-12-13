@@ -121,7 +121,7 @@ currently holds the post-Z-sweep tracer state.
 
 `workspace`, `meteo`, and `grid` are accepted but currently unused;
 they are in the signature to match the operator-interface convention
-(§"Workflow: Adding a new physics operator" in CLAUDE.md) and to leave
+(the new-operator rule in `src/Operators/AGENTS.md`) and to leave
 room for future extensions (e.g. meteorology-dependent emissions).
 
 Returns `nothing` on success. For `NoSurfaceFlux`, returns `nothing`

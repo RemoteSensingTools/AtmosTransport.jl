@@ -53,8 +53,8 @@ Several of these rules are adapted from Tim Holy's public agent configuration
 - No history ("previously", "used to", "was changed to"), no plans, no task or session
   labels, no "for now". If the history is the only thing that prevents a mistake, write the
   constraint as a present-tense fact: "must stay above zero: zero makes the solve singular".
-  The one exception is the `# HACK:` marker with its TODO that `CLAUDE.md` requires for an
-  unavoidable shortcut.
+  The one exception is the `# HACK:` marker with its TODO that the root `AGENTS.md`
+  requires for an unavoidable shortcut.
 - An issue or PR number is a fine pointer (`# see #NNN`) but does not replace saying what
   the code does.
 - Match the density of the surrounding code. Do not narrate what the next line does.

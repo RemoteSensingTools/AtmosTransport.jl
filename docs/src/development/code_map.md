@@ -635,7 +635,7 @@ Forward ↔ adjoint mirrors:
 
 ## `src/Operators/Advection/CubedSphere`
 
-Size: **150996 bytes / 43141.7 tokens**. Public names: **4**.
+Size: **151210 bytes / 43202.9 tokens**. Public names: **4**.
 
 Depends on: `src`, `src/Grids`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/Reconstruction`, `src/Operators/Advection/Structured`, `src/Parameters`.
 
@@ -651,7 +651,7 @@ Files:
 - `HaloExchange.jl` (11428 bytes)
 - `adjoint_workspace.jl` (2209 bytes)
 - `cs_subcycling.jl` (5083 bytes)
-- `cs_sweep_common.jl` (11844 bytes)
+- `cs_sweep_common.jl` (12058 bytes)
 - `cs_sweep_x.jl` (2276 bytes)
 - `cs_sweep_y.jl` (2276 bytes)
 - `cs_sweep_z.jl` (5476 bytes)
@@ -791,7 +791,7 @@ None recorded.
 
 ## `src/Operators/Convection/TM5`
 
-Size: **117334 bytes / 33524.0 tokens**. Public names: **3**.
+Size: **117316 bytes / 33518.9 tokens**. Public names: **3**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/Operators`, `src/Operators/Convection`, `src/State`.
 
@@ -803,7 +803,7 @@ Files:
 - `TM5Convection.jl` (38062 bytes)
 - `adjoint_kernels.jl` (4618 bytes)
 - `tm5_column_solve.jl` (25290 bytes)
-- `tm5_kernels.jl` (36017 bytes)
+- `tm5_kernels.jl` (35999 bytes)
 - `workspace.jl` (12424 bytes)
 
 Forward ↔ adjoint mirrors:
@@ -864,7 +864,7 @@ None recorded.
 
 ## `src/Operators/SurfaceFlux`
 
-Size: **74121 bytes / 21177.4 tokens**. Public names: **21**.
+Size: **74115 bytes / 21175.7 tokens**. Public names: **21**.
 
 Depends on: `src`, `src/MetDrivers`, `src/Operators`, `src/Operators/Diffusion`, `src/State`, `src/State/Fields`.
 
@@ -875,7 +875,7 @@ Files:
 - `PerTracerFluxMap.jl` (4918 bytes)
 - `SurfaceFlux.jl` (2945 bytes)
 - `integrals.jl` (8976 bytes)
-- `operators.jl` (18334 bytes)
+- `operators.jl` (18328 bytes)
 - `sources.jl` (30136 bytes)
 - `surface_flux_kernels.jl` (8812 bytes)
 

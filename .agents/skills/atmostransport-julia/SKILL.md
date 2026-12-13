@@ -5,9 +5,9 @@ description: Use when writing, reviewing or refactoring any .jl file in this rep
 
 # Julia in AtmosTransport
 
-`CLAUDE.md` holds the project facts, invariants and the rules for extending the code. This
-skill is about how the Julia is written. The files next to this one hold the details; read
-the one a task touches:
+The root `AGENTS.md` and the folder `AGENTS.md` files it lists hold the project facts,
+invariants and the rules for extending the code. This skill is about how the Julia is
+written. The files next to this one hold the details; read the one a task touches:
 
 - `docstrings.md`: how a docstring is written.
 - `style.md`: argument annotations, structs, indexing and `@inbounds`, comments.
@@ -20,7 +20,8 @@ the one a task touches:
 1. **Dispatch on types, not on names or flags.** A new scheme is a new type with its own
    methods; the model loop and the other operators gain no `if` on it. The wiring it does
    need (config kind, runtime spec, workspace factory, capability checks, adjoint support or
-   refusal, schema) is listed in `CLAUDE.md`, Extending The Code, and the folder READMEs.
+   refusal, schema) is listed in the folder `AGENTS.md` files (`src/AGENTS.md`,
+   `src/Operators/AGENTS.md`, `src/Operators/Advection/AGENTS.md`) and the folder READMEs.
 2. **Type-stable hot paths, shown by measurement.** Check the real call with
    `@code_warntype` or JET. Type annotations on arguments do not make code faster.
    Exception: `f::F ... where {F}` forces specialization on a function or type argument that
@@ -34,9 +35,9 @@ the one a task touches:
    that adds small increments to large values or sums many terms.
 7. **Docstrings follow the Julia manual.** See `docstrings.md`. Apply it to docstrings you
    write or touch; do not rewrite a file for it.
-8. **Physics is documented in the manual first (`CLAUDE.md`) and summarized in the
-   docstring:** equations with defined symbols, the reference, and the differences from TM5
-   or GCHP.
+8. **Physics is documented in the manual first (rule in the root `AGENTS.md`) and
+   summarized in the docstring:** equations with defined symbols, the reference, and the
+   differences from TM5 or GCHP.
 9. **Comments say what is true now**, not how the code came to be. See `style.md`.
 10. **`@inbounds` is earned, not added by reflex.** See `style.md`.
 11. **Fail fast.** Reject bad input with a clear error before any state changes.
@@ -78,4 +79,4 @@ cannot do the job, and show its expansion in the review.
 - README or manual updated if behaviour, config keys, scripts or file maps changed.
 - A change of results is stated with its size; a refactor reproduces the golden outputs
   (`test/golden/README.md`).
-- An independent review of the diff for any non-trivial change (`CLAUDE.md`).
+- An independent review of the diff for any non-trivial change (root `AGENTS.md`).

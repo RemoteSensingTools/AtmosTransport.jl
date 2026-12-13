@@ -31,6 +31,7 @@ quick = [
     "core/test_public_docstrings.jl",
     "core/test_environment_variables.jl",
     "core/test_documentation_links.jl",
+    "core/test_agent_instructions.jl",
     "core/test_config_schema_agreement.jl",
     "core/test_config_key_checks.jl",
     "core/test_config_matrix_contract.jl",
@@ -51,7 +52,7 @@ quick = [
 ]
 
 [topics.health]
-description = "Package and repository hygiene: Aqua, JET, public API and docstrings, module READMEs, documentation links, environment variables, undefined global names, the test runner and these groups"
+description = "Package and repository hygiene: Aqua, JET, public API and docstrings, module READMEs, documentation links, agent instruction files, environment variables, undefined global names, the test runner and these groups"
 files = [
     "core/test_aqua.jl",
     "core/test_jet.jl",
@@ -60,6 +61,7 @@ files = [
     "core/test_public_contracts.jl",
     "core/test_readme_current.jl",
     "core/test_documentation_links.jl",
+    "core/test_agent_instructions.jl",
     "core/test_environment_variables.jl",
     "core/test_runtests_runner.jl",
     "core/test_test_groups.jl",
@@ -74,6 +76,7 @@ paths = [
     "test/runtests.jl",
     "test/groups.toml",
     "test/helpers/test_groups.jl",
+    "test/helpers/repository_files.jl",
     "test/structure/**",
     "src/LAYERS.toml",
     "src/AtmosTransport.jl",
@@ -82,6 +85,8 @@ paths = [
     "CONTRIBUTING.md",
     "CHANGELOG.md",
     "**/README.md",
+    "**/AGENTS.md",
+    "**/CLAUDE.md",
     "src/**/*.md",
     "docs/**",
     "scripts/checks/**",

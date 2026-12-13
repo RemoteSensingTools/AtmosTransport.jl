@@ -43,9 +43,12 @@ __pycache__/
 .env.local
 *.local
 .mcp.json
-# Claude Code: project skills are shared; all other state is local
+
+# Agent skills live in .agents/skills/ (tracked). Claude Code reads them through
+# the tracked symlink .claude/skills -> ../.agents/skills; all other .claude/
+# state is local.
 .claude/*
-!.claude/skills/
+!.claude/skills
 */**/.claude/
 .cursor/
 docs/files.zip
