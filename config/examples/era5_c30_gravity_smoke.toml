@@ -1,0 +1,50 @@
+# One C30/L66 archive day, PPM advection, archived TM5 convection and diffusion.
+# Set GRAVITY_MET, GRAVITY_OCO2 and GRAVITY_OUTPUT as in the gravity experiment guide.
+[input]
+binary_paths = ["$GRAVITY_MET"]
+start_date = "2022-07-01"
+
+[architecture]
+use_gpu = false
+backend = "cpu"
+
+[numerics]
+float_type = "Float32"
+
+[advection]
+scheme = "ppm"
+
+[tracers.co2_uniform.init]
+kind = "uniform"
+background = 4.0e-4
+
+[tracers.co2_blob.init]
+kind = "gaussian_blob"
+background = 4.0e-4
+amplitude = 2.0e-5
+lon0_deg = -100.0
+lat0_deg = 40.0
+sigma_lon_deg = 25.0
+sigma_lat_deg = 15.0
+
+[diffusion]
+kind = "tm5_dkg"
+
+[convection]
+kind = "tm5"
+
+[output]
+enabled = false
+split = "daily"
+path = "$GRAVITY_OUTPUT/snap_{YYYYMMDD}.nc"
+
+[output.observations]
+path = "$GRAVITY_OUTPUT/obs_{YYYYMMDD}.nc"
+time_interpolation = "linear"
+pressure_basis = "dry"   # The example C30 archive has no layer humidity.
+
+[[output.observations.sources]]
+kind = "oco2_lite"
+path = "$GRAVITY_OCO2"
+quality_filter = "none"
+averaging_kernel_tracers = ["co2_uniform", "co2_blob"]

@@ -6,6 +6,7 @@ using Printf: @sprintf
 using ...Grids
 using ...State
 using ...Parameters
+using ...Parameters: transport_gravity
 import ...source_revision
 import ..MetDrivers: surface_pressure_basis, flux_kind, steps_per_window, steps_per_window_schedule
 

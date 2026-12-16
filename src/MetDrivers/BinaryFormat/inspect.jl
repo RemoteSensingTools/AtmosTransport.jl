@@ -148,7 +148,10 @@ function print_capability_rows(io::IO, caps)
     source_note = caps.dry_mass_target_source === :header ? "pinned header" :
                   caps.dry_mass_target_source === :unpinned_window1 ? "unpinned window-1 mass" :
                   "legacy window-1 fallback"
-    if caps.dry_mass_target_ps_pa === nothing
+    if caps.dry_mass_target_source === :gravity_target_kg
+        println(io, "  gravity          = ", caps.gravity_signature.model)
+        println(io, "  dry-mass target  = ", caps.gravity_signature.target_kg, " kg")
+    elseif caps.dry_mass_target_ps_pa === nothing
         println(io, "  dry-mass target  = unclassifiable (moist mass without qv_start)")
     else
         @printf(io, "  dry-mass target  = %.6f Pa (%s)%s\n",

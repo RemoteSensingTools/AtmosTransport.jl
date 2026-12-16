@@ -95,7 +95,7 @@ sample, the open (and retired daily) output streams, and counters. Built by
 """
 mutable struct ObservationSampler{M, L <: AbstractCellLocator,
                                   TI <: AbstractObservationTimeInterpolation,
-                                  B <: ObservationGatherBuffers} <: AbstractObservationSampler
+                                  B <: ObservationGatherBuffers, G} <: AbstractObservationSampler
     spec::ObservationOutputSpec
     terrain_sources::NamedTuple{(:surface_height_file, :dem_file), Tuple{String, String}}
     origin::DateTime
@@ -105,7 +105,7 @@ mutable struct ObservationSampler{M, L <: AbstractCellLocator,
     tracer_names::Vector{Symbol}
     nlevel::Int
     p_top::Float64
-    gravity::Float64
+    gravity::G
     mass_basis::AbstractMassBasis
     npanel::Int
     soundings::Vector{SoundingRequest}      # located, time-sorted
@@ -178,7 +178,7 @@ build_observation_sampler(::NoObservationOutput, args...; kwargs...) = NoObserva
 function build_observation_sampler(spec::ObservationOutputSpec, state, grid;
                                    origin::DateTime, window_seconds::Tuple{Real, Real},
                                    halo_width::Integer, terrain::ObservationTerrain = ObservationTerrain(),
-                                   has_humidity::Bool = false)
+                                   has_humidity::Bool = false, gravity_law = Float64(gravity(grid)))
     mesh = grid.horizontal
     vertical = grid.vertical
     iszero(vertical.B[1]) || throw(ArgumentError(
@@ -227,7 +227,7 @@ function build_observation_sampler(spec::ObservationOutputSpec, state, grid;
     terrain_sources = (surface_height_file = terrain_source(terrain.model_surface),
                        dem_file = terrain_source(terrain.dem))
     return ObservationSampler(spec, terrain_sources, origin, mesh, locator, spec.time_interpolation, names, nlevel,
-                              Float64(vertical.A[1]), Float64(gravity(grid)),
+                              Float64(vertical.A[1]), gravity_law,
                               basis, _npanel(mesh), soundings, times, cells, placements,
                               sites, site_cells, site_placements, needs_humidity, retrieval_tracers, retrieval_slots,
                               buffers, nothing, nothing, 1, nothing, NaN,
@@ -388,13 +388,16 @@ function _source_descriptions(spec::ObservationOutputSpec)
                              "path" => source_path_template(src)) for (i, src) in enumerate(spec.sources)])
 end
 
+_gravity_attributes(g::Real) = ("gravity" => g,)
+_gravity_attributes(g::WGS84LevelGravity) = ("transport_gravity" => "wgs84_level", "gravity_level_heights_m" => g.heights_m)
+
 function _stream_attributes(s::ObservationSampler)
     return Dict{String, Any}(
         "time_interpolation" => String(time_interpolation_label(s.time_interpolation)),
         "sources" => _source_descriptions(s.spec),
         "layer_height_temperature_kelvin" => s.spec.layer_height_temperature_kelvin,
         "p_top" => s.p_top,
-        "gravity" => s.gravity,
+        (_gravity_attributes(s.gravity))...,
         "unplaced_records" => String(unplaced_policy_label(s.spec.placement.unplaced)),
         "surface_height_file" => s.terrain_sources.surface_height_file,
         "dem_file" => s.terrain_sources.dem_file,
@@ -816,9 +819,10 @@ function _sounding_batch(s::ObservationSampler, range::UnitRange{Int}, prev::Vec
             air_col[k] = air_at(i, k)
             per_area[k, i] = air_col[k] / cell.area
         end
+        g = column_gravity(s.gravity, cell.lat)
         layer_temperature = temperature_at(i)
         level = _sample_layer!(column, view(p_half, :, i), z_half, s, s.sounding_placements[idx], air_col,
-                               cell.area, layer_temperature, k -> humidity_at(i, k))
+                               cell.area, g, layer_temperature, k -> humidity_at(i, k))
         levels[i] = Int32(level)
         bottoms[i] = z_half[level + 1]
         tops[i] = z_half[level]
@@ -832,7 +836,7 @@ function _sounding_batch(s::ObservationSampler, range::UnitRange{Int}, prev::Vec
             means[tr, i] = column_mean_vmr(air_col, tracer_col)
             intake_values[tr, i] = profile[level]
         end
-        _retrieval_columns!(retrieval_values, i, s, requests[i], column, air_col, cell.area, vmr)
+        _retrieval_columns!(retrieval_values, i, s, requests[i], column, air_col, cell.area, g, vmr)
     end
     return SoundingBatch(; ids = [r.id for r in requests], sources = Int32[r.source for r in requests],
                          times = [origin_unix + r.time_seconds for r in requests],
@@ -854,13 +858,13 @@ end
 # mixing-ratio profiles `vmr[:, tracer, i]`. Rows without a retrieval stay NaN.
 # `column.humidity` holds the row's humidity when the basis needs it (filled by
 # `_sample_layer!` for the same row).
-_retrieval_columns!(::Nothing, i, s, request, column, air_col, area, vmr) = nothing
+_retrieval_columns!(::Nothing, i, s, request, column, air_col, area, g, vmr) = nothing
 function _retrieval_columns!(values::Matrix{Float64}, i::Int, s::ObservationSampler, request::SoundingRequest,
-                             column::PlacementColumn, air_col::AbstractVector, area::Real, vmr::Array{Float64, 3})
+                             column::PlacementColumn, air_col::AbstractVector, area::Real, g, vmr::Array{Float64, 3})
     retrieval = request.retrieval
     retrieval === nothing && return nothing
     placement_pressures!(column.p_half, s.spec.placement.pressure_basis, s.mass_basis, air_col, column.humidity,
-                         area, s.gravity, s.p_top)
+                         area, g, s.p_top)
     for (slot, tracer) in s.retrieval_slots[request.source]
         values[slot, i] = retrieval_column_value(column.p_half, air_col, retrieval, view(vmr, :, tracer, i))
     end
@@ -879,14 +883,14 @@ _row_layer_temperature(s::ObservationSampler, slot::Int, temperature) =
 # humidity column is filled whenever the pressure basis needs it (the heights
 # of every placement use it).
 function _sample_layer!(column::PlacementColumn, p_half::AbstractVector{Float64}, z_half::AbstractVector{Float64},
-                        s::ObservationSampler, placement::VerticalPlacement, air_col::AbstractVector, area::Real,
+                        s::ObservationSampler, placement::VerticalPlacement, air_col::AbstractVector, area::Real, g,
                         layer_temperature::AbstractLayerTemperature, humidity_at)
     if s.needs_humidity
         @inbounds for k in eachindex(column.humidity)
             column.humidity[k] = humidity_at(k)
         end
     end
-    return sample_column_layer!(column, p_half, z_half, placement, air_col, area, s.gravity, s.p_top,
+    return sample_column_layer!(column, p_half, z_half, placement, air_col, area, g, s.p_top,
                                 layer_temperature, s.spec.placement.pressure_basis, s.mass_basis)
 end
 
@@ -915,7 +919,7 @@ function _emit_sites!(s::ObservationSampler, t::Float64, plan::GatherPlan, nsoun
             air_col[k] = Float64(s.buffers.air_host[k, slot])
         end
         layer_temperature = _row_layer_temperature(s, slot, temperature)
-        level = _sample_layer!(column, p_half, z_half, s, s.site_placements[i], air_col, cell.area,
+        level = _sample_layer!(column, p_half, z_half, s, s.site_placements[i], air_col, cell.area, column_gravity(s.gravity, cell.lat),
                                layer_temperature, k -> _gathered_humidity(s, k, slot))
         record.ps[i] = p_half[nlevel + 1]
         record.intake_level[i] = Int32(level)

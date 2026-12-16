@@ -81,6 +81,7 @@ using ProgressMeter: Progress, next!, finish!, update!
 import ....expand_data_path
 using ....SectionTimer
 using ....ConfigChecks: unknown_key_messages, config_int, config_date, parse_float_type
+using ....Parameters: transport_gravity
 using ....Parameters: GLOBAL_MEAN_DRY_SURFACE_PRESSURE
 using ....State: StructuredFaceFluxState, FaceIndexedFluxState, AbstractMassBasis, DryBasis, MoistBasis, mass_basis, CellState,
                 CubedSphereState, total_air_mass, total_mass, tracer_names,
@@ -297,6 +298,8 @@ function _run_driven_simulation_inputs(cfg, input_cfg, binary_paths, arch::Abstr
     for item in binary_caps
         _log_binary_summary(item.path, item.caps)
     end
+    all(item -> item.caps.gravity_signature == first(binary_caps).caps.gravity_signature, binary_caps) ||
+        throw(ArgumentError("transport binaries in a run must share the gravity law, layer heights and kg target"))
     _check_run_surface_pressure_bases(binary_caps)
     _check_run_dry_mass_targets(binary_caps)
     caps = first(binary_caps).caps
@@ -971,6 +974,7 @@ function _run_driven_simulation_cs(binary_paths::Vector{String}, cfg,
     sampler = _install_observation_sampler!(output_resources, output_cfg, output_spec.partition,
                                             model.state, grid;
                                             cfg, binary_paths, halo_width = Hp,
+                                            gravity_law = transport_gravity(driver1.reader.header.raw_header, driver1.reader.header.nlevel; default=nothing),
                                             has_humidity = _run_observation_humidity(binary_humidity, binary_paths,
                                                                                      _window_humidity(window1, true) !== nothing),
                                             span_seconds = 3600 * run_hours)
