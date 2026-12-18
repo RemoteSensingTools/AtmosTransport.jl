@@ -29,6 +29,16 @@ AtmosTransport.Operators.Advection._cs_packed_sweep_workgroupsize(
     ::CUDABackend, ::AtmosTransport.Operators.Advection.PPMScheme,
     ::Type{Float64}) = 32
 
+# The joint launch reduced halo time at C30 and C90 on the L40S. C360
+# benefited from separate air and tracer fills.
+AtmosTransport.Operators.Advection.packed_halo_workgroup(
+    ::CUDABackend, ::Type{Float32}, Nc) = Nc <= 90 ? (64, 2, 1) : nothing
+
+# Two tracer pairs read the same air column on the L40S. Keep both
+# pairs within the same panel and retain the original 128-thread block.
+AtmosTransport.Operators.Advection.fv3_pair_workgroupsize(
+    ::CUDABackend, ::Type{Float32}, slots) = iseven(slots) ? (32, 2, 2) : (32, 4, 1)
+
 # Share one factorization per diffusion column, then distribute independent
 # tracer solves across warps. The tracer tile pairs two tracers while keeping
 # all 32 i cells of each warp contiguous. No extra workspace is required.
@@ -132,6 +142,130 @@ function AtmosTransport.Preprocessing.Spectral.with_spectral_math(f, ::CUDABacke
     finally
         CUDA.math_mode!(previous)
     end
+end
+
+# Two independent slots, one per side of the transport midpoint. Each key
+# keeps its device arrays alive until the last use has completed.
+const Adv = AtmosTransport.Operators.Advection
+const _SWEEP_SESSION = gensym(:sweep_session)
+
+mutable struct SweepSlot
+    key::Any
+    graph::Union{Nothing,CUDA.CuGraph}
+    exec::Union{Nothing,CUDA.CuGraphExec}
+end
+
+function _release!(slot::SweepSlot)
+    if slot.exec !== nothing
+        finalize(slot.exec)
+        slot.exec = nothing
+    end
+    if slot.graph !== nothing
+        finalize(slot.graph)
+        slot.graph = nothing
+    end
+    slot.key = nothing
+    return nothing
+end
+
+function Adv.with_sweep_replay(f::F, ::CUDABackend; enabled = false) where F
+    stats = Dict{Symbol,Int}()
+    enabled || return (; value = task_local_storage(f, _SWEEP_SESSION, nothing), stats)
+    if !CUDA.functional() || CUDA.is_capturing()
+        stats[:unavailable] = 1
+        return (; value = task_local_storage(f, _SWEEP_SESSION, nothing), stats)
+    end
+    slots = (SweepSlot(nothing, nothing, nothing), SweepSlot(nothing, nothing, nothing))
+    session = (; slots, stats, owner = current_task(), ctx = CUDA.context(), stream = CUDA.stream())
+    try
+        value = task_local_storage(f, _SWEEP_SESSION, session)
+        return (; value, stats)
+    finally
+        CUDA.context!(session.ctx) do
+            CUDA.synchronize(session.stream)
+            foreach(_release!, slots)
+        end
+    end
+end
+
+_bump!(s, k, n = 1) = (s.stats[k] = get(s.stats, k, 0) + n)
+
+function _ordinary_reason(s, mid, b)
+    b.recorder isa AtmosTransport.Operators.NoStepRecorder || return :recording
+    reason = Adv.sweep_block_status(mid)
+    reason in (nothing, :prefetch) || return reason
+    b.scheme isa Adv.PPMScheme{Adv.MonotoneLimiter,<:Adv.FV3ScalarProfile} || return :scheme
+    b.n_pal == 1 || return :subcycling
+    s.owner === current_task() && s.ctx === CUDA.context() &&
+        s.stream === CUDA.stream() || return :ownership
+    CUDA.is_capturing() && return :outer_capture
+    return reason
+end
+
+# Content changes are picked up in stream order. Include the address and
+# dimensions as well as the array itself to detect changes to its storage.
+_binding(a::CuArray) = (a, pointer(a), size(a))
+function _sweep_key(s, mid, b)
+    arrays = (b.panels_rm_4d..., b.panels_m..., b.panels_rm_4d_buf..., b.panels_m_buf...,
+              b.panels_am..., b.panels_bm..., b.panels_cm..., b.workspace.seam_flux,
+              b.workspace.column_scratch)
+    all(a -> a isa CuArray && CUDA.is_device(a) && CUDA.context(a) === s.ctx, arrays) || return nothing
+    return (map(_binding, arrays), b.mesh.Nc, b.mesh.Hp, b.mesh.connectivity,
+            b.scheme, b.n_pal, b.fs_sub, mid.dt, mid.tracer_names, Adv.packed_cs_kernels())
+end
+
+# Prefetch may do synchronous transfers on a different thread. CUDA 5
+# defaults to global capture, which would affect that independent stream.
+@static if isdefined(CUDA, :capture!)
+    _capture(f, stream) = CUDA.capture(f; stream)
+else
+    _capture(f, stream) = CUDA.capture(f; flags = CUDA.STREAM_CAPTURE_MODE_THREAD_LOCAL)
+end
+
+function Adv.execute_sweep_block!(f::F, ::CUDABackend, mid, b) where F
+    s = get(task_local_storage(), _SWEEP_SESSION, nothing)
+    s === nothing && return f(b)
+    reason = _ordinary_reason(s, mid, b)
+    if reason !== nothing && reason !== :prefetch
+        _bump!(s, reason)
+        return f(b)
+    end
+    key = _sweep_key(s, mid, b)
+    if key === nothing
+        _bump!(s, :storage)
+        return f(b)
+    end
+    slot = f === Adv._forward_sweeps! ? s.slots[1] : s.slots[2]
+    if slot.key !== key
+        if slot.key !== nothing
+            CUDA.synchronize(s.stream)
+            _release!(slot)
+            _bump!(s, :invalidations)
+        end
+        _bump!(s, :warmups)
+        f(b)
+        slot.key = key
+        return nothing
+    end
+    if slot.exec === nothing
+        # The prefetch task may synchronize the stream that last used the
+        # staging buffers. Keep running directly until that task finishes.
+        if reason === :prefetch
+            _bump!(s, :prefetch)
+            return f(b)
+        end
+        start = time_ns()
+        slot.graph = _capture(() -> f(b), s.stream)
+        slot.exec = CUDA.instantiate(slot.graph)
+        _bump!(s, :setup_ns, Int(time_ns() - start))
+        _bump!(s, :captures)
+    else
+        _bump!(s, :hits)
+    end
+    # Capture queues no work. The first launch, like every replay, runs once.
+    # Propagate any error rather than repeating a partially submitted update.
+    CUDA.launch(slot.exec, s.stream)
+    return nothing
 end
 
 end # module AtmosTransportCUDAExt

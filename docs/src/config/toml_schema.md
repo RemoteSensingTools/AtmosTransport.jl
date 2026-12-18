@@ -156,6 +156,7 @@ Implementation: `src/Models/Runner/InputStaging.jl`.
 [architecture]
 use_gpu = true                # default: false
 backend = "auto"              # default: "auto" if use_gpu else "cpu"
+cs_kernels = "direct"         # "direct" (default) or "packed"
 ```
 
 | `backend` | Effect |
@@ -170,6 +171,10 @@ backend = "auto"              # default: "auto" if use_gpu else "cpu"
 The resolved `CPU()` or `GPU(:cuda|:rocm|:metal)` architecture is stored on the grid
 and also controls model-array adaptation, synchronization, and runtime checks.
 Optional GPU packages load on demand without injecting modules into `Main`.
+
+For cubed-sphere runs, `cs_kernels = "packed"` groups compatible calculations
+within each sweep. The [kernel policy](../concepts/architecture.md#Cubed-sphere-kernels)
+is independent of the step counts in the meteorology file.
 
 ### `[numerics]` — precision
 

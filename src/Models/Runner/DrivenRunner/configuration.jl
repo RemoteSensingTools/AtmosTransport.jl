@@ -376,6 +376,7 @@ function validate_config(cfg::AbstractDict)
         ft_ref[] = _cfg_float_type(cfg)
     end
     _capture_config_error!(errors) do
+        cs_kernel_policy(_cfg_architecture_section(cfg))
         arch = _cfg_architecture(cfg)
         ft_ref[] === nothing || assert_float_type!(arch, ft_ref[])
     end

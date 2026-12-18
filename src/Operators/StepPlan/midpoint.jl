@@ -35,6 +35,13 @@ function TransportMidpoint(; dt, workspace, diffusion_op = NoDiffusion(),
                              tracer_names, meteo, grid, dt, halo_width, recorder, deposit)
 end
 
+sweep_window_status(meteo) = :other_runner
+function sweep_block_status(mid::TransportMidpoint)
+    mid.recorder isa NoStepRecorder || return :recording
+    SectionTimer.is_enabled() && return :profiling
+    return sweep_window_status(mid.meteo)
+end
+
 # Callable objects retain the existing Diffusion-owned coupling order, with
 # exactly the original dt/2 expression and full-dt emission call.
 struct _MidpointDiffusion{H, R, M, T}

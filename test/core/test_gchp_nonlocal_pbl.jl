@@ -183,3 +183,39 @@ end
     @test q1 ≈ q0 .+ x .* prof rtol = 8eps(T)
     @test q1[1:Nz-n_pbl] == q0[1:Nz-n_pbl]
 end
+
+@testset "Sparse profile deposition preserves layer and carry bits" begin
+    K = AtmosTransport.Architectures
+    local Nc, Nz = 91, 6
+    sf = AtmosTransport.Operators.SurfaceFlux
+    for T in (Float32, Float64), rate in (T(-1), zero(T), one(T))
+        profile = zeros(T, Nc, Nc, Nz)
+        profile[:, :, Nz-1] .= T(0.3)
+        profile[:, :, Nz] .= T(0.7)
+        profile[1, 1, 1] = nextfloat(zero(T))
+        profile[1, 2, Nz-2] = T(-0.1)
+        profile[1, 2, Nz] = T(0.8)
+        profiles = ntuple(_ -> ProfileDeposit(profile), 6)
+        function deposit_run()
+            q = ntuple(_ -> fill(one(T), Nc + 2Hp, Nc + 2Hp, Nz, 2), 6)
+            q[1][Hp+1, Hp+2, 2, 2] = -zero(T)
+            q[1][Hp+1, Hp+2, Nz-2, 2] = zero(T)
+            q[2][Hp+1, Hp+1, Nz-1, 2] = zero(T)
+            src = SurfaceFluxSource(:x, ntuple(_ -> fill(rate, Nc, Nc), 6))
+            foreach(a -> fill!(a, eps(T)), src.compensation)
+            op = SurfaceFluxOperator(src)
+            for _ in 1:4
+                apply_surface_flux!(q, op, nothing, one(T), nothing, nothing;
+                    tracer_names = (:y, :x), halo_width = Hp, deposit = profiles)
+            end
+            return map(a -> reinterpret(UInt8, vec(a)), (q..., src.compensation...))
+        end
+        expected = deposit_run()
+        sparse = K.with_cs_kernels(K.PackedCSKernels()) do
+            @test first(sf._deposit_policy(profiles)) isa sf._SparseProfile
+            deposit_run()
+        end
+        @test sf._deposit_policy(profiles) === profiles
+        @test sparse == expected
+    end
+end

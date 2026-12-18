@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added opt-in packed cubed-sphere launches for paired FV3 columns,
+  monotone PPM rows, small CUDA halos and sparse emission profiles.
+  CUDA graph replay remains a separate opt-in experiment.
+
 - Added optional `SweepCourant` preprocessing for split cubed-sphere PPM and
   adjoint replay for monotone and CW84 PPM with FV3 vertical transport.
   The 1 December 2021 MERRA-2 C90 example uses 99 steps instead of 204 at

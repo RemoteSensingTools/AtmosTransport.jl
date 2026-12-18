@@ -295,6 +295,7 @@ export inspect_binary, binary_capabilities
 
 # Grids, backends, and geometry
 export CPU, GPU, earth_parameters
+export DirectCSKernels, PackedCSKernels, with_cs_kernels
 export AtmosGrid, LatLonMesh, ReducedGaussianMesh, CubedSphereMesh,
        HybridSigmaPressure
 export nx, ny, ncells, nfaces, nlevels, nrings, cell_index

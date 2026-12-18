@@ -299,7 +299,7 @@ end
 end
 
 @testset "Split PPM with FV3 vertical, mixed tape and fixed binary steps" begin
-    P = _fv3_linrood_problem(; direction = -1, nsteps = 3)
+    P = _fv3_linrood_problem(; direction = -1, Nc = 6, nsteps = 3)
     objective = AT.CSColumnMeanObjective(1, 1, 1)
     d = _emission_direction(P, 0.3)
     schedule = AT.CSStepSchedule(; binary_substeps = true, binary_window_contract = true,
@@ -313,7 +313,9 @@ end
         auto = AT.cs_surface_emission_footprint(args...; scheme, schedule)
         for checkpoint in (AT.FullCheckpoint(), AT.StrideCheckpoint(2))
             tape = AT.AdjointTape(; checkpoint)
-            f = AT.cs_surface_emission_footprint(args...; scheme, schedule, tape)
+            f = AT.with_cs_kernels(AT.PackedCSKernels()) do
+                AT.cs_surface_emission_footprint(args...; scheme, schedule, tape)
+            end
             @test all(isapprox(f.footprints[s][p], auto.footprints[s][p]; rtol = 1e-11)
                       for s in 1:P.nsteps for p in 1:6)
         end

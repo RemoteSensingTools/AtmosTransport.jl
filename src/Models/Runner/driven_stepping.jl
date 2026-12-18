@@ -7,6 +7,16 @@ using ...Operators.StepPlans: _normalize_air_mass_reset_mode, _reset_air_mass!,
                               _refresh_state_halos!, resolve_air_mass_update,
                               advects_air_mass
 
+import ...Operators.StepPlans: sweep_window_status
+
+# Both end points stay on the ordinary path, including one-step windows.
+function sweep_window_status(sim::DrivenSimulation)
+    sim.iteration == sim.current_window_start_iteration && return :boundary
+    sim.iteration + 1 == sim.current_window_end_iteration && return :boundary
+    sim.prefetch_window_index != 0 && !istaskdone(sim.prefetch_task) && return :prefetch
+    return nothing
+end
+
 function _load_window(driver::D, win::Int) where {D <: AbstractMetDriver}
     return load_transport_window(driver, win)
 end

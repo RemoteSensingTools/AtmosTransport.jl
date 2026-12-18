@@ -224,7 +224,9 @@ else
                 (fv3, 8), (fv3_signed, 8),
                 (AT.LinRoodPPMScheme(5; vertical = fv3), 8), (AT.LinRoodPPMScheme(7; vertical = fv3_signed), 8))
             @testset "$FT $scheme" begin
-                mesh, m, rm, am, bm, cm = _transport_cs_problem(; Nc=4, Nz, nsteps=3, FT)
+                # A six-cell panel exercises the three-row packed Y sweep.
+                packed = scheme in (fv3, fv3_signed)
+                mesh, m, rm, am, bm, cm = _transport_cs_problem(; Nc=packed ? 6 : 4, Nz, nsteps=3, FT)
                 _fill_smooth_tracer!(rm, m, mesh)
                 rates = [ntuple(6) do p
                     [FT(sin(0.31s + 0.17p + 0.23i - 0.19j))
@@ -236,7 +238,10 @@ else
                 obj = AT.CSColumnMeanObjective(1, 1, 1)
                 dt = FT(1.5)
                 cpu = AT.cs_surface_emission_footprint(rm, m, am, bm, cm, mesh, obj; scheme, dt)
-                gpu = AT.cs_surface_emission_footprint(grm, gm, gam, gbm, gcm, mesh, obj; scheme, dt)
+                policy = packed ? AT.PackedCSKernels() : AT.DirectCSKernels()
+                gpu = AT.with_cs_kernels(policy) do
+                    AT.cs_surface_emission_footprint(grm, gm, gam, gbm, gcm, mesh, obj; scheme, dt)
+                end
                 predicted = _dot_footprint(gpu, grates)
                 tolerance = FT == Float64 ? 1e-10 : 2e-5
                 for s in 1:3, p in 1:6
