@@ -46,15 +46,18 @@ The adjoint supports the following advection schemes (full union in
 - `PPMScheme(NoLimiter())`
 - `PPMScheme(MonotoneLimiter())` and `PPMScheme(CW84Limiter())` — via the
   limiter branches of the base trajectory, recorded on the tape (one byte per
-  cell and sweep; [what the tape stages](@ref adjoint-tape-compaction))
+  cell and horizontal sweep; [what the tape stages](@ref adjoint-tape-compaction)).
+  With either FV3 vertical profile, each Z sweep instead saves its entering tracer
+  mass. The reverse reconstructs the FV3 limiter there, separately on each side
+  of the source and diffusion midpoint. Both passes use the same fixed count
+  of complete steps for each meteorological interval.
 - `LinRoodPPMScheme(5)` and `LinRoodPPMScheme(7)`, with either vertical
   sweep: FV3's `kord = 8` profile (`vertical = "fv3_kord8"`, the configured
   default, or `"fv3_kord8_signed"`) or upwind (`vertical = "upwind"`). The FV3
   sweeps are transposed at the limiter branches of the recorded state; see
   [the adjoint of the FV3 vertical sweep](@ref fv3-vertical-adjoint)
 
-The split-sweep `PPMScheme` with the FV3 vertical profile has no adjoint;
-neither do limited `SlopesScheme` and `NoAdvection`. The per-step air-mass
+Limited `SlopesScheme` and `NoAdvection` have no adjoint. The per-step air-mass
 reset of advection-off runs (`[run] air_mass_update = "step"`, their default)
 has no adjoint record either; the setup guard names both.
 `require_adjoint_support(scheme)` returns a supported scheme and otherwise

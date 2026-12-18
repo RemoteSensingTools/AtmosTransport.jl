@@ -99,7 +99,8 @@ the tape cannot transpose before anything is recorded.
 
 Supported CS schemes are the split-sweep `UpwindScheme()`,
 `SlopesScheme(NoLimiter())`, `PPMScheme(NoLimiter())` and monotone
-`PPMScheme()`, and `LinRoodPPMScheme` (ORD 5 or 7) with upwind or FV3
+`PPMScheme()` or CW84 PPM with default or FV3 vertical sweeps, and
+`LinRoodPPMScheme` (ORD 5 or 7) with upwind or FV3
 `kord = 8` vertical transport. The limited PPM paths, including the FV3
 vertical sweeps, store tracer branch states from the base trajectory; pass
 `base_emission_rates` when differentiating around nonzero surface emissions.

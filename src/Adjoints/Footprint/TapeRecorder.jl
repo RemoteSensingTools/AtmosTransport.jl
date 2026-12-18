@@ -18,8 +18,7 @@
 #
 #   * a sweep: the air mass entering it; for a monotone or CW84 PPM sweep the
 #     limiter branch of every cell (`record_ppm_limiter_codes!`, one byte per
-#     cell) instead of the tracer mass; for an FV3-profile sweep (Lin–Rood's
-#     vertical) the tracer mass;
+#     cell) instead of the tracer mass; for an FV3 vertical sweep the tracer mass;
 #   * split sweeps (`CSSplitSweepStyle`) share two air masses that are
 #     already on the tape:
 #       - the palindrome center's air mass (staged for its diffusion records)
@@ -242,6 +241,12 @@ end
 
 record_halo!(r::_AbstractCSRecorder, dir) = (_record!(r, _CSHaloRecord(dir)); nothing)
 
+# Horizontal PPM records replay edge limiter codes. Each vertical FV3 record
+# instead owns the tracer mass entering that particular column solve.
+_sweep_scheme(scheme, _direction) = scheme
+_sweep_scheme(scheme::CSAdjointSplitFV3, direction) =
+    direction === :z ? scheme : PPMScheme(scheme.limiter)
+
 # The record holds the state ENTERING the sweep: the reverse kernels rebuild
 # each face coefficient from the donor air mass the forward kernel divided by
 # (issue #10), so the recorder hook runs before the sweep.
@@ -251,6 +256,7 @@ function record_sweep!(r::_AbstractCSRecorder, direction::Symbol, scheme, panels
     m_slot = r.center_pending ? r.center_m : _stage!(r, panels_m)
     r.center_pending = false
     _bind_convection!(r, m_slot)
+    scheme = _sweep_scheme(scheme, direction)
     tracer = _stage_sweep_tracer!(r, direction, scheme, panels_m, _single_tracer(panels_rm))
     _record!(r, _CSSweepRecord(direction, scheme, m_slot, tracer, panels_flux, flux_scale))
     return nothing

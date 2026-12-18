@@ -4,7 +4,7 @@ using ..Architectures: zeros_like
 
 using KernelAbstractions: @Const, @index, @kernel, get_backend, synchronize
 using ..Grids: CubedSphereMesh
-using ..Operators.Advection: AbstractLimiter, CSAdjointFV3Vertical, CSAdjointLinearScheme,
+using ..Operators.Advection: CW84Limiter, MonotoneLimiter, CSAdjointFV3Vertical, CSAdjointLinearScheme,
     CSAdjointNonlinearScheme, CSAdjointWorkspace, FV3ScalarProfile, LinRoodPPMScheme, NoAdvection,
     PPMScheme, SlopesScheme, UpwindScheme, _accumulate_linrood_halo_adjoint!,
     _adjoint_fill_panel_halos!, _share_lr_seam_faces!,
@@ -56,8 +56,9 @@ export AbstractCSFootprintObjective, CSLayerMeanObjective, CSColumnMeanObjective
 # `_CSSweepRecord`, `_CSHaloRecord`, `_CSDiffusionRecord`,
 # `_CSConvectionRecord`, and `_CSMidpointRecord` cases.
 const CSAdjointLinRoodScheme = LinRoodPPMScheme{<:Any, <:Union{UpwindScheme, CSAdjointFV3Vertical}}
+const CSAdjointSplitFV3 = PPMScheme{<:Union{MonotoneLimiter, CW84Limiter}, <:FV3ScalarProfile}
 const CSAdjointSupportedScheme = Union{CSAdjointLinearScheme,
-                                        CSAdjointNonlinearScheme,
+                                        CSAdjointNonlinearScheme, CSAdjointSplitFV3,
                                         CSAdjointLinRoodScheme}
 
 """
@@ -71,28 +72,26 @@ rejected with an explanation before any tape is recorded.
 
 Supported: `UpwindScheme()`, `SlopesScheme(NoLimiter())`, `PPMScheme` with
 `NoLimiter`, `MonotoneLimiter` or `CW84Limiter` and the default vertical
-reconstruction, and `LinRoodPPMScheme` (ORD 5 or 7) with any of its vertical
+reconstruction, limited monotone or CW84 PPM with either FV3 vertical profile,
+and `LinRoodPPMScheme` (ORD 5 or 7) with any of its vertical
 sweeps: upwind or the FV3 `kord = 8` profile (`vertical = "fv3_kord8"` or
-`"fv3_kord8_signed"`). Unsupported: limited `SlopesScheme`, the split-sweep
-`PPMScheme` with the FV3 vertical profile, `NoAdvection`, and every other
+`"fv3_kord8_signed"`). Unsupported: limited `SlopesScheme`, `NoAdvection`, and every other
 scheme or limiter.
 """
 require_adjoint_support(scheme::CSAdjointSupportedScheme) = scheme
 require_adjoint_support(scheme) = throw(ArgumentError(
     _adjoint_gap(scheme) * " Advection with a cubed-sphere adjoint: " *
     "UpwindScheme(), SlopesScheme(NoLimiter()), PPMScheme with NoLimiter, " *
-    "MonotoneLimiter or CW84Limiter and the default vertical, or " *
+    "MonotoneLimiter or CW84Limiter and the default vertical, limited monotone " *
+    "or CW84 PPM with FV3 vertical, or " *
     "LinRoodPPMScheme(5 or 7) with upwind or FV3 kord-8 vertical sweeps."))
 
 # The part of `scheme` that has no adjoint, for `require_adjoint_support`.
 _adjoint_gap(s::SlopesScheme) =
     "SlopesScheme with $(nameof(typeof(s.limiter))) has no adjoint; only the unlimited " *
     "SlopesScheme(NoLimiter()) does."
-_adjoint_gap(::PPMScheme{<:AbstractLimiter, <:FV3ScalarProfile}) =
-    "PPMScheme with the FV3 vertical profile (vertical = \"fv3_kord8\" or " *
-    "\"fv3_kord8_signed\") has no split-sweep adjoint; the profile's adjoint " *
-    "covers the vertical sweeps of scheme = \"linrood\"."
-_adjoint_gap(s::PPMScheme) = "PPMScheme with $(nameof(typeof(s.limiter))) has no adjoint."
+_adjoint_gap(s::PPMScheme) =
+    "PPMScheme with $(nameof(typeof(s.limiter))) and $(nameof(typeof(s.vertical))) has no adjoint."
 _adjoint_gap(::NoAdvection) =
     "NoAdvection (scheme = \"none\") has no record in the cubed-sphere tape."
 _adjoint_gap(s) = "$(nameof(typeof(s))) has no cubed-sphere adjoint."

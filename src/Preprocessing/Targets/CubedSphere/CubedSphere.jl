@@ -4,6 +4,11 @@ module CubedSphereTarget
 import ..Spectral: mass_target_offset
 
 import ...State
+import ...AtomicFiles: open_atomic_staging, abandon_atomic_staging
+import ...Grids: canonical_seams, cs_panel_edge_seam, cs_seam_axis, cs_seam_face_index,
+    reciprocal_edge, seam_mirror_sign, EDGE_EAST, EDGE_WEST, EDGE_NORTH, EDGE_SOUTH
+import ...MetDrivers.BinaryFormat: section_shape, write_padded_header!, is_certificate_key,
+    unavailable_fidelity_header, set_transport_header_steps_per_window_schedule!
 import ...Grids: panel_cell_center_lonlat, CS_PANEL_COUNT,
     CubedSphereMesh,
     HybridSigmaPressure,
@@ -204,6 +209,8 @@ export CSSpectralUnifiedDriverContext,
 
 include("cs_transport_helpers.jl")
 include("cubed_sphere_contracts.jl")
+include("sweep_courant.jl")
+export CombinedCourant, SweepCourant, reschedule_cs_binary
 import ..Common: TM5SpectralFluxes, PointSampledSpectralFluxes, balance_window_layers!,
     spectral_construction, validate_spectral_construction, validate_spectral_vertical,
     GPUSynthesis, AutoSynthesisPrecision

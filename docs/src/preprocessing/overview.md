@@ -246,3 +246,44 @@ pressure-overlap remapping and day chaining retain their production paths.
 Native sources are independent `Preprocessing.GEOS`, `.ERA5` and `.MERRA2`
 submodules under `src/Preprocessing/Sources/`. They use lower stage and target
 APIs directly; the root owns configuration dispatch and the public facade.
+
+## Optional sweep-based step selection
+
+For split PPM, you can prepare a second set of cubed-sphere files from
+existing dry, window-constant binaries with explicit mass changes and
+substep amounts. The original files remain unchanged. Use an empty output
+directory and keep the same filename pattern for the run.
+
+```bash
+julia -t 8 --project=. scripts/preprocessing/reschedule_cs_binary.jl \
+    config/preprocessing/sweep_courant.toml met/sweep met/original/*.bin
+```
+
+The equivalent Julia call for one file is
+
+```julia
+using AtmosTransport.Preprocessing
+reschedule_cs_binary(input_path, output_path, SweepCourant(0.95))
+```
+
+The default `CombinedCourant()` checks the combined budget and keeps the
+original counts. The example TOML selects `criterion = "sweep"`. Its `limit`
+is the maximum dry-air fraction a sweep may export, up to 0.95. A smaller
+limit generally takes more steps. See [the Courant calculation](../theory/advection_schemes.md).
+
+Point the forward run’s `[input].folder` at the output.
+Use `[advection].scheme = "ppm"`, the file's floating-point precision and
+a window air reset. Leave `check_binary_cfl` off. That optional check uses
+the original combined budget. The revised files carry a distinct
+`split_sweep_schedule` contract so older readers reject them. The file
+contains all time steps and scaled face transfers needed for replay.
+The original wind and closure certificates are retained as source metadata.
+The conversion checks dry-air continuity against each window’s stored mass
+change and verifies the sweep budgets. Publication uses a hard link in the
+output directory so a concurrent writer cannot replace a completed file.
+
+For the split PPM adjoint use the monotone or CW84 horizontal limiter with
+the default vertical scheme or either FV3 profile. Capture the simulation
+with `cs_adjoint_inputs` so replay uses its exact step counts and reset
+targets. The adjoint holds the meteorology and counts fixed. The existing
+restrictions on other operators, including radioactive decay, still apply.

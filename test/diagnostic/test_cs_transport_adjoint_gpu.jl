@@ -221,6 +221,7 @@ else
         for FT in (Float64, Float32), (scheme, Nz) in (
                 (AT.PPMScheme(AT.NoLimiter()), 4), (AT.PPMScheme(), 4), (AT.PPMScheme(AT.CW84Limiter()), 4),
                 (AT.LinRoodPPMScheme(5), 4), (AT.LinRoodPPMScheme(7), 4),
+                (fv3, 8), (fv3_signed, 8),
                 (AT.LinRoodPPMScheme(5; vertical = fv3), 8), (AT.LinRoodPPMScheme(7; vertical = fv3_signed), 8))
             @testset "$FT $scheme" begin
                 mesh, m, rm, am, bm, cm = _transport_cs_problem(; Nc=4, Nz, nsteps=3, FT)

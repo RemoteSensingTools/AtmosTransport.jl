@@ -124,6 +124,8 @@ const PATTERNS = (
 )
 
 const EXTRA_CASES = (
+    Case(scheme = AT.PPMScheme(; vertical = AT.Operators.Advection.FV3ScalarProfile()), conv = :tm5,
+         diffusion = :split, reset = :preserve_tracer_mass),
     Case(diffusion=:tm5_calc_kzz),
     Case(diffusion=:tm5_calc_kzz_boundary),
     Case(diffusion=:tm5_calc_kzz,reset=:none),
@@ -523,7 +525,9 @@ struct _NoAdjointStage <: SP.AbstractStepStage end
     style = AT.Models.CubedSphereRuntimeRecipeStyle()
     context = AT.Models.InversionAdvectionContext()
     scheme_of(section) = AT.Models.materialize(AT.Models.advection_spec(section, context), style)
-    for section in (Dict("scheme" => "upwind"),
+    for section in (Dict("scheme" => "ppm", "vertical" => "fv3_kord8"),
+                    Dict("scheme" => "ppm", "vertical" => "fv3_kord8_signed"),
+                    Dict("scheme" => "upwind"),
                     Dict("scheme" => "ppm"),
                     Dict("scheme" => "ppm", "limiter" => "cw84"),
                     Dict("scheme" => "ppm", "limiter" => "none"),
@@ -538,8 +542,7 @@ struct _NoAdjointStage <: SP.AbstractStepStage end
         @test AT.require_adjoint_support(scheme) === scheme
     end
     for section in (Dict("scheme" => "slopes"),
-                    Dict("scheme" => "ppm", "vertical" => "fv3_kord8"),
-                    Dict("scheme" => "ppm", "vertical" => "fv3_kord8_signed"),
+                    Dict("scheme" => "ppm", "limiter" => "none", "vertical" => "fv3_kord8"),
                     Dict("scheme" => "none"))
         @test_throws ArgumentError AT.require_adjoint_support(scheme_of(section))
     end

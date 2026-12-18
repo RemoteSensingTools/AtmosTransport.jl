@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added optional `SweepCourant` preprocessing for split cubed-sphere PPM and
+  adjoint replay for monotone and CW84 PPM with FV3 vertical transport.
+  The 1 December 2021 MERRA-2 C90 example uses 99 steps instead of 204 at
+  0.95. Existing schedules and model defaults are unchanged.
+
 - The local TM5 PBL scheme now uses the same window-derived layer thickness
   for Kz heights and implicit tracer exchange. Its Kz closure is unchanged.
 - ERA5 surface preprocessing now warns once per source path when direct

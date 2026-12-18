@@ -13,6 +13,8 @@ Cubed-sphere spectral preprocessing, conservative LL-binary regridding, nested c
 
 - `mass_helpers.jl`: CS endpoint dry mass, surface pressure, global dry-mass pins.
 
+- `sweep_courant.jl` — typed scheduling and offline rescaling of stored panel transfers.
+
 ## Depends on
 
 Common, Spectral, MassClosure and TransportBinary; LatLonTarget spectral staging/logging; lower geometry, conservative regridding, binary IO and replay APIs. No parent or source implementation.

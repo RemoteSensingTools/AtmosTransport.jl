@@ -413,8 +413,8 @@ flux_interpolation_mode(driver::TransportBinaryDriver) =
     has_flux_delta(driver.reader) && driver.reader.header.flux_sampling !== :window_constant ? :interpolate : :constant
 flux_kind(driver::TransportBinaryDriver) = flux_kind(driver.reader)
 uses_binary_substep_contract(driver::TransportBinaryDriver) =
-    get(driver.reader.header.raw_header, "runtime_substep_contract", nothing) ==
-    "binary_schedule"
+    get(driver.reader.header.raw_header, "runtime_substep_contract", nothing) in
+    ("binary_schedule", "split_sweep_schedule")
 
 @inline function _interpolate_field!(dest, base, delta, λ)
     @. dest = base + λ * delta

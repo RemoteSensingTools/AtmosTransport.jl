@@ -44,13 +44,11 @@
 #     limiter = "none"            # ppm only: monotone (default) | cw84 | none (no hord12: no adjoint)
 #     # vertical = "fv3_kord8"    # linrood: fv3_kord8 (default) | fv3_kord8_signed | upwind
 #     # ppm_order = 5             # linrood only: 5 or 7
-#     # The gradient is the adjoint of this scheme, so `scheme` has no
-#     # default here, and schemes without a cubed-sphere adjoint
-#     # (limited slopes, the split PPM with the FV3 vertical profile, none)
-#     # are rejected. Lin–Rood's vertical default is that of forward runs;
-#     # the FV3 profile is transposed at its recorded limiter branches. It
-#     # needs at least four layers; `synthetic_constant` has three, so a
-#     # Lin–Rood inversion on it sets vertical = "upwind".
+#     # Monotone and CW84 split PPM also accept fv3_kord8 and
+#     # fv3_kord8_signed. The adjoint replays each profile's limiter choices.
+#     # FV3 needs at least four layers. For the three-layer synthetic case,
+#     # use the default vertical scheme for split PPM or upwind for Lin–Rood.
+#     # Limited slopes, unlimited PPM with FV3, and none have no adjoint.
 #     # `limiter = "none"` (unlimited, linear PPM) is accepted only here,
 #     # not in forward runs.
 #
