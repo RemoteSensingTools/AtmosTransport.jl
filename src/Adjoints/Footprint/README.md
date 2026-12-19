@@ -140,7 +140,7 @@ recorder hooks. Checkpoints save tracer/air-mass halos and persistent operator
 state (emission Kahan compensation, convection/diffusion carries and caches).
 Each sweep stores its entering air mass and, for limited PPM, the limiter
 branch code of every cell (computed by `record_ppm_limiter_codes!` from the
-entering state; the FV3-profile sweeps of Lin–Rood store the tracer mass).
+entering state; the FV3-profile sweeps of split PPM and Lin–Rood store the tracer mass).
 The reverse reads them with separate Tape roles. The center's air mass and a
 convection call's are not staged again: their records share the slot of the
 sweep (or `:preserve_vmr` reset) that stages the same air mass, and a

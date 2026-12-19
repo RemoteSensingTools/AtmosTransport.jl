@@ -23,7 +23,7 @@ Provides:
 """
 module Advection
 
-using ...Architectures: host_array
+using ...Architectures: host_array, packed_cs_kernels
 using ...ConfigChecks: env_flag
 
 using ...Grids: cs_panel_edge_seam, canonical_seams

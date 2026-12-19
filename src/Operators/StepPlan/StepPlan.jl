@@ -31,7 +31,7 @@ using ...Architectures: copy_arrays!
 using ...State: CellState, CubedSphereState, ConstantField, ntracers, FaceIndexedFluxState
 using ...Grids: AtmosGrid, CubedSphereMesh
 import ..apply!
-import ..Advection: apply_midpoint!
+import ..Advection: apply_midpoint!, sweep_block_status
 using ..Advection: AbstractMidpointHook
 import ..operator_state, ..restore_operator_state!, ..reset_operator_state!
 using ..Operators: _copy_state, _copy_state!, _zero_state!

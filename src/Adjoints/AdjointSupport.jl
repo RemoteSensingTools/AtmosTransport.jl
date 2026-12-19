@@ -160,5 +160,6 @@ whose reverse replays limiter branches of the tracer. An `AirMassTape` needs
 `AirMassDependence`.
 """
 tape_dependence(::CSAdjointLinearScheme) = AirMassDependence()
+tape_dependence(::CSAdjointSplitFV3) = TracerDependence()
 tape_dependence(::CSAdjointNonlinearScheme) = TracerDependence()
 tape_dependence(::CSAdjointLinRoodScheme) = TracerDependence()

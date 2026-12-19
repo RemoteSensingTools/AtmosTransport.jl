@@ -7,6 +7,16 @@ using ...Operators.StepPlans: _normalize_air_mass_reset_mode, _reset_air_mass!,
                               _refresh_state_halos!, resolve_air_mass_update,
                               advects_air_mass
 
+import ...Operators.StepPlans: sweep_window_status
+
+# Both end points stay on the ordinary path, including one-step windows.
+function sweep_window_status(sim::DrivenSimulation)
+    sim.iteration == sim.current_window_start_iteration && return :boundary
+    sim.iteration + 1 == sim.current_window_end_iteration && return :boundary
+    sim.prefetch_window_index != 0 && !istaskdone(sim.prefetch_task) && return :prefetch
+    return nothing
+end
+
 function _load_window(driver::D, win::Int) where {D <: AbstractMetDriver}
     return load_transport_window(driver, win)
 end
@@ -153,6 +163,7 @@ function DrivenSimulation(model::TransportModel,
 
     _check_grid_compatibility(model.grid, driver_grid(driver))
     _check_basis_compatibility(model, driver)
+    _check_sweep_schedule(driver, model, air_mass_reset_mode)
 
     prefetch_enabled = _prefetch_enabled(prefetch_windows, model.state.air_mass)
     separate_prefetch = prefetch_enabled && start_window < stop_window
@@ -415,3 +426,20 @@ function run!(sim::DrivenSimulation)
 end
 
 export DrivenSimulation, run_window!, window_index, substep_index, current_qv
+
+_check_sweep_schedule(::AbstractMetDriver, model, reset) = nothing
+
+function _check_sweep_schedule(driver::TransportBinaryDriver{FT}, model, reset) where FT
+    h = driver.reader.header
+    get(h.raw_header, "runtime_substep_contract", nothing) == "split_sweep_schedule" ||
+        return nothing
+    model.advection isa PPMScheme || throw(ArgumentError(
+        "split_sweep_schedule requires split PPM advection (scheme = \"ppm\")"))
+    _normalize_air_mass_reset_mode(reset) !== :none || throw(ArgumentError(
+        "split_sweep_schedule requires a window air mass reset"))
+    FT == eltype(driver.reader.data) == eltype(first(model.state.air_mass)) ||
+        throw(ArgumentError("split_sweep_schedule requires the binary's floating-point precision"))
+    model.workspace.advection_ws.binary_cfl_check isa NoBinaryCFLCheck ||
+        throw(ArgumentError("check_binary_cfl uses the combined budget and cannot validate split_sweep_schedule"))
+    return nothing
+end

@@ -65,6 +65,50 @@ Base.@propagate_inbounds _set_edge!(c::FV3Column, k, v) = (c.scratch[c.ii, c.jj,
 Base.@propagate_inbounds _set_elim!(c::FV3Column, k, v) = (c.scratch[c.ii, c.jj, k, 3c.t - 1] = v)
 Base.@propagate_inbounds _set_qbar!(c::FV3Column, k, v) = (c.scratch[c.ii, c.jj, k, 3c.t] = v)
 
+# A pair has two independent edge histories and one elimination factor per
+# level. Each pair owns three scratch slices, just as a single FV3Column does.
+struct FV3Pair{A}
+    scratch :: A
+    ii :: Int
+    jj :: Int
+    slot :: Int
+end
+
+@inline function _set_edge!(c::FV3Pair, k, e)
+    @inbounds begin
+        c.scratch[c.ii, c.jj, k, 3c.slot - 2] = e[1]
+        c.scratch[c.ii, c.jj, k, 3c.slot - 1] = e[2]
+    end
+    return nothing
+end
+@inline _set_elim!(c::FV3Pair, k, g) = (@inbounds c.scratch[c.ii, c.jj, k, 3c.slot] = g)
+@inline _set_qbar!(::FV3Pair, k, q) = nothing
+
+# Compute means from the immutable input during back substitution. The sweep
+# writes to another array, so the division uses the original mass throughout.
+struct FV3PairLane{P, R, M}
+    pair :: P
+    rm :: R
+    m :: M
+    i :: Int
+    j :: Int
+    lane :: Int
+end
+@inline function _edge(c::FV3PairLane, k)
+    p = c.pair
+    @inbounds return p.scratch[p.ii, p.jj, k, 3p.slot - 3 + c.lane]
+end
+@inline function _elim(c::FV3PairLane, k)
+    p = c.pair
+    @inbounds return p.scratch[p.ii, p.jj, k, 3p.slot]
+end
+@inline _qbar(c::FV3PairLane, k) = @inbounds c.rm[c.i, c.j, k] / _layer_mass(c.m, c.i, c.j, k)
+
+@inline _fv3_mean(rm, i, j, k, mass) = rm[i, j, k] / mass
+@inline _fv3_mean(rm::Tuple, i, j, k, mass) = map(r -> r[i, j, k] / mass, rm)
+@inline _fv3_each(f, x, xs...) = f(x, xs...)
+@inline _fv3_each(f, x::Tuple, xs...) = map(f, x, xs...)
+
 """
     _fv3_unlimited_edges!(col::FV3Column, rm, m, i, j, Nz)
 
@@ -82,46 +126,54 @@ boundary conditions of `scalar_profile` (iv ≠ −2).
 end
 
 """
-    _fv3_eliminate!(col::FV3Column, rm, m, i, j, Nz)
+    _fv3_eliminate!(col, rm, m, i, j, Nz)
 
-The layer means and the forward elimination of `_fv3_unlimited_edges!`: stores
-`q̄`, the elimination coefficients and the edge values before back
-substitution; the surface edge `Nz + 1` is final.
+Solve the forward elimination for one tracer or a pair with the same air mass.
+The coefficient `g_prev` depends on air mass alone. The right-hand sides and
+edge values are separate for each tracer.
 """
-@inline function _fv3_eliminate!(col::FV3Column, rm, m, i, j, Nz)
+@inline function _fv3_eliminate!(col, rm, m, i, j, Nz)
     FT = eltype(col.scratch)
-    # The previous row's mean, edge, elimination coefficient and layer mass are
-    # carried in registers; the scratch keeps the first three for the back
-    # substitution.
     m_1, m_2 = _layer_mass(m, i, j, 1), _layer_mass(m, i, j, 2)
-    q_1, q_2 = rm[i, j, 1] / m_1, rm[i, j, 2] / m_2
+    q_1, q_2 = _fv3_mean(rm, i, j, 1, m_1), _fv3_mean(rm, i, j, 2, m_2)
     _set_qbar!(col, 1, q_1)
     grat = m_2 / m_1
-    bet  = grat * (grat + FT(0.5))
-    e_prev = ((grat + grat) * (grat + 1) * q_1 + q_2) / bet
-    g_prev = (1 + grat * (grat + FT(1.5))) / bet
+    bet_top = grat * (grat + FT(0.5))
+    e_prev = _fv3_each(q_1, q_2) do a, b
+        ((grat + grat) * (grat + 1) * a + b) / bet_top
+    end
+    g_prev = (1 + grat * (grat + FT(1.5))) / bet_top
     _set_edge!(col, 1, e_prev)
     _set_elim!(col, 1, g_prev)
 
     d4 = zero(FT)
     q_prev, m_prev = q_1, m_1
+    penultimate = q_1
     for k in 2:Nz
         m_k = _layer_mass(m, i, j, k)
-        q_k = rm[i, j, k] / m_k
+        q_k = _fv3_mean(rm, i, j, k, m_k)
         _set_qbar!(col, k, q_k)
         d4  = m_prev / m_k
         bet = 2 + d4 + d4 - g_prev
-        e_prev = (3 * (q_prev + d4 * q_k) - e_prev) / bet
+        e_prev = let ratio = d4
+            _fv3_each(q_prev, q_k, e_prev) do a, b, edge
+                (3 * (a + ratio * b) - edge) / bet
+            end
+        end
         g_prev = d4 / bet
         _set_edge!(col, k, e_prev)
         _set_elim!(col, k, g_prev)
-        q_prev, m_prev = q_k, m_k
+        penultimate, q_prev, m_prev = q_prev, q_k, m_k
     end
 
     a_bot = 1 + d4 * (d4 + FT(1.5))
-    _set_edge!(col, Nz + 1,
-               (2 * d4 * (d4 + 1) * q_prev + _qbar(col, Nz - 1) - a_bot * e_prev) /
-               (d4 * (d4 + FT(0.5)) - a_bot * g_prev))
+    bottom = let ratio = d4, g = g_prev
+        _fv3_each(q_prev, penultimate, e_prev) do q, prev, edge
+            (2 * ratio * (ratio + 1) * q + prev - a_bot * edge) /
+                (ratio * (ratio + FT(0.5)) - a_bot * g)
+        end
+    end
+    _set_edge!(col, Nz + 1, bottom)
     return nothing
 end
 
@@ -295,6 +347,15 @@ flux is capped at the donor's whole tracer content, as in `_slopes_face_flux`.
     end
 end
 
+@inline function _fv3_air!(m_out, m, cm, i, j, Nz, flux_scale)
+    @inbounds for k in Int32(1):Nz
+        cm_t = flux_scale * cm[i, j, k]
+        cm_b = flux_scale * cm[i, j, k + Int32(1)]
+        m_out[i, j, k] = m[i, j, k] + cm_t - cm_b
+    end
+    return nothing
+end
+
 """
     _fv3_column_sweep!(rm_out, rm, m_out, m, cm, scratch, profile, ii, jj, t, slot,
                        Nz, Hp, flux_scale)
@@ -309,23 +370,40 @@ other sweep does. The surface and model-top interfaces carry no tracer flux.
     @inbounds begin
         i = ii + Hp
         j = jj + Hp
-        if t == 1
-            for k in Int32(1):Nz
-                cm_t = flux_scale * cm[i, j, k]
-                cm_b = flux_scale * cm[i, j, k + Int32(1)]
-                m_out[i, j, k] = m[i, j, k] + cm_t - cm_b
-            end
-        end
+        t == 1 && _fv3_air!(m_out, m, cm, i, j, Nz, flux_scale)
         col  = FV3Column(scratch, ii, jj, slot)
         rm_t = TracerView(rm, Int32(t))
         _fv3_eliminate!(col, rm_t, m, i, j, Nz)
 
+        _fv3_back!(col, rm_out, rm_t, m, cm, profile, i, j, t, Nz, flux_scale)
+    end
+    return nothing
+end
+
+@inline function _fv3_pair_sweep!(rm_out, rm, m_out, m, cm, scratch, profile,
+                                 ii, jj, t, slot, Nz, Hp, flux_scale)
+    i, j = ii + Hp, jj + Hp
+    t == 1 && _fv3_air!(m_out, m, cm, i, j, Nz, flux_scale)
+    col = FV3Pair(scratch, ii, jj, slot)
+    tracers = (TracerView(rm, Int32(t)), TracerView(rm, Int32(t + 1)))
+    _fv3_eliminate!(col, tracers, m, i, j, Nz)
+    for u in 1:2
+        # Runtime tuple indexing puts both tracer views in GPU local memory.
+        tracer = TracerView(rm, Int32(t + u - 1))
+        lane = FV3PairLane(col, tracer, m, i, j, u)
+        _fv3_back!(lane, rm_out, tracer, m, cm, profile, i, j, t + u - 1, Nz, flux_scale)
+    end
+    return nothing
+end
+
+@inline function _fv3_back!(col, rm_out, rm_t, m, cm, profile, i, j, t, Nz, flux_scale)
+    @inbounds begin
         # From the surface up, each step finishes the back substitution of edge
         # k (`_fv3_unlimited_edges!`), then evaluates layer k's profile and the
         # flux through interface k + 1 from values held over from layer k + 1:
         # the same operations as a top-down pass over stored edges, with the
         # final edges and neighbouring layer means kept out of the scratch.
-        FT = eltype(scratch)
+        FT = eltype(m)
         z = zero(FT)
         q_kp2, q_kp1 = z, z
         q_k, q_km1 = _qbar(col, Nz), _qbar(col, Nz - Int32(1))
@@ -388,6 +466,19 @@ slot `slot`, so every column computes exactly what the per-panel kernel does.
                        ii, jj, t, slot, Nz, Hp, flux_scale)
 end
 
+# The group length is measured in pairs. Slot numbers include the panel
+# offset so concurrently active panels never share scratch.
+@kernel function _cs_zsweep_fv3_pairs!(rm_out, @Const(rm), m_out, @Const(m), @Const(cm),
+                                        scratch, profile, first_panel, pairs, Nz, Hp, flux_scale)
+    ii, jj, slot = @index(Global, NTuple)
+    offset = (slot - 1) ÷ pairs
+    p = first_panel + offset
+    t = 2 * (slot - offset * pairs) - 1
+    _fv3_pair_sweep!(select_panel(rm_out, p), select_panel(rm, p), select_panel(m_out, p),
+                     select_panel(m, p), select_panel(cm, p), scratch, profile, ii, jj, t,
+                     slot, Nz, Hp, flux_scale)
+end
+
 # Each work item of the FV3 sweep walks its whole column serially, so a launch
 # needs many columns to occupy a GPU: a C90 panel with one tracer has 8100, a
 # small fraction of what an L40S runs at once. The packed sweep therefore
@@ -443,6 +534,9 @@ function _sweep_z_panel_fv3!(rm_4d_out, m_out, rm_4d, m, cm, scratch,
     return nothing
 end
 
+"""Backend workgroup size for a tiled FV3 sweep with `slots` tracer pairs per panel."""
+fv3_pair_workgroupsize(backend, ::Type, slots) = (32, 4, 1)
+
 # Packed-tracer ping-pong path (production): the panels are swept in groups of
 # `_fv3_scratch_panel_group` panels per launch (all six when the workspace was
 # built with `_fv3_sweep_panel_group` slots).
@@ -463,13 +557,17 @@ function _sweep_z_panels_mt_pingpong!(panels_rm_4d_out::NTuple{6},
     FT = eltype(panels_m[1])
     backend = get_backend(panels_rm_4d[1])
     group = _fv3_scratch_panel_group(scratch, Nt)
-    kernel! = _cs_zsweep_fv3_panels_kernel!(backend, (32, 4, 1))
+    paired = iseven(Nt) && Nt > 0 && packed_cs_kernels()
+    slots = paired ? Nt ÷ 2 : Nt
+    block = paired ? fv3_pair_workgroupsize(backend, FT, slots) : (32, 4, 1)
+    kernel! = paired ? _cs_zsweep_fv3_pairs!(backend, block) :
+                       _cs_zsweep_fv3_panels_kernel!(backend, (32, 4, 1))
     for first_panel in 1:group:6
         npanels = min(group, 7 - first_panel)
         _profiled_launch_and_sync!(backend, :cs_kernel_launch_z_mt, :cs_kernel_sync_z_mt) do
             kernel!(panels_rm_4d_out, panels_rm_4d, panels_m_out, panels_m, panels_cm,
-                    scratch, scheme.vertical, first_panel, Nt, Int32(Nz), Int32(Hp),
-                    FT(flux_scale); ndrange = (Nc, Nc, Nt * npanels))
+                    scratch, scheme.vertical, first_panel, slots, Int32(Nz), Int32(Hp),
+                    FT(flux_scale); ndrange = (Nc, Nc, slots * npanels))
         end
     end
     return panels_rm_4d_out, panels_m_out

@@ -1,5 +1,5 @@
-# Split-sweep PPM adjoints exist for the default vertical reconstruction only;
-# the FV3 vertical profile has an adjoint as Lin–Rood's vertical sweep (below).
+# The recorder labels split PPM horizontal sweeps with SameAsHorizontal,
+# even when the vertical sweeps use the FV3 profile.
 const CSAdjointLinearScheme = Union{UpwindScheme, SlopesScheme{NoLimiter},
                                     PPMScheme{NoLimiter, SameAsHorizontal}}
 # Limiters whose PPM adjoint replays the forward branches from taped tracer masses.
@@ -8,8 +8,8 @@ const CSAdjointNonlinearScheme = PPMScheme{<:_PPMTapedLimiter, SameAsHorizontal}
 # The FV3 `kord = 8` vertical sweep (`vertical = "fv3_kord8"` or
 # `"fv3_kord8_signed"`). Its records stage the tracer mass entering the sweep;
 # the reverse replays the forward profile there and applies the transpose at the
-# forward's limiter branches (`vertical_fv3_profile_adjoint.jl`). Only Lin–Rood's
-# vertical sweeps record it.
+# forward's limiter branches (`vertical_fv3_profile_adjoint.jl`). Both split
+# PPM and Lin–Rood use this record for their FV3 vertical sweeps.
 const CSAdjointFV3Vertical = PPMScheme{<:AbstractLimiter, <:FV3ScalarProfile}
 
 """

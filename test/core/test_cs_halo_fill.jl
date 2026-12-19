@@ -55,3 +55,14 @@ end
     mesh = CubedSphereMesh(; Nc = 4, Hp = 2)
     @test_throws ArgumentError HaloAdv.copy_corners!(ntuple(_ -> zeros(8, 8, 2), 6), mesh, 0)
 end
+
+@testset "Joint air and tracer fill under KernelAbstractions" begin
+    @test !HaloAdv.packed_cs_kernels()
+    AtmosTransport.Architectures.with_cs_kernels(AtmosTransport.PackedCSKernels()) do
+        @test HaloAdv.packed_cs_kernels()
+        @test isnothing(HaloAdv.packed_halo_workgroup(KernelAbstractions.CPU(), Float32, 90))
+    end
+    @test !HaloAdv.packed_cs_kernels()
+    checks = check_packed_halos(copy)
+    @test length(checks) == 64 && all(checks)
+end

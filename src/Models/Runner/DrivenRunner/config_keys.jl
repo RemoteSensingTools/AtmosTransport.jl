@@ -23,7 +23,7 @@ const _INPUT_KEYS = ("binary_paths", "folder", "start_date", "end_date", "file_p
                      "require_adaptive_substeps", "validate_replay", "staging")
 const _INPUT_STAGING_KEYS = ("enabled", "dir", "lookahead_days", "keep_behind_days",
                              "cleanup_on_exit")
-const _ARCHITECTURE_KEYS = ("use_gpu", "backend")        # `architecture_from_config`
+const _ARCHITECTURE_KEYS = ("use_gpu", "backend", "cs_kernels")  # architecture and kernel policy
 const _NUMERICS_KEYS = ("float_type",)                   # `_cfg_float_type`
 
 # `[run]`. `reset_air_mass_each_window` and the advection keys, which moved to
