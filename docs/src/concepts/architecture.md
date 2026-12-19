@@ -125,6 +125,8 @@ the policy on the task that advances the simulation.
 
 ```julia
 using AtmosTransport
+using AtmosTransport.Architectures: with_cs_kernels, PackedCSKernels
+
 with_cs_kernels(PackedCSKernels()) do
     run!(sim)
 end

@@ -1,5 +1,7 @@
 using Test
 import AtmosTransport as AT
+include(joinpath(pkgdir(AT), "scripts", "preprocessing", "reschedule_cs_binary.jl"))
+
 const PRE = AT.Preprocessing
 const CS = PRE.CubedSphereTarget
 const MD = AT.MetDrivers
@@ -57,6 +59,11 @@ end
             result = PRE.reschedule_cs_binary(src, out, PRE.SweepCourant())
             @test result.steps == [1,2]
             @test result.peak ≈ 0.6 atol = eps(FT)
+            # The documented converter example must reproduce the typed policy.
+            example = joinpath(pkgdir(AT), "config", "examples", "sweep_courant.toml")
+            destdir = joinpath(dir, "example")
+            reschedule_files([example, destdir, src])
+            @test read(joinpath(destdir, basename(src))) == read(out)
             @test read(src) == original
             @test_throws "already exists" PRE.reschedule_cs_binary(src, src)
             @test_throws "already exists" PRE.reschedule_cs_binary(src, out)

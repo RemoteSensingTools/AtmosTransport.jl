@@ -256,7 +256,7 @@ directory and keep the same filename pattern for the run.
 
 ```bash
 julia -t 8 --project=. scripts/preprocessing/reschedule_cs_binary.jl \
-    config/preprocessing/sweep_courant.toml met/sweep met/original/*.bin
+    config/examples/sweep_courant.toml met/sweep met/original/*.bin
 ```
 
 The equivalent Julia call for one file is
