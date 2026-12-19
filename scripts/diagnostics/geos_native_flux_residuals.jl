@@ -16,7 +16,12 @@
 # column-integrated horizontal convergence of the window, in Pa/h, area-weighted
 # RMS over interior cells, cells on one panel edge (west/south or east/north)
 # and the 24 panel-corner cells. The balance correction is RMS(Δflux)/RMS(flux)
-# over all faces, with max|Δflux|/RMS(flux).
+# over all faces, with max|Δflux|/RMS(flux). "Balance" is the column balance
+# alone, without the global dry-mass pin that production runs after it, so it
+# measures how far the archived fluxes are from closing each column.
+#
+# The cube size and level count come from the GEOS-IT source description
+# (config/met_sources/geosit.toml) and its hybrid coefficients.
 #
 # Usage (from the repository root, reads the archive only):
 #
@@ -35,11 +40,9 @@ using AtmosTransport.Grids: CS_PANEL_COUNT, PanelConnectivity, EDGE_WEST, EDGE_S
     reciprocal_edge, cs_edge_face_location, seam_mirror_sign
 
 const FT = Float64
-const NC = 180
-const NZ = 72
 const SECONDS_PER_HOUR = 3600.0
 const GRAVITY = FT(PAR.STANDARD_GRAVITY)
-const COEFFICIENTS = joinpath(pkgdir(AtmosTransport), "config", "geos_L72_coefficients.toml")
+const MET_SOURCE = joinpath(pkgdir(AtmosTransport), "config", "met_sources", "geosit.toml")
 const CELL_CLASSES = (:interior, :edge_ws, :edge_en, :corner, :all)
 
 # (a): MFXC[i] on x face i + 1 and MFYC[j] on y face j + 1, each panel's
@@ -52,7 +55,7 @@ function east_north_faces!(am, bm, mfxc, mfyc, conn::PanelConnectivity, Nc, Nz, 
     for p in 1:CS_PANEL_COUNT, e in (EDGE_WEST, EDGE_SOUTH)
         ne = conn.neighbors[p][e]
         eq = reciprocal_edge(conn, p, e)
-        sign = seam_mirror_sign(e, eq, FT)
+        mirror = seam_mirror_sign(e, eq, FT)
         for s in 1:Nc
             t = ne.orientation == 0 ? s : Nc + 1 - s
             src_dir, si, sj = cs_edge_face_location(eq, t, Nc)
@@ -60,7 +63,7 @@ function east_north_faces!(am, bm, mfxc, mfyc, conn::PanelConnectivity, Nc, Nz, 
             src = src_dir == 1 ? am[ne.panel] : bm[ne.panel]
             dst = dst_dir == 1 ? am[p] : bm[p]
             for k in 1:Nz
-                dst[di, dj, k] = sign * src[si, sj, k]
+                dst[di, dj, k] = mirror * src[si, sj, k]
             end
         end
     end
@@ -108,17 +111,26 @@ function class_statistics(r, area, Nc, window_hours)
     return Dict(c => (rms = sqrt(v[1] / v[2]), max = v[3]) for (c, v) in acc)
 end
 
+# GEOS-IT settings from the source description; a relative coefficients path is
+# taken from the repository root so the script runs from any directory.
+function source_settings(root, face_humidity)
+    settings = P.load_met_settings(MET_SOURCE; root_dir = root, flux_face_humidity = face_humidity)
+    isabspath(settings.coefficients_file) && return settings
+    return P.load_met_settings(MET_SOURCE; root_dir = root, flux_face_humidity = face_humidity,
+        coefficients_file = joinpath(pkgdir(AtmosTransport), settings.coefficients_file))
+end
+
 rms(x) = sqrt(mean(abs2, x))
 flat(am, bm) = vcat([vec(a) for a in am]..., [vec(b) for b in bm]...)
 
 function main(args)
     length(args) >= 3 || error("usage: geos_native_flux_residuals.jl <GEOS-IT root> <YYYY-MM-DD> <window>...")
     root, date, windows = args[1], Date(args[2]), parse.(Int, args[3:end])
-    centered = G.GEOSITSettings(root_dir = root, Nc = NC, coefficients_file = COEFFICIENTS)
-    gchp = G.GEOSITSettings(root_dir = root, Nc = NC, coefficients_file = COEFFICIENTS,
-                            flux_face_humidity = P.GCHPCellFaceHumidity())
+    centered = source_settings(root, P.CenteredFaceHumidity())
+    gchp = source_settings(root, P.GCHPCellFaceHumidity())
     handles = G.open_geos_day(centered, date)
-    grid = P.build_target_geometry(Dict{String, Any}("type" => "cubed_sphere", "Nc" => NC,
+    Nc, Nz = centered.Nc, AtmosTransport.Grids.n_levels(handles.vc)
+    grid = P.build_target_geometry(Dict{String, Any}("type" => "cubed_sphere", "Nc" => Nc,
         "panel_convention" => "geos_native", "definition" => "gmao_equal_distance"), FT)
     area, conn = grid.mesh.cell_areas, grid.mesh.connectivity
     steps = round(Int, PAR.GEOS_MET_INTERVAL_SECONDS / centered.mass_flux_dt)
@@ -126,12 +138,12 @@ function main(args)
     window_hours = PAR.GEOS_MET_INTERVAL_SECONDS / SECONDS_PER_HOUR
     weights = P.column_weights(:hybrid_mass, handles.vc.B)
     @printf("GEOS-IT C%d %s, level orientation %s, %d steps per window\n",
-            NC, date, handles.orientation, steps)
+            Nc, date, handles.orientation, steps)
     try
         for win in windows
-            raw_c = G.allocate_raw_window(centered; FT, Nz = NZ)
+            raw_c = G.allocate_raw_window(centered; FT, Nz)
             G.read_window!(raw_c, centered, handles, date, win)
-            raw_g = G.allocate_raw_window(gchp; FT, Nz = NZ)
+            raw_g = G.allocate_raw_window(gchp; FT, Nz)
             G.read_window!(raw_g, gchp, handles, date, win)
             # The archived total-air fluxes, per second as `read_window!` scales them.
             inv_dt = inv(FT(centered.mass_flux_dt))
@@ -145,10 +157,10 @@ function main(args)
                      ("(c) west/south, centered", west_south_faces!, raw_c.am, raw_c.bm),
                      ("(d) west/south, gchp_cell", west_south_faces!, raw_g.am, raw_g.bm))
             for (name, stagger!, mfxc, mfyc) in cases
-                am = ntuple(_ -> zeros(FT, NC + 1, NC, NZ), CS_PANEL_COUNT)
-                bm = ntuple(_ -> zeros(FT, NC, NC + 1, NZ), CS_PANEL_COUNT)
-                stagger!(am, bm, mfxc, mfyc, conn, NC, NZ, scale)
-                st = class_statistics(column_residual(am, bm, m0, m1, steps, NC, NZ), area, NC, window_hours)
+                am = ntuple(_ -> zeros(FT, Nc + 1, Nc, Nz), CS_PANEL_COUNT)
+                bm = ntuple(_ -> zeros(FT, Nc, Nc + 1, Nz), CS_PANEL_COUNT)
+                stagger!(am, bm, mfxc, mfyc, conn, Nc, Nz, scale)
+                st = class_statistics(column_residual(am, bm, m0, m1, steps, Nc, Nz), area, Nc, window_hours)
                 before = flat(am, bm)
                 P.balance_cs_column_mass_fluxes!(am, bm, m0, m1, grid.face_table, grid.cell_degree, steps,
                                                  grid.poisson_scratch; weights)
