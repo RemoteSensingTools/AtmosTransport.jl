@@ -183,7 +183,7 @@ path consumes those directly.
 
 ```mermaid
 flowchart TD
-    B1[GEOS-IT NetCDF<br/>DELP, MFXC, MFYC, MFZ] --> B2[Convert DELP_moist→DELP_dry<br/>using QV]
+    B1[GEOS-IT NetCDF<br/>DELP, MFXC, MFYC, MFZ] --> B2[Convert DELP_moist→DELP_dry<br/>and MFXC/MFYC × 1−q using QV]
     B2 --> B3[FV3-style pressure-fixer<br/>against raw DELP_dry endpoint]
     B3 --> B4[Adaptive substep selection<br/>per palindrome positivity budget]
     B4 --> B5[Column balance dry fluxes]

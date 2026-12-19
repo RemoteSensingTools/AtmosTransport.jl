@@ -26,7 +26,7 @@ Raw source data:
 
 - `/home/cfranken/data/AtmosTransport/met/geosit/C180/raw_catrine/YYYYMMDD/`
 - Daily files include `GEOSIT.YYYYMMDD.CTM_A1.C180.nc`, `A1`, `A3mstE`, and `A3dyn`.
-- `CTM_A1` carries dry `MFXC` and `MFYC`; these are converted directly, not reconstructed from winds.
+- `CTM_A1` carries total-air `MFXC` and `MFYC`; these are converted directly, not reconstructed from winds. The binaries listed here were written before 2026-12-19, when the reader put `MFXC`/`MFYC` on the east/north faces (FV3 stores them on the west/south faces) and kept them as total air; regenerate before reuse (header key `geos_mass_flux_convention`).
 
 Preprocessing:
 
@@ -83,7 +83,7 @@ GEOS-IT notes:
 
 - Preprocessing uses `chain_mass = false`; every hourly window starts from the raw GEOS endpoint mass.
 - Runtime configs use `reset_air_mass_each_window = true` and preserve tracer VMR across air-mass resets.
-- CTM dry mass fluxes are 450 s dynamics-step transport amounts reused over the hourly window; the GEOS passthrough test expects `MFXC/(2g)` per horizontal Strang half-sweep.
+- CTM mass fluxes are 450 s dynamics-step transport amounts reused over the hourly window; the GEOS passthrough test expects `MFXC/(2g)` per horizontal Strang half-sweep.
 - Regenerated main binary wind diagnostic matches GEOS A3dyn U/V at sampled points with mean inferred/raw speed ratio 0.976.
 - All three speed-fix campaign outputs are finite at every 6-hour snapshot.
 

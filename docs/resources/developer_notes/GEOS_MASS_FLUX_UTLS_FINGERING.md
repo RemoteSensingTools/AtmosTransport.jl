@@ -1,6 +1,14 @@
 > **Archived research note.** This dated investigation is preserved for
 > scientific provenance. Paths, run status, and implementation details may
 > have changed; use the maintained manual for current workflows.
+
+> **Correction 2026-12-19.** Every residual `M` and fix ranking in this note was
+> computed with `MFXC`/`MFYC` on the east/north cell faces, one cell off (FV3
+> stores the west/south faces), and with the total-air fluxes taken as dry.
+> With the FV3 west/south faces the per-cell column residual before the
+> balance on GEOS-IT C180 (2021-12-01, windows 4, 12, 20) is 101–104 Pa/h RMS
+> instead of 1460–1508 Pa/h (manual: GEOS native cubed-sphere, "Native
+> mass-flux conventions"). Re-measure before relying on the conclusions below.
 # GEOS native-mass-flux SH-UTLS "fingering": diagnosis and resolution
 
 **Status (2026-06-03):** root cause established, every cm-side fix ruled out *with

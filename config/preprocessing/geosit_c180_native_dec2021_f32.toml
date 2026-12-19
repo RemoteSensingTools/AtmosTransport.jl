@@ -8,9 +8,10 @@
 # This path uses the canonical new preprocessor:
 #   scripts/preprocessing/preprocess_transport_binary.jl
 #
-# GEOS-IT CTM_A1 provides native dry horizontal mass fluxes MFXC/MFYC.
-# The preprocessor passes them through without humidity correction, stores
-# MFXC/(2g) per Strang half-sweep, writes dry-basis mass, and embeds PBL +
+# GEOS-IT CTM_A1 provides native total-air horizontal mass fluxes MFXC/MFYC
+# on the FV3 west/south cell faces. The preprocessor converts them to dry air
+# with a (1 - q) face factor, stores (1 - q) MFXC/(2g) per Strang half-sweep,
+# writes dry-basis mass, and embeds PBL +
 # CMFMC/DTRAIN physics sections for runtime adv+diff and full-physics runs.
 #
 # Usage:

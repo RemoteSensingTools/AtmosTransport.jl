@@ -912,7 +912,7 @@ None recorded.
 
 ## `src/Parameters`
 
-Size: **27851 bytes / 7957.4 tokens**. Public names: **78**.
+Size: **28731 bytes / 8208.9 tokens**. Public names: **80**.
 
 Depends on: none.
 
@@ -920,7 +920,7 @@ Used by: `ext`, `src`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/Observa
 
 Files:
 
-- `MetSourceConstants.jl` (6632 bytes)
+- `MetSourceConstants.jl` (7512 bytes)
 - `NumericalDefaults.jl` (10348 bytes)
 - `Parameters.jl` (410 bytes)
 - `PhysicalConstants.jl` (9107 bytes)
@@ -932,7 +932,7 @@ None recorded.
 
 ## `src/Preprocessing`
 
-Size: **71268 bytes / 20362.3 tokens**. Public names: **0**.
+Size: **71441 bytes / 20411.7 tokens**. Public names: **0**.
 
 Depends on: `src`, `src/GriddedIO`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Parameters`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/PhysicsInputs`, `src/Preprocessing/Sources/ERA5`, `src/Preprocessing/Sources/GEOS`, `src/Preprocessing/Sources/MERRA2`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/CubedSphere`, `src/Preprocessing/Targets/LatLon`, `src/Preprocessing/Targets/ReducedGaussian`, `src/Preprocessing/TransportBinary`, `src/Preprocessing/Vertical`, `src/Quantities`, `src/Regridding`, `src/State`.
 
@@ -940,7 +940,7 @@ Used by: `ext`, `src`.
 
 Files:
 
-- `Preprocessing.jl` (33941 bytes)
+- `Preprocessing.jl` (34114 bytes)
 - `entrypoint.jl` (37327 bytes)
 
 Forward ↔ adjoint mirrors:
@@ -949,7 +949,7 @@ None recorded.
 
 ## `src/Preprocessing/Core`
 
-Size: **70617 bytes / 20176.3 tokens**. Public names: **89**.
+Size: **70639 bytes / 20182.6 tokens**. Public names: **89**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryReaders`, `src/Parameters`, `src/Regridding`.
 
@@ -963,7 +963,7 @@ Files:
 - `logging.jl` (1134 bytes)
 - `met_readers.jl` (5960 bytes)
 - `met_sources.jl` (8642 bytes)
-- `source_factory.jl` (4760 bytes)
+- `source_factory.jl` (4782 bytes)
 - `spectral_construction.jl` (7409 bytes)
 - `target_geometry.jl` (17683 bytes)
 
@@ -973,7 +973,7 @@ None recorded.
 
 ## `src/Preprocessing/MassClosure`
 
-Size: **134430 bytes / 38408.6 tokens**. Public names: **42**.
+Size: **139777 bytes / 39936.3 tokens**. Public names: **48**.
 
 Depends on: `src`, `src/Grids`, `src/Parameters`, `src/Preprocessing/Core`.
 
@@ -981,10 +981,10 @@ Used by: `src/Preprocessing`, `src/Preprocessing/Sources/ERA5`, `src/Preprocessi
 
 Files:
 
-- `MassClosure.jl` (2743 bytes)
+- `MassClosure.jl` (2951 bytes)
 - `column_weights.jl` (6371 bytes)
 - `cs_flux_reconstruction.jl` (21384 bytes)
-- `cs_native_fluxes.jl` (7346 bytes)
+- `cs_native_fluxes.jl` (12485 bytes)
 - `cs_poisson_balance.jl` (33967 bytes)
 - `cs_poisson_solver.jl` (12179 bytes)
 - `cs_wind_rotation.jl` (5250 bytes)
@@ -1044,7 +1044,7 @@ None recorded.
 
 ## `src/Preprocessing/Sources/GEOS`
 
-Size: **193194 bytes / 55198.3 tokens**. Public names: **16**.
+Size: **196718 bytes / 56205.1 tokens**. Public names: **16**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Parameters`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/PhysicsInputs`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/CubedSphere`, `src/Preprocessing/TransportBinary`, `src/Preprocessing/Vertical`, `src/Regridding`, `src/State`.
 
@@ -1052,16 +1052,16 @@ Used by: `src/Preprocessing`.
 
 Files:
 
-- `GEOS.jl` (5115 bytes)
-- `configuration.jl` (3542 bytes)
-- `cubed_sphere_geos.jl` (26820 bytes)
+- `GEOS.jl` (5362 bytes)
+- `configuration.jl` (4371 bytes)
+- `cubed_sphere_geos.jl` (27187 bytes)
 - `geos_cs_mass_helpers.jl` (4019 bytes)
 - `geos_cs_omega.jl` (31158 bytes)
 - `geos_cs_resolution.jl` (13939 bytes)
 - `geos_cs_window.jl` (36648 bytes)
-- `geos_native_files.jl` (24721 bytes)
-- `geos_panels.jl` (19131 bytes)
-- `geos_read_window.jl` (23765 bytes)
+- `geos_native_files.jl` (25636 bytes)
+- `geos_panels.jl` (19859 bytes)
+- `geos_read_window.jl` (24203 bytes)
 - `reader.jl` (4336 bytes)
 
 Forward ↔ adjoint mirrors:

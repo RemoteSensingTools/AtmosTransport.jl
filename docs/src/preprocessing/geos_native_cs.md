@@ -66,6 +66,39 @@ enabled surface/convection are affected. C180 coarsening inherits both defects.
 This includes CMFMC, DTRAIN, PBLH, USTAR, HFLUX, and T2M. Reversing a dry binary
 cannot fix the original humidity pairing or the geographic displacement.
 
+## Native mass-flux conventions
+
+`MFXC` and `MFYC` follow the FV3 dycore that produced them:
+
+- **Staggering.** `MFXC[i, j, k]` is the flux through the **west** face of
+  cell `(i, j)`, positive towards `+i`, and `MFYC[i, j, k]` through its
+  **south** face, positive towards `+j`. FV3 updates
+  `delp(i,j)` with `fx(i,j) − fx(i+1,j) + fy(i,j) − fy(i,j+1)`
+  (`sw_core.F90`), and GEOS exports the faces `isc:iec` only
+  (`FV_StateMod.F90`, `fv_fillMassFluxes`). A panel's east and north edge
+  faces are therefore the west or south faces of the neighbouring panel;
+  GEOS's own vertical-flux diagnostic fetches them by halo exchange.
+  `geos_native_to_face_flux!` does the same with the panel connectivity
+  (rotation, along-edge reversal and sign).
+- **Basis.** They are **total-air** fluxes: FV3 advects its total-air
+  `delp`, and GEOS exports the accumulated flux without a humidity factor.
+  GCHP 14.8.1 converts them with `MFX * (1 - SPHU0)`. The reader converts
+  them to dry air at native resolution, before staggering, coarsening and
+  balance (`cs_total_air_fluxes_to_dry!`): `(1 − q̂) MFXC` with the face
+  humidity `q̂` of `[preprocessing] flux_face_humidity` (the mean of the two
+  cells that share the face by default, see [Data sources](../config/data_sources.md)).
+
+Binaries written before 2026-12-19 put `MFXC`/`MFYC` on the east/north faces,
+one cell off, and kept them as total air. On GEOS-IT C180, 2021-12-01, windows
+4, 12 and 20, that left a per-cell column dry-air continuity residual before
+the balance of 1460–1508 Pa/h (RMS) against 101–104 Pa/h with the west/south
+faces, and the column balance had to move 2.6 % of the RMS flux against
+0.1–0.3 %; the `(1 − q)` conversion lowers the residual by a further
+0.4–0.7 Pa/h. Such binaries lack the header key `geos_mass_flux_convention`
+(current value `"fv3_west_south_total_air_to_dry_v1"`) and must be
+regenerated. The header also records the face-humidity rule
+(`geos_mass_flux_face_humidity`).
+
 ## How the native fluxes are balanced
 
 The native `MFXC` and `MFYC` fields provide the starting horizontal mass-flux
@@ -120,8 +153,9 @@ hour n, so window 24 requires the **next day's 00Z inst file**. Files can
 be in the flat root or `YYYYMMDD/` directories. Missing inst files error;
 there is no tavg PS or zero-QV fallback. As for GEOS-IT, endpoint dry layer
 pressure is `(1-QV_inst) * (ΔA + ΔB*PS_inst)` and dry surface pressure is the
-column sum. Tavg DELP supplies the level-order heuristic, while dry MFXC/MFYC
-supply the horizontal transport with unchanged 450 s dynamics-step scaling.
+column sum. Tavg DELP supplies the level-order heuristic, while the total-air
+MFXC/MFYC, converted to dry air as for GEOS-IT, supply the horizontal
+transport with unchanged 450 s dynamics-step scaling.
 
 ## GEOS preprocessing TOML
 
@@ -246,9 +280,10 @@ For each of the 24 hourly windows:
     - Open `CTM_A1` for hourly `MFXC`, `MFYC`, `DELP` (window-constant).
     - Open `CTM_I1` for instantaneous `PS`, `QV` at hour `n` and `n+1`.
     - Expose `MFXC` / `MFYC` as a rate-like diagnostic by dividing by
-      `mass_flux_dt = 450 s`. CTM_A1 stores a dry pressure-area transport
-      amount for one 450 s dynamics step, so the GEOS-CS writer stores each
-      Strang half-sweep face flux as `MFXC / (2g)` and reuses that amount for
+      `mass_flux_dt = 450 s`. CTM_A1 stores a total-air pressure-area
+      transport amount for one 450 s dynamics step, so the GEOS-CS writer
+      stores each Strang half-sweep face flux as `(1 − q̂) MFXC / (2g)` and
+      reuses that amount for
       the 8 substeps in the hourly window. The logged `flux_scale` is
       `450 / (2g) = 22.94361479`.
     - Auto-detect level orientation
@@ -263,14 +298,16 @@ For each of the 24 hourly windows:
       reconstruct `DELP_dry`, `PS_dry`, ensuring `Σ DELP_dry = PS_dry`
       to machine precision.
 
-3. **Native MFXC/MFYC → v4 face flux layout**
-   (`geos_native_to_face_flux!`):
-    - GEOS-IT MFXC/MFYC are **already on a dry basis** (per the GMAO
-      product manual). No `(1 − qv)` correction is applied.
-    - Re-stagger from the FV3 layout (cell-centered values that
-      represent the east / north face) into the v4 layout
-      (`am[i+1, j, k] = MFXC[i, j, k]`).
-    - Sync west / south halos via `_propagate_cs_outflow_to_halo!`.
+3. **Native MFXC/MFYC → dry v4 face flux layout**
+   (`cs_total_air_fluxes_to_dry!` in `read_window!`, then
+   `geos_native_to_face_flux!`):
+    - Convert the total-air fluxes to dry air, `(1 − q̂) MFXC`, at native
+      resolution (see [Native mass-flux conventions](#Native-mass-flux-conventions)).
+    - FV3 stores each cell's west and south faces: `am[i, j, k] = MFXC[i, j, k]`
+      and `bm[i, j, k] = MFYC[i, j, k]` for `i, j = 1..Nc`.
+    - Each panel's east (`am[Nc+1, :, :]`) and north (`bm[:, Nc+1, :]`) edge
+      faces come from the neighbouring panel's west or south faces
+      (`_fill_cs_east_north_edge_faces!`).
 
 4. **Raw dry endpoint target + column balance**
    (`balance_cs_column_mass_fluxes!`):

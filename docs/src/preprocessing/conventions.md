@@ -30,12 +30,26 @@ the two adjacent cell-center `(1 − qv)` values.
 | Path | Function | Where |
 |---|---|---|
 | Spectral ERA5 (LL/RG/CS) | `apply_dry_basis_native!` | `src/Preprocessing/Spectral/mass_support.jl` — runs after spectral synthesis, before binary write. |
-| GEOS native CS | `endpoint_dry_mass!` (centers) + face-averaging | `src/Preprocessing/Sources/GEOS/geos_panels.jl` — runs at endpoint reconstruction. |
+| GEOS native CS, mass | `endpoint_dry_mass!` (centers) | `src/Preprocessing/Sources/GEOS/geos_panels.jl` — runs at endpoint reconstruction. |
+| GEOS native CS, `MFXC`/`MFYC` | `cs_total_air_fluxes_to_dry!` (face rule `flux_face_humidity`) | `src/Preprocessing/MassClosure/cs_native_fluxes.jl` — called by `read_window!` at native resolution, before staggering, coarsening and balance. |
 | GEOS convection forcing (cmfmc / dtrain) | `moist_to_dry_cmfmc!`, `moist_to_dry_dtrain!` | `src/Preprocessing/Sources/GEOS/geos_read_window.jl` — runs in the convection-read block. |
 
-`MFXC` / `MFYC` from GEOS are special: per the GMAO product
-documentation they are **already on a dry basis**. Don't apply the
-correction twice.
+`MFXC` / `MFYC` from GEOS are **total-air** fluxes like `DELP`: the FV3
+dycore advects its total-air `delp` and GEOS exports the accumulated flux
+without a humidity factor; GCHP 14.8.1 converts them with
+`MFX * (1 - SPHU0)`. Before 2026-12-19 the reader treated them as already
+dry. Their face humidity is the window mean of the two endpoints, averaged
+over the two cells that share the face (`"centred"`, default) or taken from
+the cell that stores the flux (`"gchp_cell"`, GCHP parity).
+
+## GEOS `MFXC` / `MFYC` staggering
+
+FV3 stores `MFXC[i, j]` on the **west** face of cell `(i, j)` and
+`MFYC[i, j]` on its **south** face, positive towards `+i` / `+j`; a panel's
+east and north edge faces are the west or south faces of the neighbouring
+panel (`geos_native_to_face_flux!`). Binaries written before 2026-12-19 put
+them on the east/north faces, one cell off; they lack the header key
+`geos_mass_flux_convention` and must be regenerated.
 
 ## Level orientation
 

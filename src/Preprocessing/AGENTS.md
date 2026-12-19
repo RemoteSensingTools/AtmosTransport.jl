@@ -20,8 +20,10 @@ Adds to `src/AGENTS.md` and the root `AGENTS.md`.
   1-hour met interval. Use `mass_flux_dt_seconds = 450`.
 - Wrong vertical level ordering causes extreme CFL and NaNs. Readers
   auto-detect GEOS-FP vs GEOS-IT ordering.
-- GEOS exports mixed moisture conventions: horizontal mass fluxes are dry,
-  while `DELP`, `CMFMC`, and `DTRAIN` are moist.
+- GEOS `MFXC`/`MFYC` are total-air fluxes on the FV3 west/south faces of each
+  cell (the east/north edge of a panel is the neighbour panel's west/south
+  face); `DELP`, `PS`, `CMFMC` and `DTRAIN` are total air too. The reader
+  converts all of them to dry air (`cs_native_fluxes.jl`).
 - FFTW `bfft` is the unnormalized inverse used for spectral synthesis. Do not
   divide by `N`.
 - ERA5 spectral preprocessing pins global-mean `ps`; otherwise raw ERA5

@@ -95,7 +95,7 @@ From `read_geosfp_cs_surface_fields` and binary converter:
 2. AtmosTransport does not use GCHP-style duplicate advection time-level aliases (`PS1/PS2`, `SPHU1/SPHU2`).
 3. AtmosTransport currently does not consume `CX/CY` in this path.
 4. AtmosTransport CS transport path uses direct `MFXC/MFYC + DELP` and continuity closure; it does not depend on `U/V` ingestion for CS advection.
-5. Horizontal GEOS mass fluxes are treated as already dry-basis mass fluxes in current interpretation.
+5. Horizontal GEOS mass fluxes are total-air fluxes on the FV3 west/south cell faces; since 2026-12-19 the reader converts them to dry air with a (1 − q) face factor, as GCHP 14.8.1 does with `MFX * (1 - SPHU0)`. Before, they were treated as already dry and placed on the east/north faces.
 
 ## Config context in this repo
 

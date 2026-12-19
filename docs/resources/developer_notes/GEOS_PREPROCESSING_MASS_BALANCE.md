@@ -220,7 +220,7 @@ that pairing is what makes their binaries mutually consistent.
 | Global dry-air pin | **yes** (`pin_global_mean_ps!`) | **yes** (`mode="target_ps_dry"`) | **yes** (`mode="target_ps_dry"`) | n/a (online, never stitches snapshots) |
 | Pin quantity | total `ps` → dry via climatological ⟨q_v⟩=0.00247 | **measured** dry mass directly | **measured** dry mass directly | — |
 | Fixed target | `Parameters.GLOBAL_MEAN_DRY_SURFACE_PRESSURE` | `98325.0` (shared) | `98325.0` (shared) | — |
-| Native fluxes | reconstructed from winds | reconstructed from winds | native dry MFXC/MFYC | dry mass flux |
+| Native fluxes | reconstructed from winds | reconstructed from winds | native MFXC/MFYC, total air × (1 − q) | MFX × (1 − SPHU0) (GCHP 14.8.1) |
 | `ps` after pin | uniform shift on `ps` | recomputed from pinned mass | recomputed from pinned mass | — |
 | Endpoint source | spectral LNSP → ps | N320 PS − Q → dry mass (regridded) | moist PS − Q → dry mass | live GMAO stream at 450 s |
 | Why pin needed | offline snapshot stitching | offline snapshot stitching | offline snapshot stitching | not needed — continuous budget |
