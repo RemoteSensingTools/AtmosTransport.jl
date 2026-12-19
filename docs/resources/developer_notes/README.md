@@ -20,6 +20,9 @@ Meteorology and preprocessing:
 - `GEOSIT_C180_GCHP_ATMOS_VARIABLE_MAPPING.md` — GEOS-IT C180 variable mapping.
 - `GEOS_MASS_FLUX_UTLS_FINGERING.md` — investigation of native GEOS mass-flux
   artifacts in the UTLS.
+- `GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md` — evidence that GEOS
+  `MFXC`/`MFYC` are total-air fluxes on the FV3 west/south faces, with the
+  column-residual, seam and stratosphere measurements.
 - `GEOS_PREPROCESSING_MASS_BALANCE.md` — mass-flux balance and global dry-air
   conservation analysis.
 - `CATRINE_DEC2021_VALIDATION.md` — original December 2021 validation protocol.

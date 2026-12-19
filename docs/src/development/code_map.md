@@ -342,7 +342,7 @@ None recorded.
 
 ## `src/MetDrivers/BinaryFormat`
 
-Size: **184138 bytes / 52610.9 tokens**. Public names: **93**.
+Size: **184470 bytes / 52705.7 tokens**. Public names: **93**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/Parameters`, `src/State`.
 
@@ -354,7 +354,7 @@ Files:
 - `contract.jl` (39766 bytes)
 - `cubed_sphere.jl` (17901 bytes)
 - `header.jl` (63861 bytes)
-- `inspect.jl` (8870 bytes)
+- `inspect.jl` (9202 bytes)
 - `payload_sections.jl` (23154 bytes)
 - `streaming_writer.jl` (11475 bytes)
 - `window.jl` (4201 bytes)
@@ -366,7 +366,7 @@ None recorded.
 
 ## `src/MetDrivers/BinaryReaders`
 
-Size: **109741 bytes / 31354.6 tokens**. Public names: **53**.
+Size: **112082 bytes / 32023.4 tokens**. Public names: **53**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/Parameters`, `src/State`.
 
@@ -374,12 +374,12 @@ Used by: `src`, `src/Adjoints/Footprint`, `src/Diagnostics`, `src/MetDrivers`, `
 
 Files:
 
-- `BinaryReaders.jl` (4133 bytes)
+- `BinaryReaders.jl` (4296 bytes)
 - `cubed_sphere_driver.jl` (25155 bytes)
 - `cubed_sphere_reader.jl` (10087 bytes)
 - `driver.jl` (26779 bytes)
-- `inspect.jl` (5560 bytes)
-- `reader.jl` (27643 bytes)
+- `inspect.jl` (5987 bytes)
+- `reader.jl` (29394 bytes)
 - `window_reads.jl` (10384 bytes)
 
 Forward ↔ adjoint mirrors:
@@ -912,7 +912,7 @@ None recorded.
 
 ## `src/Parameters`
 
-Size: **28731 bytes / 8208.9 tokens**. Public names: **80**.
+Size: **29543 bytes / 8440.9 tokens**. Public names: **82**.
 
 Depends on: none.
 
@@ -920,7 +920,7 @@ Used by: `ext`, `src`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/Observa
 
 Files:
 
-- `MetSourceConstants.jl` (7512 bytes)
+- `MetSourceConstants.jl` (8324 bytes)
 - `NumericalDefaults.jl` (10348 bytes)
 - `Parameters.jl` (410 bytes)
 - `PhysicalConstants.jl` (9107 bytes)
@@ -932,7 +932,7 @@ None recorded.
 
 ## `src/Preprocessing`
 
-Size: **71441 bytes / 20411.7 tokens**. Public names: **0**.
+Size: **71383 bytes / 20395.1 tokens**. Public names: **0**.
 
 Depends on: `src`, `src/GriddedIO`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Parameters`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/PhysicsInputs`, `src/Preprocessing/Sources/ERA5`, `src/Preprocessing/Sources/GEOS`, `src/Preprocessing/Sources/MERRA2`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/CubedSphere`, `src/Preprocessing/Targets/LatLon`, `src/Preprocessing/Targets/ReducedGaussian`, `src/Preprocessing/TransportBinary`, `src/Preprocessing/Vertical`, `src/Quantities`, `src/Regridding`, `src/State`.
 
@@ -940,7 +940,7 @@ Used by: `ext`, `src`.
 
 Files:
 
-- `Preprocessing.jl` (34114 bytes)
+- `Preprocessing.jl` (34056 bytes)
 - `entrypoint.jl` (37327 bytes)
 
 Forward ↔ adjoint mirrors:
@@ -973,7 +973,7 @@ None recorded.
 
 ## `src/Preprocessing/MassClosure`
 
-Size: **139777 bytes / 39936.3 tokens**. Public names: **48**.
+Size: **139982 bytes / 39994.9 tokens**. Public names: **48**.
 
 Depends on: `src`, `src/Grids`, `src/Parameters`, `src/Preprocessing/Core`.
 
@@ -981,10 +981,10 @@ Used by: `src/Preprocessing`, `src/Preprocessing/Sources/ERA5`, `src/Preprocessi
 
 Files:
 
-- `MassClosure.jl` (2951 bytes)
+- `MassClosure.jl` (2952 bytes)
 - `column_weights.jl` (6371 bytes)
 - `cs_flux_reconstruction.jl` (21384 bytes)
-- `cs_native_fluxes.jl` (12485 bytes)
+- `cs_native_fluxes.jl` (12689 bytes)
 - `cs_poisson_balance.jl` (33967 bytes)
 - `cs_poisson_solver.jl` (12179 bytes)
 - `cs_wind_rotation.jl` (5250 bytes)
@@ -1044,7 +1044,7 @@ None recorded.
 
 ## `src/Preprocessing/Sources/GEOS`
 
-Size: **196718 bytes / 56205.1 tokens**. Public names: **16**.
+Size: **198674 bytes / 56764.0 tokens**. Public names: **16**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Parameters`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/PhysicsInputs`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/CubedSphere`, `src/Preprocessing/TransportBinary`, `src/Preprocessing/Vertical`, `src/Regridding`, `src/State`.
 
@@ -1052,16 +1052,16 @@ Used by: `src/Preprocessing`.
 
 Files:
 
-- `GEOS.jl` (5362 bytes)
-- `configuration.jl` (4371 bytes)
-- `cubed_sphere_geos.jl` (27187 bytes)
+- `GEOS.jl` (5436 bytes)
+- `configuration.jl` (4519 bytes)
+- `cubed_sphere_geos.jl` (27411 bytes)
 - `geos_cs_mass_helpers.jl` (4019 bytes)
 - `geos_cs_omega.jl` (31158 bytes)
 - `geos_cs_resolution.jl` (13939 bytes)
-- `geos_cs_window.jl` (36648 bytes)
-- `geos_native_files.jl` (25636 bytes)
-- `geos_panels.jl` (19859 bytes)
-- `geos_read_window.jl` (24203 bytes)
+- `geos_cs_window.jl` (37571 bytes)
+- `geos_native_files.jl` (25745 bytes)
+- `geos_panels.jl` (19882 bytes)
+- `geos_read_window.jl` (24658 bytes)
 - `reader.jl` (4336 bytes)
 
 Forward ↔ adjoint mirrors:

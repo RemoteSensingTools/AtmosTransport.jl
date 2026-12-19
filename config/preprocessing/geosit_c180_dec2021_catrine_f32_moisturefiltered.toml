@@ -12,6 +12,14 @@
 # damped. The replay gate (m_evolved = m_cur − 2·steps·(div_h + Δcm)) closes by
 # construction. Writes to a SEPARATE directory for head-to-head vs endpoint.
 #
+# CORRECTION (2026-12-19): the grid-scale residual this experiment targets was
+# measured with MFXC/MFYC read on the east/north faces, one cell off the FV3
+# west/south faces; that face shift, not a column moisture source, caused most
+# of it (1460–1508 Pa/h RMS per cell on GEOS-IT C180, about 100 Pa/h with the
+# correct faces; docs/resources/developer_notes/
+# GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md). The motivation and
+# thresholds of this closure need re-evaluation; its behaviour is unchanged.
+#
 # Usage:
 #   setsid nohup julia -t14 --project=. \
 #       scripts/preprocessing/preprocess_transport_binary.jl \

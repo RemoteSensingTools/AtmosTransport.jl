@@ -74,15 +74,20 @@ cannot fix the original humidity pairing or the geographic displacement.
   cell `(i, j)`, positive towards `+i`, and `MFYC[i, j, k]` through its
   **south** face, positive towards `+j`. FV3 updates
   `delp(i,j)` with `fx(i,j) − fx(i+1,j) + fy(i,j) − fy(i,j+1)`
-  (`sw_core.F90`), and GEOS exports the faces `isc:iec` only
-  (`FV_StateMod.F90`, `fv_fillMassFluxes`). A panel's east and north edge
+  (`model/sw_core.F90:1056-1057` of geoschem/GFDL_atmos_cubed_sphere at
+  643f3c4), and GEOS exports the faces `isc:iec` only
+  (`FV_StateMod.F90:3095-3111`, `fv_fillMassFluxes`, of
+  geoschem/FVdycoreCubed_GridComp at 348620f). A panel's east and north edge
   faces are therefore the west or south faces of the neighbouring panel;
   GEOS's own vertical-flux diagnostic fetches them by halo exchange.
   `geos_native_to_face_flux!` does the same with the panel connectivity
   (rotation, along-edge reversal and sign).
 - **Basis.** They are **total-air** fluxes: FV3 advects its total-air
   `delp`, and GEOS exports the accumulated flux without a humidity factor.
-  GCHP 14.8.1 converts them with `MFX * (1 - SPHU0)`. The reader converts
+  GCHP's standard (MAPL2) `GCHPctmEnv_GridCompMod.F90` multiplies them by
+  `(1 − SPHU0)` since 14.8.1 (PR #577, switch `CORRECT_MASS_FLUX_FOR_HUMIDITY`,
+  default 1); the 14.8.1 MAPL3 file `GCHPctmEnv_GridCompMod.mapl3.F90` still
+  divides (lines 375–379, switch default `.false.`). The reader converts
   them to dry air at native resolution, before staggering, coarsening and
   balance (`cs_total_air_fluxes_to_dry!`): `(1 − q̂) MFXC` with the face
   humidity `q̂` of `[preprocessing] flux_face_humidity` (the mean of the two
@@ -96,8 +101,11 @@ faces, and the column balance had to move 2.6 % of the RMS flux against
 0.1–0.3 %; the `(1 − q)` conversion lowers the residual by a further
 0.4–0.7 Pa/h. Such binaries lack the header key `geos_mass_flux_convention`
 (current value `"fv3_west_south_total_air_to_dry_v1"`) and must be
-regenerated. The header also records the face-humidity rule
-(`geos_mass_flux_face_humidity`).
+regenerated; opening one fails with a message that says so. The header also
+records the face-humidity rule (`geos_mass_flux_face_humidity`). The commands,
+data, reviewer measurements and open questions behind these figures are in the
+developer note `docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`; the figures come
+from `scripts/diagnostics/geos_native_flux_residuals.jl`.
 
 ## How the native fluxes are balanced
 

@@ -23,7 +23,9 @@ Adds to `src/AGENTS.md` and the root `AGENTS.md`.
 - GEOS `MFXC`/`MFYC` are total-air fluxes on the FV3 west/south faces of each
   cell (the east/north edge of a panel is the neighbour panel's west/south
   face); `DELP`, `PS`, `CMFMC` and `DTRAIN` are total air too. The reader
-  converts all of them to dry air (`cs_native_fluxes.jl`).
+  converts all of them to dry air: fluxes in `MassClosure/cs_native_fluxes.jl`,
+  `DELP`/`PS` in `Sources/GEOS/geos_panels.jl` (`endpoint_dry_mass!`),
+  `CMFMC`/`DTRAIN` in `PhysicsInputs/convection_mass_basis.jl`.
 - FFTW `bfft` is the unnormalized inverse used for spectral synthesis. Do not
   divide by `N`.
 - ERA5 spectral preprocessing pins global-mean `ps`; otherwise raw ERA5

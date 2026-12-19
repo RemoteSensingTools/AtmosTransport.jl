@@ -36,11 +36,20 @@ the two adjacent cell-center `(1 − qv)` values.
 
 `MFXC` / `MFYC` from GEOS are **total-air** fluxes like `DELP`: the FV3
 dycore advects its total-air `delp` and GEOS exports the accumulated flux
-without a humidity factor; GCHP 14.8.1 converts them with
-`MFX * (1 - SPHU0)`. Before 2026-12-19 the reader treated them as already
-dry. Their face humidity is the window mean of the two endpoints, averaged
-over the two cells that share the face (`"centred"`, default) or taken from
-the cell that stores the flux (`"gchp_cell"`, GCHP parity).
+without a humidity factor. GCHP's standard (MAPL2)
+`GCHPctmEnv_GridCompMod.F90` multiplies them by `(1 − SPHU0)` since 14.8.1
+(PR #577), under `CORRECT_MASS_FLUX_FOR_HUMIDITY` (default 1); the 14.8.1
+MAPL3 file `GCHPctmEnv_GridCompMod.mapl3.F90` still divides (lines 375–379,
+switch default `.false.`). Before 2026-12-19 the reader treated them as
+already dry. Their face humidity is the window mean of the two endpoints,
+averaged over the two cells that share the face (`"centered"`, default) or
+taken from the cell that stores the flux (`"gchp_cell"`, GCHP's spatial rule).
+
+"Dry" here means **vapour-free** air. FV3 `delp` carries all water species,
+but `DELP · (1 − qv)` and `F · (1 − q̂)` remove water vapour only, as GCHP
+does. By the physics reviewer's reading of FV3 `init_hydro.F90:296-300` the
+condensate left in is about 1e-5 to 1e-4 of the air mass (see the developer
+note `docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`).
 
 ## GEOS `MFXC` / `MFYC` staggering
 
@@ -49,7 +58,9 @@ FV3 stores `MFXC[i, j]` on the **west** face of cell `(i, j)` and
 east and north edge faces are the west or south faces of the neighbouring
 panel (`geos_native_to_face_flux!`). Binaries written before 2026-12-19 put
 them on the east/north faces, one cell off; they lack the header key
-`geos_mass_flux_convention` and must be regenerated.
+`geos_mass_flux_convention`, opening them fails, and they must be
+regenerated. Evidence and measurements: the developer note
+`docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`.
 
 ## Level orientation
 
@@ -244,6 +255,8 @@ window's forward-flux endpoints).
 | `poisson_balance_target_scale_by_window :: Vector{Float64}` | yes | Length `nwindow`. Scale factor used by the per-window balance step. |
 | `time_step_schedule` | yes | `"constant"` if all entries of `steps_per_window_by_window` are equal, else `"per_window"`. |
 | `runtime_substep_contract` | optional | `"binary_schedule"` (CS only) — tells the runtime to advance using the per-window schedule. |
+| `geos_mass_flux_convention` | yes (CS GEOS only) | `"fv3_west_south_total_air_to_dry_v1"`: `MFXC`/`MFYC` read on the FV3 west/south faces and converted from total to dry air. Opening a GEOS native binary (marked by `geos_cs_resolution_strategy`) without this value fails. |
+| `geos_mass_flux_face_humidity` | optional (CS GEOS only) | Face-humidity rule of that conversion, `"centered"` or `"gchp_cell"`. |
 | `geos_mass_endpoint` | optional (CS GEOS only) | `"raw_dry_endpoint"` — records that the mass target is the raw GEOS dry endpoint, not the pressure-fixer endpoint. |
 | `ps_offsets_pa_per_window` | optional (LL spectral only) | Per-window PS offsets applied by `pin_global_mean_ps!`. |
 | `preprocessor_contract` | optional (CS only) | Free-form tag, e.g. `"plan41_variable_substeps"`. |

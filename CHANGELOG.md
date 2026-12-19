@@ -8,11 +8,14 @@
   panel; before, they were put on the east/north faces, one cell off. They are
   total-air fluxes and are now converted to dry air with a `(1 − q)` face
   factor at native resolution (`[preprocessing] flux_face_humidity`,
-  `"centred"` by default, `"gchp_cell"` for GCHP parity). On GEOS-IT C180
-  (2021-12-01, three windows) the per-cell column continuity residual before
-  the balance falls from 1460–1508 to 101–104 Pa/h. The binary header records
-  `geos_mass_flux_convention` and `geos_mass_flux_face_humidity`; regenerate
-  every GEOS native binary written without them.
+  `"centered"` by default, `"gchp_cell"` for GCHP's spatial rule). On GEOS-IT
+  C180 (2021-12-01, three windows) the per-cell column continuity residual
+  before the balance falls from 1460–1508 to 101–104 Pa/h
+  (`scripts/diagnostics/geos_native_flux_residuals.jl`; evidence in
+  `docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`).
+  The binary header records `geos_mass_flux_convention` and
+  `geos_mass_flux_face_humidity`. Opening a GEOS native binary written without
+  the convention record now fails; regenerate it.
 - The local TM5 PBL scheme now uses the same window-derived layer thickness
   for Kz heights and implicit tracer exchange. Its Kz closure is unchanged.
 - ERA5 surface preprocessing now warns once per source path when direct
