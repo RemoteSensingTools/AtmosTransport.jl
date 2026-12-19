@@ -85,9 +85,9 @@ fluxes and divide by the cross-sectional area:
                     / (Δx[i, j] · dp[i, j, k] / g · dt_factor)
 
 Boundary cells use the same averaging — the v4 layout already supplies
-both the canonical face (i=Nc+1, j=Nc+1) and the halo face (i=1, j=1)
-populated by `_propagate_cs_outflow_to_halo!`, so no special edge
-treatment is needed. `Δx, Δy` are the per-cell face-length matrices
+the panel's own west/south faces (i=1, j=1) and the east/north edge faces
+(i=Nc+1, j=Nc+1) taken from the neighbouring panel
+(`_fill_cs_east_north_edge_faces!`), so no special edge treatment is needed. `Δx, Δy` are the per-cell face-length matrices
 sourced from `mesh.Δx`, `mesh.Δy`.
 """
 function recover_cs_cell_center_winds!(u_cc::NTuple{CS_PANEL_COUNT, Array{FT, 3}},
