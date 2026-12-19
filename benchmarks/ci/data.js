@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795851010321,
+  "lastUpdate": 1797124412176,
   "repoUrl": "https://github.com/RemoteSensingTools/AtmosTransport.jl",
   "entries": {
     "Benchmark": [
@@ -140080,6 +140080,726 @@ window.BENCHMARK_DATA = {
             "value": 0.015181382,
             "unit": "s/step",
             "extra": "{\"manifest_sha256\":\"bd7031bcfa7abfe1a4ab0b6b2eea2af50440cc0f33480e64d98b1b80c8f9b76f\",\"commit\":\"08901878d540d4cb421ee620d93849c15ac5de87\",\"julia_version\":\"1.13.4\"}"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "fronge@gmail.com",
+            "name": "Christian Frankenberg",
+            "username": "cfranken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "3ba271854799f06c0996b4bf5ad8332c3f8b7072",
+          "message": "Merge pull request #185 from RemoteSensingTools/docs/agents-md-layout\n\nAgent-neutral, directory-level instructions (AGENTS.md)",
+          "timestamp": "2026-12-12T17:08:01-08:00",
+          "tree_id": "69d7c4d6376cb53953e2beabe32af86401c7b46b",
+          "url": "https://github.com/RemoteSensingTools/AtmosTransport.jl/commit/3ba271854799f06c0996b4bf5ad8332c3f8b7072"
+        },
+        "date": 1797124367698,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32",
+            "value": 0.004044992,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":759457.6206825626,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / cs_halo_rm_y",
+            "value": 0.000045,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / advection",
+            "value": 0.004035,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / cs_cfl_x",
+            "value": 0.000154,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / cs_sweep_z",
+            "value": 0.000924,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / cs_sweep_y",
+            "value": 0.000896,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / cs_halo_m_x",
+            "value": 0.000089,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / cs_sweep_x",
+            "value": 0.001774,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / cs_halo_rm_x",
+            "value": 0.000091,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float32 / cs_halo_m_y",
+            "value": 0.000042,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32",
+            "value": 0.004934024,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.4904621461103554e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / cs_halo_rm_y",
+            "value": 0.00014,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / advection",
+            "value": 0.004927,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / cs_cfl_x",
+            "value": 0.000117,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / cs_sweep_z",
+            "value": 0.001148,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / cs_sweep_y",
+            "value": 0.001229,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / cs_halo_m_x",
+            "value": 0.000067,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / cs_sweep_x",
+            "value": 0.001887,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / cs_halo_rm_x",
+            "value": 0.000267,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float32 / cs_halo_m_y",
+            "value": 0.000036,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 diffusion 1tr / CPU-Intel / Float32",
+            "value": 0.000115878,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.6510640501216795e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 diffusion 1tr / CPU-Intel / Float32 / advection",
+            "value": 0.000108,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 diffusion 4tr / CPU-Intel / Float32",
+            "value": 0.000170395,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":7.211479210070719e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 diffusion 4tr / CPU-Intel / Float32 / advection",
+            "value": 0.000163,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 convection 1tr / CPU-Intel / Float32",
+            "value": 0.000266931,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":1.1508592108072873e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 convection 1tr / CPU-Intel / Float32 / convection",
+            "value": 0.000258,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 convection 4tr / CPU-Intel / Float32",
+            "value": 0.000458448,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.6803476075803578e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 convection 4tr / CPU-Intel / Float32 / convection",
+            "value": 0.000451,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32",
+            "value": 0.003691667,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":832144.394388768,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / cs_halo_rm_y",
+            "value": 0.000038,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / advection",
+            "value": 0.003446,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / cs_cfl_x",
+            "value": 0.000118,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / diffusion",
+            "value": 0.000058,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / cs_sweep_z",
+            "value": 0.000795,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / cs_sweep_y",
+            "value": 0.000748,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / convection",
+            "value": 0.000236,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / cs_halo_m_x",
+            "value": 0.000066,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / cs_sweep_x",
+            "value": 0.001481,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / cs_halo_rm_x",
+            "value": 0.000077,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float32 / cs_halo_m_y",
+            "value": 0.000037,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32",
+            "value": 0.004779515,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.5709721593090515e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / cs_halo_rm_y",
+            "value": 0.000176,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / advection",
+            "value": 0.004359,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / cs_cfl_x",
+            "value": 0.00013,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / diffusion",
+            "value": 0.000109,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / cs_sweep_z",
+            "value": 0.000802,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / cs_sweep_y",
+            "value": 0.00095,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / convection",
+            "value": 0.000409,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / cs_halo_m_x",
+            "value": 0.000066,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / cs_sweep_x",
+            "value": 0.001764,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / cs_halo_rm_x",
+            "value": 0.000299,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float32 / cs_halo_m_y",
+            "value": 0.000035,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 io 1tr / CPU-Intel / Float32",
+            "value": 0.000508776,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":6.038020661351951e6,\"bytes_per_second\":7.921246285202132e8,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 io 1tr / CPU-Intel / Float32 / io",
+            "value": 0.000508776,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 io 4tr / CPU-Intel / Float32",
+            "value": 0.000534323,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.2997325587706313e7,\"bytes_per_second\":1.185749069383126e9,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 io 4tr / CPU-Intel / Float32 / io",
+            "value": 0.000534323,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 adjoint 1tr / CPU-Intel / Float32",
+            "value": 0.013797836,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":222643.6087514013,\"adjoint_runs_per_second\":72.47513305709677,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 adjoint 1tr / CPU-Intel / Float32 / adjoint_forward_reverse",
+            "value": 0.013797836,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64",
+            "value": 0.003476207,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":883721.8266921389,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / cs_halo_rm_y",
+            "value": 0.000054,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / advection",
+            "value": 0.003467,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / cs_cfl_x",
+            "value": 0.00013,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / cs_sweep_z",
+            "value": 0.000777,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / cs_sweep_y",
+            "value": 0.000808,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / cs_halo_m_x",
+            "value": 0.000088,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / cs_sweep_x",
+            "value": 0.00144,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / cs_halo_rm_x",
+            "value": 0.000099,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-Intel / Float64 / cs_halo_m_y",
+            "value": 0.00005,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64",
+            "value": 0.005917349,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.076605588076688e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / cs_halo_rm_y",
+            "value": 0.000203,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / advection",
+            "value": 0.00591,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / cs_cfl_x",
+            "value": 0.000145,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / cs_sweep_z",
+            "value": 0.001339,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / cs_sweep_y",
+            "value": 0.001501,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / cs_halo_m_x",
+            "value": 0.000093,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / cs_sweep_x",
+            "value": 0.002154,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / cs_halo_rm_x",
+            "value": 0.000389,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-Intel / Float64 / cs_halo_m_y",
+            "value": 0.000054,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 diffusion 1tr / CPU-Intel / Float64",
+            "value": 0.000125672,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.4444585906168435e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 diffusion 1tr / CPU-Intel / Float64 / advection",
+            "value": 0.000118,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 diffusion 4tr / CPU-Intel / Float64",
+            "value": 0.000211145,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":5.819697364370456e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 diffusion 4tr / CPU-Intel / Float64 / advection",
+            "value": 0.000202,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 convection 1tr / CPU-Intel / Float64",
+            "value": 0.000279758,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":1.0980919223042771e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 convection 1tr / CPU-Intel / Float64 / convection",
+            "value": 0.000271,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 convection 4tr / CPU-Intel / Float64",
+            "value": 0.000418157,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.9386091826754067e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 convection 4tr / CPU-Intel / Float64 / convection",
+            "value": 0.000411,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64",
+            "value": 0.003754209,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":818281.5607761848,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / cs_halo_rm_y",
+            "value": 0.000051,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / advection",
+            "value": 0.003497,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / cs_cfl_x",
+            "value": 0.000121,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / diffusion",
+            "value": 0.000075,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / cs_sweep_z",
+            "value": 0.000762,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / cs_sweep_y",
+            "value": 0.000798,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / convection",
+            "value": 0.000248,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / cs_halo_m_x",
+            "value": 0.000087,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / cs_sweep_x",
+            "value": 0.001426,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / cs_halo_rm_x",
+            "value": 0.000091,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-Intel / Float64 / cs_halo_m_y",
+            "value": 0.000049,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64",
+            "value": 0.005628909,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":2.183016282551379e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / cs_halo_rm_y",
+            "value": 0.000171,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / advection",
+            "value": 0.00524,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / cs_cfl_x",
+            "value": 0.000127,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / diffusion",
+            "value": 0.000142,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / cs_sweep_z",
+            "value": 0.001145,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / cs_sweep_y",
+            "value": 0.001295,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / convection",
+            "value": 0.000378,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / cs_halo_m_x",
+            "value": 0.000077,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / cs_sweep_x",
+            "value": 0.001856,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / cs_halo_rm_x",
+            "value": 0.000296,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-Intel / Float64 / cs_halo_m_y",
+            "value": 0.000047,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 io 1tr / CPU-Intel / Float64",
+            "value": 0.000636593,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":4.825689255144182e6,\"bytes_per_second\":1.2644970962608764e9,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 io 1tr / CPU-Intel / Float64 / io",
+            "value": 0.000636593,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 io 4tr / CPU-Intel / Float64",
+            "value": 0.000909447,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":1.3511507542495605e7,\"bytes_per_second\":1.3919766627412043e9,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 io 4tr / CPU-Intel / Float64 / io",
+            "value": 0.000909447,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 adjoint 1tr / CPU-Intel / Float64",
+            "value": 0.011162131,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"device\":\"INTEL(R) XEON(R) PLATINUM 8573C\",\"updates_per_second\":275216.264707877,\"adjoint_runs_per_second\":89.58862783459539,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 adjoint 1tr / CPU-Intel / Float64 / adjoint_forward_reverse",
+            "value": 0.011162131,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"ed0a543c792655f70fb88f172c989828dbc5ae2e90ef11a7047295a6a063aeb2\",\"commit\":\"3ba271854799f06c0996b4bf5ad8332c3f8b7072\",\"julia_version\":\"1.13.5\"}"
           }
         ]
       }
