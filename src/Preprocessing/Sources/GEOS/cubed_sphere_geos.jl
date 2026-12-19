@@ -29,8 +29,10 @@
 #
 #  3. **Window-by-window loop**:
 #
-#       read_window!(settings, handles, date, win)         # raw GEOS endpoints
-#       geos_native_to_face_flux!(am_v4, bm_v4, ...)       # face-stagger + panel halos
+#       read_window!(settings, handles, date, win)         # raw GEOS endpoints; total-air
+#                                                          # MFXC/MFYC → dry, native grid
+#       geos_native_to_face_flux!(am_v4, bm_v4, ...)       # FV3 west/south faces; east/north
+#                                                          # edges from the neighbour panel
 #       derive m_next_target from raw GEOS DELP_dry endpoint
 #       pin global dry-mass mean, choose steps, scale fluxes, balance columns
 #       diagnose cm from dm = (m_next_target - m_cur)/(2·steps)
@@ -309,6 +311,8 @@ function _process_day_geos_cs_unified(date::Date,
                 "geos_global_mass_pin_enabled" => global_mass_pin,
                 "geos_global_mass_pin_target_kg" => isfinite(workspace.global_mass_target_kg) ?
                     workspace.global_mass_target_kg : "first_window_start",
+                GEOS_MASS_FLUX_CONVENTION_KEY => GEOS_MASS_FLUX_CONVENTION,
+                "geos_mass_flux_face_humidity" => face_humidity_tag(settings.flux_face_humidity),
                 "source_Nc" => settings.Nc,
                 "geos_cs_resolution_strategy" => _geos_cs_strategy_name(workspace.strategy),
                 "source_steps_per_window" => steps_per_met,
@@ -474,7 +478,7 @@ function process_day(date::Date,
     # Reject configurations the path cannot honor:
     mass_basis === :dry ||
         error("GEOS-CS passthrough only supports mass_basis=:dry; got $(mass_basis). " *
-              "GEOS MFXC/MFYC are already dry; the chained pressure-fixer is dry-basis.")
+              "The reader converts the total-air MFXC/MFYC and DELP to dry air.")
     _validate_geos_native_panel_convention(grid.mesh.convention)
     _check_geos_column_weights(settings.column_balance_weights, cm_closure)
     return _process_day_geos_cs_unified(

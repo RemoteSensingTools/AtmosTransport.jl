@@ -55,7 +55,7 @@ const SPECTRAL_CONSTRUCTION_KEYS = ("spectral_flux_construction", "spectral_synt
 # Keys of the ERA5 spectral `[preprocessing]` table.
 const SPECTRAL_PREPROCESSING_KEYS = (SPECTRAL_CONSTRUCTION_KEYS..., "include_tm5_pbl")
 const ALL_FLUX_KEYS = (FLUX_CONSTRUCTION_KEYS..., "flux_thickness", "flux_time_sampling",
-    SPECTRAL_CONSTRUCTION_KEYS...)
+    "flux_face_humidity", SPECTRAL_CONSTRUCTION_KEYS...)
 # All native-source preprocessing choices. Each source still rejects unsupported
 # flux keys below; ConfigChecks catches misspellings before dispatch.
 const NATIVE_PREPROCESSING_KEYS = (ALL_FLUX_KEYS..., "mass_flux_dt_seconds", "level_orientation",

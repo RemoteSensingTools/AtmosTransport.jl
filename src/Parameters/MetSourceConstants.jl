@@ -124,6 +124,24 @@ GEOS FV3 dynamics time step [s]. GEOS-FP and GEOS-IT accumulate the mass fluxes
 """
 const GEOS_MASS_FLUX_DT_SECONDS = 450.0
 
+"""
+Transport-header key with which the GEOS native cubed-sphere preprocessor
+records how it read the FV3 mass fluxes `MFXC`/`MFYC`; its current value is
+[`GEOS_MASS_FLUX_CONVENTION`](@ref).
+"""
+const GEOS_MASS_FLUX_CONVENTION_KEY = "geos_mass_flux_convention"
+
+"""
+Current reading of GEOS `MFXC`/`MFYC`: `MFXC[i, j]` is the flux through the
+west face of cell `(i, j)` and `MFYC[i, j]` through its south face (FV3
+storage; a panel's east/north edge faces come from the neighbouring panel),
+and both are total-air fluxes converted to dry air with a `(1 - q)` face
+factor. GEOS binaries without this key put `MFXC`/`MFYC` on the east/north
+faces, one cell off, and kept them as total air: their horizontal fluxes are
+wrong and must be regenerated.
+"""
+const GEOS_MASS_FLUX_CONVENTION = "fv3_west_south_total_air_to_dry_v1"
+
 "Interval of the GEOS-FP / GEOS-IT hourly CTM collections [s]."
 const GEOS_MET_INTERVAL_SECONDS = 3600.0
 
@@ -145,7 +163,7 @@ const SURFACE_HEAT_FLUX_MAX_ABS = 5000.0
 
 export ERA5_NATIVE_LEVEL_COUNT, ERA5_MET_INTERVAL_SECONDS, TM5_CONVECTION_MASS_BASIS_KEY,
        TM5_CONVECTION_SOURCE_KEY, TM5_EC2TM_CONVENTION_KEY, TM5_EC2TM_CONVENTION,
-       GEOS_MASS_FLUX_DT_SECONDS,
+       GEOS_MASS_FLUX_DT_SECONDS, GEOS_MASS_FLUX_CONVENTION_KEY, GEOS_MASS_FLUX_CONVENTION,
        GEOS_MET_INTERVAL_SECONDS, GEOS_3HOURLY_INTERVAL_SECONDS, GMAO_CS_LONGITUDE_OFFSET_DEG,
        SURFACE_AIR_TEMPERATURE_RANGE, SURFACE_HEAT_FLUX_MAX_ABS,
        ECHLEVS_ML137_TROPO34, ECHLEVS_ML137_TROPO34A, ECHLEVS_ML137_66L,

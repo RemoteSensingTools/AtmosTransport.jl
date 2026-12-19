@@ -19,7 +19,8 @@ using .AtmosTransport.Preprocessing: load_met_settings, GEOSITSettings, GEOSFPSe
                                       detect_merra2_level_order, NASAArchive, GEOSChemArchive, SurfaceFirst, TopDown, read_merra2_window_fields,
                                       read_merra2_next_day_endpoint, read_merra2_physics_window,
                                       convective_cloud_base!,
-                                      has_surface, has_convection, has_vdiff_fields
+                                      has_surface, has_convection, has_vdiff_fields,
+                                      CentredFaceHumidity, GCHPCellFaceHumidity
 using Dates
 using NCDatasets
 
@@ -41,6 +42,7 @@ const REPO_ROOT = joinpath(@__DIR__, "..", "..")
         @test s.include_convection === false
         @test endswith(s.coefficients_file, "geos_L72_coefficients.toml")
         @test s.column_balance_weights === :hybrid_mass
+        @test s.flux_face_humidity === CentredFaceHumidity()
     end
 
     @testset "GEOS-FP TOML → native C720 GEOSFPSettings" begin
@@ -235,7 +237,7 @@ const REPO_ROOT = joinpath(@__DIR__, "..", "..")
         end
     end
 
-    @testset "GEOS level_orientation and mass_flux_dt_seconds are validated" begin
+    @testset "GEOS level_orientation, mass_flux_dt_seconds and flux_face_humidity are validated" begin
         function geos_cfg(line)
             path = tempname() * ".toml"
             write(path, "[source]\nname = \"GEOS-IT\"\n[grid]\nNc = 180\n" *
@@ -255,6 +257,8 @@ const REPO_ROOT = joinpath(@__DIR__, "..", "..")
         # 420 s does not divide the 3600 s window: rounding to 9 steps would
         # scale the fluxes ~5 % too high.
         @test_throws ArgumentError load("mass_flux_dt_seconds = 420.0")
+        @test load("flux_face_humidity = \"gchp_cell\"").flux_face_humidity === GCHPCellFaceHumidity()
+        @test_throws ArgumentError load("flux_face_humidity = \"centered\"")
     end
 
     @testset "unsupported source name errors loudly" begin

@@ -24,6 +24,7 @@ import ...Grids: CSGlobalFaceTable,
     cs_panel_ij,
     cs_total_area,
     panel_cell_center_lonlat,
+    panel_connectivity_for,
     panel_convention
 
 import ...MetDrivers: flux_kind,
@@ -46,6 +47,8 @@ import ...Parameters: ADAPTIVE_SUBSTEP_MAX_REFINEMENTS,
     DEFAULT_SUBSTEP_CFL_TARGET,
     EARTH_RADIUS,
     GEOS_3HOURLY_INTERVAL_SECONDS,
+    GEOS_MASS_FLUX_CONVENTION,
+    GEOS_MASS_FLUX_CONVENTION_KEY,
     GEOS_MASS_FLUX_DT_SECONDS,
     GEOS_MET_INTERVAL_SECONDS,
     HORIZONTAL_BALANCE_TAG,
@@ -89,11 +92,16 @@ import ..CubedSphereTarget: CubedSphereContract,
     pin_cs_global_air_mass_from_sensitivity!,
     ps_from_air_mass!
 
-import ..MassClosure: CSPoissonScratch,
+import ..MassClosure: AbstractFaceHumidityRule,
+    CSPoissonScratch,
+    CentredFaceHumidity,
+    GCHPCellFaceHumidity,
     apply_cs_flux_correction!,
     balance_cs_column_mass_fluxes!,
     compute_cs_cm_pressure_fixer!,
+    cs_total_air_fluxes_to_dry!,
     diagnose_balanced_cs_cm!,
+    face_humidity_tag,
     geos_native_to_face_flux!,
     recheck_cs_column_closure,
     solve_cs_poisson_pcg!,
@@ -162,7 +170,8 @@ import ...Regridding: coarsen_area_weighted!,
     coarsen_yface_sum!
 
 import ...State: DryBasis,
-    DrySurfacePressure
+    DrySurfacePressure,
+    MoistBasis
 
 import Dates: Date,
     Dates,
