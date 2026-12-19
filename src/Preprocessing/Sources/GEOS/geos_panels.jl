@@ -399,8 +399,8 @@ end
 # MFXC and MFYC in GEOS-IT and GEOS-FP CTM files are TOTAL-air mass fluxes:
 # the FV3 dycore advects its total-air `delp`, and GEOS exports the
 # accumulated flux without a humidity factor (FVdycoreCubed
-# `DynCore_GridCompMod.F90`; GCHP 14.8.1 `GCHPctmEnv` converts them with
-# `MFX * (1 - SPHU0)`). `_scale_flux!` divides the dynamics-step amount by
+# `DynCore_GridCompMod.F90`; GCHP's standard `GCHPctmEnv` converts them with
+# `MFX * (1 - SPHU0)` since 14.8.1). `_scale_flux!` divides the dynamics-step amount by
 # `mass_flux_dt`; `native_mass_flux_basis` declares the basis, and the reader
 # converts to dry air at native resolution (`_native_fluxes_to_dry!`).
 # ---------------------------------------------------------------------------
@@ -419,7 +419,7 @@ _native_fluxes_to_dry!(::DryBasis, raw, _settings) = raw
 function _native_fluxes_to_dry!(::MoistBasis, raw, settings::GEOSSettings)
     cs_total_air_fluxes_to_dry!(raw.am, raw.bm, raw.qv, raw.qv_next,
                                 settings.flux_face_humidity,
-                                panel_connectivity_for(GEOSNativePanelConvention()))
+                                panel_connectivity_for(source_panel_convention(settings)))
     return raw
 end
 

@@ -39,7 +39,7 @@ Deferred target and source workflows call these stage APIs.
 - `CSVectorFaceGeometry`
 - `CartesianWindRegrid`
 - `CellCenterlineLengths`
-- `CentredFaceHumidity`
+- `CenteredFaceHumidity`
 - `ColumnResidualWeight`
 - `CompressedLaplacian`
 - `DryMassFluxThickness`

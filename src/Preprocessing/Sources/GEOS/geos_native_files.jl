@@ -42,10 +42,10 @@
 #     resolution (`native_mass_flux_basis`, `cs_total_air_fluxes_to_dry!`,
 #     face humidity from `flux_face_humidity`). Evidence: the FV3 dycore
 #     advects `delp` (total air) and GEOS exports its mass flux without a
-#     humidity factor (`DynCore_GridCompMod.F90`); GCHP 14.8.1 multiplies
-#     MFX by (1 - SPHU0) (`GCHPctmEnv`); on GEOS-IT C180
-#     `MFXC / (CX * DELP * area)` does not fall with humidity
-#     (`MassClosure/cs_native_fluxes.jl`).
+#     humidity factor (`DynCore_GridCompMod.F90`); GCHP's standard (MAPL2)
+#     `GCHPctmEnv` multiplies MFX by (1 - SPHU0) since 14.8.1. Sources and
+#     measurements: `MassClosure/cs_native_fluxes.jl` and
+#     docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md.
 #
 #   * `m` and `m_next` in the produced `RawWindow` are DELP_dry at the two
 #     window endpoints, reconstructed from PS_total via the hybrid coordinate.
@@ -66,9 +66,9 @@ Settings for one of the two supported GEOS flavors:
 - `flavor = :geosfp` — GEOS-FP native hourly `GEOS.fp.asm.{tavg,inst}_1hr_ctm_cNNNN_v72` files.
 
 `flux_face_humidity` (an `AbstractFaceHumidityRule`, default
-`CentredFaceHumidity()`) sets the face humidity with which the total-air
-`MFXC`/`MFYC` are converted to dry air; `GCHPCellFaceHumidity()` reproduces
-GCHP for parity runs.
+`CenteredFaceHumidity()`) sets the face humidity with which the total-air
+`MFXC`/`MFYC` are converted to dry air; `GCHPCellFaceHumidity()` takes
+GCHP's spatial rule (not its start-of-step time treatment) for parity runs.
 
 Auto-detection of level orientation runs at `open_geos_day` time when
 `level_orientation = :auto`. Set explicitly to `:bottom_up` or `:top_down`
@@ -86,10 +86,10 @@ Base.@kwdef struct GEOSSettings{flavor, H <: AbstractFaceHumidityRule} <: Abstra
     physics_layout      :: Symbol  = :auto    # :auto, :latlon_025, :cubed_sphere
     coefficients_file   :: String  = "config/geos_L72_coefficients.toml"
     column_balance_weights :: Symbol = :hybrid_mass  # a key of COLUMN_WEIGHT_KINDS (cs_poisson_balance.jl)
-    flux_face_humidity  :: H       = CentredFaceHumidity()
+    flux_face_humidity  :: H       = CenteredFaceHumidity()
 end
 
-GEOSSettings{flavor}(; flux_face_humidity::AbstractFaceHumidityRule = CentredFaceHumidity(),
+GEOSSettings{flavor}(; flux_face_humidity::AbstractFaceHumidityRule = CenteredFaceHumidity(),
                      kwargs...) where {flavor} =
     GEOSSettings{flavor, typeof(flux_face_humidity)}(; flux_face_humidity, kwargs...)
 

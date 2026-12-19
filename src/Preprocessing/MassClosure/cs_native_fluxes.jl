@@ -7,22 +7,27 @@
 #
 # Staggering. FV3 stores the x mass flux of cell (i, j) on its WEST face and
 # the y mass flux on its SOUTH face, positive towards +i / +j: the dycore
-# allocates `mfx(is:ie+1, js:je)` and updates `delp(i,j)` with
-# `fx(i,j) - fx(i+1,j) + fy(i,j) - fy(i,j+1)` (`dyn_core.F90:222-226`,
-# `sw_core.F90:1056-1057`), and GEOS exports `mfx(isc:iec, ...)`, the west
-# faces only (`FV_StateMod.F90:3095-3111`). The east face `iec+1` of a panel
-# is the west or south face of the neighbouring panel, which GEOS's own
-# vertical-flux diagnostic fetches by halo exchange (`FV_StateMod.F90:3152-3174`).
+# declares `mfx(is:ie+1, js:je)` (`model/dyn_core.F90:222-223`) and updates
+# `delp(i,j)` with `fx(i,j) - fx(i+1,j) + fy(i,j) - fy(i,j+1)`
+# (`model/sw_core.F90:1056-1057`; geoschem/GFDL_atmos_cubed_sphere at 643f3c4),
+# and GEOS exports `mfx(isc:iec, ...)`, the west faces only
+# (`FV_StateMod.F90:3095-3111`; geoschem/FVdycoreCubed_GridComp at 348620f).
+# The east face `iec+1` of a panel is the west or south face of the
+# neighbouring panel, which GEOS's own vertical-flux diagnostic fetches by
+# halo exchange (`FV_StateMod.F90:3152-3174`).
 #
 # Basis. MFXC/MFYC are fluxes of the total air mass the dycore carries in
-# `delp` (`fv_tp_2d(delp, ...)`; the export applies no humidity factor,
-# `DynCore_GridCompMod.F90:4334-4338`). GCHP 14.8.1 converts them to dry air
-# with `MFX * (1 - SPHU0)` (`GCHPctmEnv`). On GEOS-IT C180 (2021-12-01,
-# windows 4, 12, 20) the per-cell column dry-air continuity residual before
-# the balance is 101-104 Pa/h (RMS) with west/south faces against
-# 1460-1508 Pa/h with east/north faces, and `MFXC / (CX * DELP * area)`, DELP
-# the archived total-air thickness, does not fall with the face humidity
-# (within 0.12 % up to q = 0.025, where a dry-air flux would be 2.5 % lower).
+# `delp`; the export applies no humidity factor
+# (`DynCore_GridCompMod.F90:4334-4338` at 348620f). GCHP's standard (MAPL2)
+# `GCHPctmEnv_GridCompMod.F90` converts them to dry air with
+# `MFX * (1 - SPHU0)` since 14.8.1 (PR #577, `CORRECT_MASS_FLUX_FOR_HUMIDITY`,
+# default 1); the 14.8.1 MAPL3 file still divides. "Dry" means vapour-free:
+# condensate stays in, as in GCHP.
+#
+# Evidence, measurements (column residuals by cell class, seam tests, the
+# stratospheric OMEGA check) and open questions:
+# docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md;
+# script: scripts/diagnostics/geos_native_flux_residuals.jl.
 # ---------------------------------------------------------------------------
 
 """
@@ -38,31 +43,31 @@ endpoints, the time treatment of `moist_to_dry_cmfmc!`.
 abstract type AbstractFaceHumidityRule end
 
 """
-    CentredFaceHumidity <: AbstractFaceHumidityRule
+    CenteredFaceHumidity <: AbstractFaceHumidityRule
 
 Default: `q̂` is the arithmetic mean of the two cells that share the face,
 across panel seams too. The same two-point face rule as the ERA5 dry-basis
 conversion (`apply_dry_basis_native!`).
 """
-struct CentredFaceHumidity <: AbstractFaceHumidityRule end
+struct CenteredFaceHumidity <: AbstractFaceHumidityRule end
 
 """
     GCHPCellFaceHumidity <: AbstractFaceHumidityRule
 
-GCHP parity: `q̂` is the humidity of the cell whose west/south face stores
-the flux, as GCHP 14.8.1 `GCHPctmEnv` multiplies `MFX` by `1 − SPHU0` of
-the same array element. GCHP takes `SPHU0` at the start of its transport
+GCHP's spatial rule: `q̂` is the humidity of the cell whose west/south face
+stores the flux, as GCHP's standard `GCHPctmEnv_GridCompMod.F90` (since
+14.8.1) multiplies `MFX` by `1 − SPHU0` of the same array element. GCHP takes `SPHU0` at the start of its transport
 step; this rule keeps the window mean of the two endpoints, so it differs
-from `CentredFaceHumidity` only in where the humidity is taken.
+from `CenteredFaceHumidity` only in where the humidity is taken.
 """
 struct GCHPCellFaceHumidity <: AbstractFaceHumidityRule end
 
 """Face humidity from the storing cell (`own`) and the cell across the face (`other`)."""
-@inline face_specific_humidity(::CentredFaceHumidity, own, other) = middle(own, other)
+@inline face_specific_humidity(::CenteredFaceHumidity, own, other) = middle(own, other)
 @inline face_specific_humidity(::GCHPCellFaceHumidity, own, _other) = own
 
 """Configuration and header tag of a face-humidity rule."""
-face_humidity_tag(::CentredFaceHumidity) = "centred"
+face_humidity_tag(::CenteredFaceHumidity) = "centered"
 face_humidity_tag(::GCHPCellFaceHumidity) = "gchp_cell"
 
 @inline _window_mean_humidity(q, q_next, i, j, k) = middle(q[i, j, k], q_next[i, j, k])

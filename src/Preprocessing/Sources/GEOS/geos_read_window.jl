@@ -27,6 +27,17 @@ close_day!(handles::GEOSDayHandles) = close_geos_day!(handles)
 close_day!(handles::GEOSFPNativeDayHandles) = close_geosfp_native_day!(handles)
 
 """
+    source_panel_convention(settings) -> GEOSNativePanelConvention
+
+Panel convention of the archived GEOS cubed sphere. The source mesh
+(`source_grid`) and the total-air → dry flux conversion
+(`_native_fluxes_to_dry!`) both take their panel connectivity from it, and
+the target geometry must use the same convention
+(`_validate_geos_native_panel_convention`).
+"""
+source_panel_convention(::AbstractGEOSSettings) = GEOSNativePanelConvention()
+
+"""
     source_grid(settings::GEOSSettings) -> CubedSphereMesh
 
 The native source mesh GEOS data is archived on (`Nc × Nc` per panel,
@@ -34,7 +45,7 @@ GEOS-native panel convention).
 """
 function source_grid(settings::GEOSSettings; FT::Type{<:AbstractFloat}=Float64)
     return CubedSphereMesh(; Nc = settings.Nc, FT = FT,
-                            convention = GEOSNativePanelConvention(),
+                            convention = source_panel_convention(settings),
                             radius = FT(EARTH_RADIUS))
 end
 

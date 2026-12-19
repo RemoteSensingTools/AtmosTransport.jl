@@ -4,11 +4,14 @@ supported_flux_keys(::Type{<:GEOSSettings}) = ("column_balance_weights", "flux_f
 
 # Face-humidity rules of the total-air → dry conversion of MFXC/MFYC, selected
 # by `[preprocessing] flux_face_humidity` (their `face_humidity_tag`).
-const GEOS_FLUX_FACE_HUMIDITY_RULES = (CentredFaceHumidity(), GCHPCellFaceHumidity())
+const GEOS_FLUX_FACE_HUMIDITY_RULES = (CenteredFaceHumidity(), GCHPCellFaceHumidity())
 
 function _flux_face_humidity_option(pre_cfg)
     default = face_humidity_tag(first(GEOS_FLUX_FACE_HUMIDITY_RULES))
-    tag = String(get(pre_cfg, "flux_face_humidity", default))
+    raw = get(pre_cfg, "flux_face_humidity", default)
+    raw isa AbstractString || throw(ArgumentError(
+        "[preprocessing].flux_face_humidity must be a string; got $(repr(raw))"))
+    tag = String(raw)
     for rule in GEOS_FLUX_FACE_HUMIDITY_RULES
         face_humidity_tag(rule) == tag && return rule
     end

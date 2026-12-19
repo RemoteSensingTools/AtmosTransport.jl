@@ -20,7 +20,7 @@ using .AtmosTransport.Preprocessing: load_met_settings, GEOSITSettings, GEOSFPSe
                                       read_merra2_next_day_endpoint, read_merra2_physics_window,
                                       convective_cloud_base!,
                                       has_surface, has_convection, has_vdiff_fields,
-                                      CentredFaceHumidity, GCHPCellFaceHumidity
+                                      CenteredFaceHumidity, GCHPCellFaceHumidity
 using Dates
 using NCDatasets
 
@@ -42,7 +42,7 @@ const REPO_ROOT = joinpath(@__DIR__, "..", "..")
         @test s.include_convection === false
         @test endswith(s.coefficients_file, "geos_L72_coefficients.toml")
         @test s.column_balance_weights === :hybrid_mass
-        @test s.flux_face_humidity === CentredFaceHumidity()
+        @test s.flux_face_humidity === CenteredFaceHumidity()
     end
 
     @testset "GEOS-FP TOML → native C720 GEOSFPSettings" begin
@@ -258,7 +258,9 @@ const REPO_ROOT = joinpath(@__DIR__, "..", "..")
         # scale the fluxes ~5 % too high.
         @test_throws ArgumentError load("mass_flux_dt_seconds = 420.0")
         @test load("flux_face_humidity = \"gchp_cell\"").flux_face_humidity === GCHPCellFaceHumidity()
-        @test_throws ArgumentError load("flux_face_humidity = \"centered\"")
+        @test load("flux_face_humidity = \"centered\"").flux_face_humidity === CenteredFaceHumidity()
+        @test_throws r"must be one of \"centered\", \"gchp_cell\"; got \"centred\"" load("flux_face_humidity = \"centred\"")
+        @test_throws r"must be a string; got 1" load("flux_face_humidity = 1")
     end
 
     @testset "unsupported source name errors loudly" begin

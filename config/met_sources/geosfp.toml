@@ -41,9 +41,12 @@ surface_pressure_var = "surface_pressure"
 [preprocessing]
 format               = "netcdf_native_hourly"
 level_orientation    = "auto"
-mass_flux_dt_seconds = 450.0
+mass_flux_dt_seconds = 450.0         # MFXC/MFYC are 450 s step amounts although the tavg
+                                     # files label them "Pa m+2 s-1"; see data_sources.md
 # column_balance_weights = "hybrid_mass"  # default; or "mass" | "hybrid_b": how the
 #                                    # column balance spreads its correction over the levels
+# flux_face_humidity = "centered"     # default; or "gchp_cell": face humidity q of the
+#                                    # (1 - q) conversion of the total-air MFXC/MFYC to dry air
 include_surface      = false  # surface physics comes from the typed 0.25° fallback path
 include_convection   = false  # convection physics comes from the typed 0.25° fallback path
 physics_dir          = ""     # set by preprocessing TOML when include_surface/convection=true

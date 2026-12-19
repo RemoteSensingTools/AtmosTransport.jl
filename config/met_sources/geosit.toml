@@ -43,6 +43,8 @@ level_orientation    = "auto"        # auto-detect; explicit "bottom_up" for GEO
 mass_flux_dt_seconds = 450.0         # FV3 dynamics timestep — NOT the 1-hour cadence
 # column_balance_weights = "hybrid_mass"  # default; or "mass" | "hybrid_b": how the
 #                                    # column balance spreads its correction over the levels
+# flux_face_humidity = "centered"     # default; or "gchp_cell": face humidity q of the
+#                                    # (1 - q) conversion of the total-air MFXC/MFYC to dry air
 collections_required = ["CTM_A1", "CTM_I1"]
 collections_optional = ["A1", "A3mstE", "A3dyn", "I3"]   # surface + convection + GCHP VDIFF gated by preprocessing config
 

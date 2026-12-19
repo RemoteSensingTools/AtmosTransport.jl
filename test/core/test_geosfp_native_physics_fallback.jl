@@ -159,8 +159,10 @@ end
                                        for i in 1:FP_NC, j in 1:FP_NC, k in 1:FP_NZ] .* dry
                         expected_bm = [Float64(-(2 * ((win - 1) * 10_000 + k * 100 + p) + 50)) * inv(450.0)
                                        for i in 1:FP_NC, j in 1:FP_NC, k in 1:FP_NZ] .* dry
-                        @test raw.am[p][2:end, :, :] ≈ expected_am[2:end, :, :]
-                        @test raw.bm[p][:, 2:end, :] ≈ expected_bm[:, 2:end, :]
+                        # Only rounding differs: the reader averages the two
+                        # endpoint humidities, the test uses the mid-window value.
+                        @test isapprox(raw.am[p][2:end, :, :], expected_am[2:end, :, :]; rtol = 1e-13)
+                        @test isapprox(raw.bm[p][:, 2:end, :], expected_bm[:, 2:end, :]; rtol = 1e-13)
                     end
                 end
             finally

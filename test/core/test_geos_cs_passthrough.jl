@@ -11,6 +11,8 @@
 #   4. `geos_native_to_face_flux!` puts MFXC/MFYC on the FV3 west/south faces
 #      and takes each panel's east/north edge from the neighbour panel, and
 #      `cs_total_air_fluxes_to_dry!` applies the (1 - q) face factor.
+#   5. Opening a GEOS native binary without the current mass-flux convention
+#      record fails with a regenerate message.
 # ---------------------------------------------------------------------------
 
 using Test
@@ -20,12 +22,12 @@ using TOML
 
 import AtmosTransport
 using .AtmosTransport.Grids: CubedSphereMesh, GEOSNativePanelConvention, cs_corner_xyz,
-                              HybridSigmaPressure, n_levels
+                              HybridSigmaPressure, n_levels, gnomonic_panel_connectivity
 using .AtmosTransport.Preprocessing: GEOSITSettings, process_day,
                                       build_target_geometry,
                                       geos_native_to_face_flux!,
                                       cs_total_air_fluxes_to_dry!,
-                                      CentredFaceHumidity, GCHPCellFaceHumidity,
+                                      CenteredFaceHumidity, GCHPCellFaceHumidity,
                                       load_hybrid_coefficients,
                                       plan_vertical,
                                       MergeAbovePressure,
@@ -238,6 +240,11 @@ end
                                  abs(bm[p][s, NC + 1, k] - face_scale * level_factor[k] * yface(p, s, NC + 1)))
                              for p in 1:NPANEL, k in 1:NZ, s in 1:NC)
         @test edge_error < face_atol
+        # The gnomonic connectivity joins east/north edges to east/north
+        # edges, which has no FV3 storage layout.
+        @test_throws r"every east/north panel edge to meet a west/south edge" geos_native_to_face_flux!(
+            staggered(native_x(), native_y())..., native_x(), native_y(),
+            gnomonic_panel_connectivity(), NC, NZ, face_scale)
     end
 
     @testset "Total-air fluxes to dry air with a (1 - q) face factor, seams included" begin
@@ -268,12 +275,12 @@ end
         end
         geometry = Dict((p, i, j, axis) => face_cells(p, i, j, axis)
                         for p in 1:NPANEL for axis in 1:2 for j in 1:NC + (axis == 2) for i in 1:NC + (axis == 1))
-        expected_q(::CentredFaceHumidity, shared, _storing, k) = sum(q_mean(c, k) for c in shared) / 2
+        expected_q(::CenteredFaceHumidity, shared, _storing, k) = sum(q_mean(c, k) for c in shared) / 2
         expected_q(::GCHPCellFaceHumidity, _shared, storing, k) = q_mean(storing, k)
 
         am_total, bm_total = staggered(native_x(), native_y())
         zero_q = ntuple(_ -> zeros(NC, NC, NZ), NPANEL)
-        for rule in (CentredFaceHumidity(), GCHPCellFaceHumidity())
+        for rule in (CenteredFaceHumidity(), GCHPCellFaceHumidity())
             mfxc, mfyc = native_x(), native_y()
             cs_total_air_fluxes_to_dry!(mfxc, mfyc, zero_q, zero_q, rule, mesh.connectivity)
             @test staggered(mfxc, mfyc) == (am_total, bm_total)
@@ -289,6 +296,11 @@ end
             end
             @test worst < face_atol
         end
+        # A source that declared dry native fluxes would be left untouched.
+        raw = (am = native_x(), bm = native_y(), qv = qv, qv_next = qv_next)
+        @test AtmosTransport.Preprocessing.GEOS._native_fluxes_to_dry!(
+            AtmosTransport.DryBasis(), raw, settings) === raw
+        @test (raw.am, raw.bm) == (native_x(), native_y())
     end
 
     @testset "process_day writes a valid CS binary with reproducible bytes" begin
@@ -325,7 +337,8 @@ end
             @test reader.header.raw_header["geos_mass_endpoint"] == "raw_dry_endpoint"
             @test reader.header.raw_header[AtmosTransport.Parameters.GEOS_MASS_FLUX_CONVENTION_KEY] ==
                   AtmosTransport.Parameters.GEOS_MASS_FLUX_CONVENTION
-            @test reader.header.raw_header["geos_mass_flux_face_humidity"] == "centred"
+            @test reader.header.raw_header[AtmosTransport.Parameters.GEOS_MASS_FLUX_FACE_HUMIDITY_KEY] ==
+                  "centered"
             @test reader.header.raw_header["geos_horizontal_balance"] ==
                   "column_poisson_to_endpoint"
 
@@ -619,4 +632,49 @@ end
     nested = build_target_geometry(
         Dict{String,Any}("type" => "cubed_sphere", "Nc" => 16, "panel_convention" => "geos_native"), Float64)
     @test P.GEOS._geos_strategy_workspace(strategy, settings, nested, Float64, 2, 2) !== nothing
+end
+
+@testset "GEOS native binaries without the current mass-flux convention are rejected on load" begin
+    # The on-disk names are pinned here as literals.
+    MD = AtmosTransport.MetDrivers
+    vc = HybridSigmaPressure([0.0, 1000, 2000], [0.0, 0.2, 1.0])
+    function write_fixture(path, extra_header)
+        Nc, Nz = 2, 2
+        window = (m = ntuple(_ -> fill(1e15, Nc, Nc, Nz), NPANEL),
+                  am = ntuple(_ -> zeros(Nc + 1, Nc, Nz), NPANEL),
+                  bm = ntuple(_ -> zeros(Nc, Nc + 1, Nz), NPANEL),
+                  cm = ntuple(_ -> zeros(Nc, Nc, Nz + 1), NPANEL),
+                  ps = ntuple(_ -> fill(95_000.0, Nc, Nc), NPANEL))
+        writer = MD.open_streaming_cs_transport_binary(
+            path, Nc, NPANEL, Nz, 1, vc; planet_radius = AtmosTransport.Parameters.EARTH_RADIUS,
+            steps_per_window = 1, mass_basis = :dry,
+            surface_pressure_basis = AtmosTransport.DrySurfacePressure(),
+            extra_header = Dict{String, Any}(extra_header))
+        MD.write_streaming_cs_window!(writer, window, Nc, NPANEL)
+        MD.close_streaming_transport_binary!(writer)
+        return path
+    end
+    open_error(path) = try
+        close(TransportBinaryReader(path; FT = Float64)); nothing
+    catch err
+        err
+    end
+    marker = "geos_cs_resolution_strategy" => "identity"
+    mktempdir() do dir
+        cases = (
+            ("current", [marker, "geos_mass_flux_convention" => "fv3_west_south_total_air_to_dry_v1"], nothing),
+            ("not a GEOS native binary", Pair{String, Any}[], nothing),
+            ("before the convention record", [marker], r"east/north faces.*Regenerate"s),
+            ("unknown convention", [marker, "geos_mass_flux_convention" => "fv3_east_north_v0"],
+             r"reads only \"fv3_west_south_total_air_to_dry_v1\""),
+        )
+        for (label, header, pattern) in cases
+            err = open_error(write_fixture(joinpath(dir, replace(label, r"\W+" => "_") * ".bin"), header))
+            if pattern === nothing
+                @test err === nothing
+            else
+                @test err isa ArgumentError && occursin(pattern, sprint(showerror, err))
+            end
+        end
+    end
 end
