@@ -12,7 +12,10 @@
 # Critical design choices:
 #
 #  1. **Global-mean dry-mass pin + column replay balance.** FV3's native
-#     MFXC/MFYC are close to discretely conservative, but the dry endpoint
+#     MFXC/MFYC close the column mass budget globally and over blocks of a
+#     few cells, but not cell by cell (on GEOS-IT C180 a per-cell residual of
+#     about 100 Pa/h remains; see GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md
+#     in docs/resources/developer_notes), and the dry endpoint
 #     derived from GEOS moist PS/QV can carry a small global-mean drift. Pin the
 #     output dry-air mass to one global target before balancing horizontal
 #     fluxes, then apply the column Poisson correction so the offline binary has
@@ -312,9 +315,9 @@ function _process_day_geos_cs_unified(date::Date,
                 "geos_global_mass_pin_target_kg" => isfinite(workspace.global_mass_target_kg) ?
                     workspace.global_mass_target_kg : "first_window_start",
                 GEOS_MASS_FLUX_CONVENTION_KEY => GEOS_MASS_FLUX_CONVENTION,
-                "geos_mass_flux_face_humidity" => face_humidity_tag(settings.flux_face_humidity),
+                GEOS_MASS_FLUX_FACE_HUMIDITY_KEY => face_humidity_tag(settings.flux_face_humidity),
                 "source_Nc" => settings.Nc,
-                "geos_cs_resolution_strategy" => _geos_cs_strategy_name(workspace.strategy),
+                GEOS_NATIVE_BINARY_MARKER_KEY => _geos_cs_strategy_name(workspace.strategy),
                 "source_steps_per_window" => steps_per_met,
                 "adaptive_substeps" => adaptive_substeps,
                 "substep_cfl_target" => Float64(substep_cfl_target),

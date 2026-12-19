@@ -57,6 +57,14 @@ function _tm5_convection_provenance(reader::TransportBinaryReader)
     return [key => string(raw[key]) for key in _TM5_CONVECTION_PROVENANCE_KEYS if haskey(raw, key)]
 end
 
+const _GEOS_MASS_FLUX_PROVENANCE_KEYS = (GEOS_MASS_FLUX_CONVENTION_KEY,
+                                         GEOS_MASS_FLUX_FACE_HUMIDITY_KEY)
+
+function _geos_mass_flux_provenance(reader::TransportBinaryReader)
+    raw = reader.header.raw_header
+    return [key => string(raw[key]) for key in _GEOS_MASS_FLUX_PROVENANCE_KEYS if haskey(raw, key)]
+end
+
 function binary_capabilities(reader::TransportBinaryReader)
     hdr = reader.header
     raw = hdr.raw_header
@@ -68,6 +76,7 @@ function binary_capabilities(reader::TransportBinaryReader)
         tm5_convection   = has_tm5_convection(reader),
         tm5_convection_mass_basis = tm5_convection_mass_basis(reader),
         tm5_convection_provenance = _tm5_convection_provenance(reader),
+        geos_mass_flux_provenance = _geos_mass_flux_provenance(reader),
         cmfmc_convection = has_cmfmc(reader),
         pbl_diffusion    = _supports_pbl_diffusion(reader),
         gchp_vdiff       = _supports_gchp_vdiff(reader),

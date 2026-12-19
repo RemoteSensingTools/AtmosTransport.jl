@@ -142,6 +142,22 @@ wrong and must be regenerated.
 """
 const GEOS_MASS_FLUX_CONVENTION = "fv3_west_south_total_air_to_dry_v1"
 
+"""
+Transport-header key with which the GEOS native cubed-sphere preprocessor
+records the face-humidity rule of the total-air → dry conversion of
+`MFXC`/`MFYC` (`"centered"` or `"gchp_cell"`, the rule's `face_humidity_tag`).
+"""
+const GEOS_MASS_FLUX_FACE_HUMIDITY_KEY = "geos_mass_flux_face_humidity"
+
+"""
+Transport-header key that marks a binary written by the GEOS native
+cubed-sphere preprocessor (it records the native → target resolution
+strategy). Only that preprocessor writes it, and it has done so since before
+[`GEOS_MASS_FLUX_CONVENTION_KEY`](@ref) existed, so the reader uses it to find
+GEOS native binaries that lack the mass-flux convention record.
+"""
+const GEOS_NATIVE_BINARY_MARKER_KEY = "geos_cs_resolution_strategy"
+
 "Interval of the GEOS-FP / GEOS-IT hourly CTM collections [s]."
 const GEOS_MET_INTERVAL_SECONDS = 3600.0
 
@@ -164,6 +180,7 @@ const SURFACE_HEAT_FLUX_MAX_ABS = 5000.0
 export ERA5_NATIVE_LEVEL_COUNT, ERA5_MET_INTERVAL_SECONDS, TM5_CONVECTION_MASS_BASIS_KEY,
        TM5_CONVECTION_SOURCE_KEY, TM5_EC2TM_CONVENTION_KEY, TM5_EC2TM_CONVENTION,
        GEOS_MASS_FLUX_DT_SECONDS, GEOS_MASS_FLUX_CONVENTION_KEY, GEOS_MASS_FLUX_CONVENTION,
+       GEOS_MASS_FLUX_FACE_HUMIDITY_KEY, GEOS_NATIVE_BINARY_MARKER_KEY,
        GEOS_MET_INTERVAL_SECONDS, GEOS_3HOURLY_INTERVAL_SECONDS, GMAO_CS_LONGITUDE_OFFSET_DEG,
        SURFACE_AIR_TEMPERATURE_RANGE, SURFACE_HEAT_FLUX_MAX_ABS,
        ECHLEVS_ML137_TROPO34, ECHLEVS_ML137_TROPO34A, ECHLEVS_ML137_66L,

@@ -16,6 +16,9 @@ requirements are selected through the reader's geometry type. Fields:
   source of the TM5 sections (`TM5_CONVECTION_SOURCE_KEY`,
   `TM5_EC2TM_CONVENTION_KEY`, `convection_attachment`), empty when none is
   recorded or the binary has no TM5 sections.
+- `geos_mass_flux_provenance :: Vector{Pair{String, String}}` — how the GEOS
+  native preprocessor read `MFXC`/`MFYC` (`GEOS_MASS_FLUX_CONVENTION_KEY`,
+  `GEOS_MASS_FLUX_FACE_HUMIDITY_KEY`); empty for other preprocessors.
 - `cmfmc_convection :: Bool` — cmfmc present (CS only; LL/RG returns false).
 - `pbl_diffusion :: Bool` — complete runnable PBL forcing (CS only).
 - `gchp_vdiff :: Bool` — complete runnable GCHP VDIFF forcing (CS only).
@@ -138,6 +141,9 @@ function print_capability_rows(io::IO, caps)
         for (key, value) in caps.tm5_convection_provenance
             println(io, "  ", key, " = ", value)
         end
+    end
+    for (key, value) in caps.geos_mass_flux_provenance
+        println(io, "  ", key, " = ", value)
     end
     if all(s in caps.payload_sections for s in TM5_PBL_PAYLOAD_SECTIONS)
         println(io,"  tm5_pbl          = tm5_calc_kzz_inputs_v1 (live diffusion)")
