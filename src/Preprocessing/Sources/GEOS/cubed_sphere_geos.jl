@@ -12,10 +12,11 @@
 # Critical design choices:
 #
 #  1. **Global-mean dry-mass pin + column replay balance.** FV3's native
-#     MFXC/MFYC close the column mass budget globally and over blocks of a
-#     few cells, but not cell by cell (on GEOS-IT C180 a per-cell residual of
-#     about 100 Pa/h remains; see GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md
-#     in docs/resources/developer_notes), and the dry endpoint
+#     MFXC/MFYC close the column mass budget globally but not cell by cell:
+#     on GEOS-IT C180 the residual is about 100 Pa/h per cell and falls with
+#     block size, to about 17 Pa/h over 12 x 12 cells (see
+#     GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md in
+#     docs/resources/developer_notes), and the dry endpoint
 #     derived from GEOS moist PS/QV can carry a small global-mean drift. Pin the
 #     output dry-air mass to one global target before balancing horizontal
 #     fluxes, then apply the column Poisson correction so the offline binary has

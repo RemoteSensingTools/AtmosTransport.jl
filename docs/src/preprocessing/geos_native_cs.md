@@ -103,9 +103,10 @@ faces, and the column balance had to move 2.6 % of the RMS flux against
 (current value `"fv3_west_south_total_air_to_dry_v1"`) and must be
 regenerated; opening one fails with a message that says so. The header also
 records the face-humidity rule (`geos_mass_flux_face_humidity`). The commands,
-data, reviewer measurements and open questions behind these figures are in the
+data, measurements and open questions behind these figures are in the
 developer note `docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`; the figures come
-from `scripts/diagnostics/geos_native_flux_residuals.jl`.
+from `scripts/diagnostics/geos_native_flux_residuals.jl`, the other checks from
+the `geos_flux_2026_*` scripts in `scripts/diagnostics/heritage/`.
 
 ## How the native fluxes are balanced
 

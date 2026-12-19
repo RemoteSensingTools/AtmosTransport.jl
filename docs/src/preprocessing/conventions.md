@@ -45,10 +45,11 @@ already dry. Their face humidity is the window mean of the two endpoints,
 averaged over the two cells that share the face (`"centered"`, default) or
 taken from the cell that stores the flux (`"gchp_cell"`, GCHP's spatial rule).
 
-"Dry" here means **vapour-free** air. FV3 `delp` carries all water species,
-but `DELP · (1 − qv)` and `F · (1 − q̂)` remove water vapour only, as GCHP
-does. By the physics reviewer's reading of FV3 `init_hydro.F90:296-300` the
-condensate left in is about 1e-5 to 1e-4 of the air mass (see the developer
+"Dry" here means **vapour-free** air. FV3 `delp` carries all water species
+(`init_hydro.F90:296-300`), but `DELP · (1 − qv)` and `F · (1 − q̂)` remove
+water vapour only, as GCHP does, so the condensate stays in. Its share of the
+air mass was not measured; 1e-5 to 1e-4 is an order-of-magnitude estimate,
+not read from the source and not checked against data (see the developer
 note `docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`).
 
 ## GEOS `MFXC` / `MFYC` staggering

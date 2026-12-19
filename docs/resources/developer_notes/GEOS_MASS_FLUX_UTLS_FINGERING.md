@@ -13,9 +13,13 @@
 > The **Status / Production guidance** paragraph below, the claim that `M` is
 > "intrinsic to native FV3" (section 3, "FP/IT ratio = 1.03") and the
 > recommendations of section 9 are **withdrawn**. With the correct faces the
-> per-cell residual is about 555 Pa/h on GEOS-FP C720 against about 110 Pa/h
-> on GEOS-IT C180 (2021-12-01, window 12), so the two products do not carry the
-> same residual. In a one-day transport A/B (GEOS-IT C180, 2021-12-01, advection
+> two products differ at the cell scale: the per-cell residual is about
+> 555 Pa/h on GEOS-FP C720 against about 110 Pa/h on GEOS-IT C180 (2021-12-01,
+> window 12). Over blocks of 12 or more C180 cells they agree (17 against
+> 18 Pa/h; 8 against 11 over 30 cells). A smaller cell-scale residual remains
+> in both, of unknown cause. What is withdrawn is the claim that the old
+> residual of about 1,400 Pa/h is intrinsic to the data, not the existence of
+> any residual. In a one-day transport A/B (GEOS-IT C180, 2021-12-01, advection
 > only) the corrected faces reduce the SH stratosphere and UTLS grid-scale
 > roughness of the transported tracers by a factor of about 1.5–3 at 24 h
 > (section 9 of the linked note). Whether a residual artefact remains needs a
