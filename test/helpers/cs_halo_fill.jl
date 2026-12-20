@@ -116,3 +116,26 @@ function kernel_fill!(p, mesh, dir)
 end
 kernel_corners!(p, mesh, dir) =
     _kernel_launch!(HaloAdv._corner_halo_fills(dir), HaloAdv._halo_context(p, mesh))
+
+# Compare the joint kernel against the independent rotation above. With a
+# three-cell halo at C3 or C4 some edge values supply two corners.
+function check_packed_halos(adapt)
+    checks = Bool[]
+    for convention in (GnomonicPanelConvention(), GEOSNativePanelConvention()),
+        (Nc, Hp) in ((3, 3), (4, 3), (7, 1), (12, 3)), dir in (1, 2),
+        FT in (Float32, Float64), nt in (1, 4)
+        mesh = CubedSphereMesh(; Nc, Hp, FT, convention)
+        n = Nc + 2Hp
+        m = halo_fixture(FT, n, 5; seed = 31)
+        r = halo_fixture(FT, n, 5, nt; seed = 51)
+        m[1][Hp+1, Hp+1, 1] = -zero(FT)
+        r[2][Hp+1, Hp+1, 1, nt] = -zero(FT)
+        air, tracers = map(adapt, m), map(adapt, r)
+        reference_fill_panel_halos!(m, mesh; dir)
+        reference_fill_panel_halos!(r, mesh; dir)
+        HaloAdv._launch_packed_halos!(tracers, air, mesh, dir, (64, 2, 1), true)
+        push!(checks, all(reinterpret(UInt8, vec(Array(x))) == reinterpret(UInt8, vec(y))
+                          for (x, y) in zip((air..., tracers...), (m..., r...))))
+    end
+    return checks
+end

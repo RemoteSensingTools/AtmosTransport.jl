@@ -803,8 +803,7 @@ function _adjoint_scheme_sweep!(lambda_panels, m_before, flux_panels,
     return nothing
 end
 
-# Split-sweep PPM adjoints cover the default vertical reconstruction only; the
-# FV3 vertical profile has its own reverse (below), used by Lin–Rood. A limited
+# This method handles horizontal and default vertical sweeps. A limited
 # PPM sweep's reverse reads the air mass entering the sweep and the limiter
 # branch codes the tape recorded for it (`record_ppm_limiter_codes!`), six
 # `UInt8` panels of the air mass's shape.
@@ -851,9 +850,7 @@ function _adjoint_scheme_sweep!(lambda_panels, m_before, codes, flux_panels,
     return nothing
 end
 
-# Reverse of an FV3-profile vertical sweep. Only Lin–Rood's vertical sweeps
-# record this scheme (the production Lin–Rood palindrome's `record_sweep!`
-# hooks), so the record is always a Z sweep.
+# Reverse of an FV3-profile vertical sweep for split PPM or Lin–Rood.
 # The transpose is column-local and in place on `lambda_panels`
 # (`_sweep_z_panels_fv3_adjoint!`); `m_before` and `rm_before` are the state
 # that entered the forward sweep.

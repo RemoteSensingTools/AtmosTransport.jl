@@ -232,7 +232,7 @@ export verify_substep_positivity_rg!, verify_rg_window_contract!,
 # Experimental nested CS-binary coarsener (`Targets/CubedSphere`); the facade
 # exported it before PP3 and `scripts/preprocessing/coarsen_cs_transport_binary.jl`
 # and the binary-format manual name it.
-export coarsen_nested_cs_transport_binary
+export CombinedCourant, SweepCourant, reschedule_cs_binary, coarsen_nested_cs_transport_binary
 
 # Pipeline stages load in dependency order. The facade preserves script names.
 include("Core/Core.jl")
@@ -605,7 +605,8 @@ import .ReducedGaussianTarget: RGSpectralUnifiedDriverContext,
     verify_rg_window_contract!,
     verify_substep_positivity_rg!
 include("Targets/CubedSphere/CubedSphere.jl")
-import .CubedSphereTarget: CSSpectralUnifiedDriverContext,
+import .CubedSphereTarget: CombinedCourant, SweepCourant, reschedule_cs_binary,
+    CSSpectralUnifiedDriverContext,
     CSWorst,
     CubedSphereContract,
     CubedSpherePreprocessWorkspace,

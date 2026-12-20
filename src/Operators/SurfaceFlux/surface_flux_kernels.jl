@@ -120,7 +120,11 @@ struct ProfileDeposit{P}
     profile :: P
 end
 
+struct _SparseProfile{P}
+    profile :: P
+end
 Adapt.adapt_structure(to, d::ProfileDeposit) = ProfileDeposit(Adapt.adapt(to, d.profile))
+Adapt.adapt_structure(to, d::_SparseProfile) = _SparseProfile(Adapt.adapt(to, d.profile))
 
 # One cell of a single-tracer (3-D) or packed multi-tracer (4-D) panel.
 @inline _tracer_cell(::AbstractArray{<:Any, 3}, i, j, k, _t) = CartesianIndex(i, j, k)
@@ -141,18 +145,28 @@ end
 # The upper-layer shares are added plainly; TwoSum recovers exactly what each
 # addition rounded away, and the surface layer (Kahan) receives `x` minus what
 # actually landed above, so the column gains exactly `x`.
-@inline function _deposit!(q, comp, x, ii, jj, Hp, Nz, t, d::ProfileDeposit)
+@inline function _deposit!(q, comp, x, ii, jj, Hp, Nz, t, d::Union{ProfileDeposit, _SparseProfile})
     f = d.profile
+    first_layer = d isa _SparseProfile && isfinite(x) ? Nz : 1
     @inbounds begin
         for k in 1:Nz
-            redistributed = x * (f[ii, jj, k] - (k == Nz))       # counter-gradient part only
+            fraction = f[ii, jj, k]
+            redistributed = x * (fraction - (k == Nz))       # counter-gradient part only
+            cell = _tracer_cell(q, ii + Hp, jj + Hp, k, t)
+            if d isa _SparseProfile
+                # Adding a zero share can change -0 or propagate a nonfinite
+                # input. Keep the original arithmetic starting there as well.
+                value = q[cell]
+                keep = !iszero(fraction) | !isfinite(value) | (iszero(value) & signbit(value))
+                first_layer = ifelse(keep, min(k, first_layer), first_layer)
+            end
             # qmincg: only a layer the redistribution lowers can trigger the fallback;
             # a roundoff-negative layer it raises or leaves unchanged does not.
-            redistributed < 0 && q[_tracer_cell(q, ii + Hp, jj + Hp, k, t)] + redistributed < 0 &&
+            redistributed < 0 && q[cell] + redistributed < 0 &&
                 return _deposit!(q, comp, x, ii, jj, Hp, Nz, t, SurfaceLayerDeposit())
         end
         lofted, lofted_err = zero(x), zero(x)          # mass that reached layers 1…Nz-1
-        for k in 1:(Nz - 1)
+        for k in first_layer:(Nz - 1)
             cell = _tracer_cell(q, ii + Hp, jj + Hp, k, t)
             share = x * f[ii, jj, k]
             q[cell], lost = _two_sum(q[cell], share)

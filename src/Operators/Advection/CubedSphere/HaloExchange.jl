@@ -258,4 +258,91 @@ function copy_corners!(panels::NTuple{6}, mesh::CubedSphereMesh, dir::Int)
     return nothing
 end
 
+packed_halo_workgroup(backend, FT, Nc) = nothing
+
+# The inverse of corner_source_ij. In coordinates normal and parallel to the
+# edge, the same rotation handles both sweeps. An edge cell can supply both
+# ends when Nc < 2Hp. Only the thread that owns that edge cell writes them.
+@inline function _store_rotated!(q, x, y, dir, value, K...)
+    i, j = dir == 1 ? (x, y) : (y, x)
+    @inbounds q[i, j, K...] = value
+    return nothing
+end
+
+@inline function _write_halo!(op, panels, s, d, n, h, dir, K...)
+    src = select_panel(panels, op.neighbor)
+    dst = select_panel(panels, op.p)
+    a, b = edge_interior_ij(op.reciprocal, d, op.flip ? n + 1 - s : s, n, h)
+    x, y = edge_halo_ij(op.e, d, s, n, h)
+    @inbounds value = src[a, b, K...]
+    @inbounds dst[x, y, K...] = value
+    # Only west/east edges feed X corners and only north/south feed Y.
+    (op.e >= 3) == (dir == 1) || return nothing
+    u, v = dir == 1 ? (x, y) : (y, x)
+    reflected = n + 2h + 1 - u
+    if v <= 2h
+        i, j = u <= h ? (2h + 1 - v, u) : (n + v, reflected)
+        _store_rotated!(dst, i, j, dir, value, K...)
+    end
+    if v > n
+        i, j = u <= h ? (v - n, reflected) : (2 * (n + h) + 1 - v, u)
+        _store_rotated!(dst, i, j, dir, value, K...)
+    end
+    return nothing
+end
+
+struct PackedHaloEdge <: AbstractPointOp
+    edge::EdgeHaloFill
+end
+
+index_space(::PackedHaloEdge, ctx) = (ctx.Nc, ctx.Hp, size(ctx.mass[1], 3), size(ctx.panels[1], 4) + 1)
+
+@inline function apply_point!(op::PackedHaloEdge, ctx, s, d, k, t)
+    if t == 1
+        _write_halo!(op.edge, ctx.mass, s, d, ctx.Nc, ctx.Hp, ctx.dir, k)
+    else
+        _write_halo!(op.edge, ctx.panels, s, d, ctx.Nc, ctx.Hp, ctx.dir, k, t - 1)
+    end
+    return nothing
+end
+
+# Keep adjacent threads writing adjacent i indices on all four sides. The
+# last launch dimension selects a panel edge using Fused's static slot tree.
+@kernel function _packed_halo_kernel!(edges, ctx, n, h, nz)
+    a, b, slot = @index(Global, NTuple)
+    z = (a - 1) % Int32
+    if (slot - 1) % 4 >= 2
+        s, d = divrem(z, h)
+    else
+        d, s = divrem(z, n)
+    end
+    t, k = divrem((b - 1) % Int32, nz)
+    apply_point!(edges, ctx, Int(s) + 1, Int(d) + 1, Int(k) + 1, Int(t) + 1, slot)
+end
+
+function _launch_packed_halos!(r, m, mesh, dir, block, sync)
+    ctx = merge(_halo_context(r, mesh), (; mass = m, dir))
+    _halo_context(m, mesh)
+    ops = Fused(map(PackedHaloEdge, _edge_halo_fills(mesh.connectivity).ops))
+    nz = size(m[1], 3)
+    extent = (mesh.Nc * mesh.Hp, nz * (size(r[1], 4) + 1), 24)
+    launch!(_packed_halo_kernel!, get_backend(r[1]), block, extent, ops, ctx,
+            Int32(mesh.Nc), Int32(mesh.Hp), Int32(nz); sync)
+    return nothing
+end
+
+function _try_packed_halos!(r, m, mesh, dir, sync)
+    packed_cs_kernels() || return false
+    mesh.Hp > 0 && ndims(r[1]) == 4 && ndims(m[1]) == 3 || return false
+    nz = size(m[1], 3)
+    nz == size(r[1], 3) && nz > 0 && nz <= typemax(Int32) ÷ (size(r[1], 4) + 1) || return false
+    mesh.Nc <= typemax(Int32) ÷ mesh.Hp || return false
+    backend = get_backend(r[1])
+    block = packed_halo_workgroup(backend, eltype(r[1]), mesh.Nc)
+    isnothing(block) && return false
+    backend == get_backend(m[1]) || return false
+    SectionTimer.@section :cs_halo_packed _launch_packed_halos!(r, m, mesh, dir, block, sync)
+    return true
+end
+
 export fill_panel_halos!, copy_corners!

@@ -278,6 +278,94 @@ test_profiles(Nz) = (
         end
     end
 
+    K = AtmosTransport.Architectures
+    @testset "Packed Y tiles preserve tracer and air bits" begin
+        adv = AtmosTransport.Operators.Advection
+        rng = MersenneTwister(129)
+        for FT in (Float32, Float64), Nc in (5, 6), Hp in (3, 4), Nt in (1, 4)
+            Nz = 4
+            N = Nc + 2Hp
+            mesh = CubedSphereMesh(; Nc, Hp, FT)
+            m = rand(rng, FT, N, N, Nz) .+ one(FT)
+            rm = rand(rng, FT, N, N, Nz, Nt) .- FT(0.5)
+            rm[:, :, 1, :] .= -zero(FT)
+            rm[:, :, 2, :] .= FT(0.5) .* m[:, :, 2]
+            bm = (rand(rng, FT, N, N + 1, Nz) .- FT(0.5)) .* FT(8)
+            bm[:, Hp + 2, :] .= -zero(FT)
+            flux = adv._CSInteriorFlux(bm, mesh, Val(2))
+            function sweep_y()
+                out = fill(FT(-1), size(rm))
+                air = fill(FT(-1), size(m))
+                adv._sweep_cs_panel_mt_pingpong!(out, air, rm, m, flux, FV3_PPM,
+                    Nc, Hp, Nz, Nt, Val(2); flux_scale = FT(0.73))
+                return reinterpret(UInt8, vec(out)), reinterpret(UInt8, vec(air))
+            end
+            expected = sweep_y()
+            tiled = K.with_cs_kernels(K.PackedCSKernels()) do
+                @test K.packed_cs_kernels()
+                @test adv._cs_y_tile(Val(2), FV3_PPM, Nc, Hp) == (Nc == 6)
+                @test !adv._cs_y_tile(Val(1), FV3_PPM, Nc, Hp)
+                @test !adv._cs_y_tile(Val(2), PPMScheme(NoLimiter()), Nc, Hp)
+                sweep_y()
+            end
+            @test !K.packed_cs_kernels()
+            @test expected == tiled
+        end
+    end
+
+    @testset "Task-scoped paired elimination" begin
+        adv = AtmosTransport.Operators.Advection
+        K.with_cs_kernels(K.PackedCSKernels()) do
+            @test_throws ErrorException K.with_cs_kernels(K.DirectCSKernels()) do
+                @test !K.packed_cs_kernels()
+                error("inner task scope")
+            end
+            @test K.packed_cs_kernels()
+        end
+        @test !K.packed_cs_kernels()
+        rng = MersenneTwister(318)
+        Nc, Hp = 5, 3
+        N = Nc + 2Hp
+        for FT in (Float32, Float64), Nz in (4, 72), Nt in (3, 4, 6), profile in (POSITIVE, SIGNED)
+            mesh = CubedSphereMesh(; Nc, Hp, FT)
+            scheme = PPMScheme(; vertical = profile)
+            m = ntuple(_ -> (1 .+ rand(rng, FT, N, N, Nz)) .* column(column_masses(Nz, FT)), 6)
+            rm = ntuple(6) do p
+                q = rand(rng, FT, N, N, Nz, Nt)
+                profile === SIGNED && (q .-= FT(0.5))
+                q[:, :, :, 1] .= FT(0.5)
+                q[:, :, 1:3, 2] .= zero(FT)
+                q .* m[p]
+            end
+            cm = ntuple(6) do p
+                a = zeros(FT, N, N, Nz + 1)
+                a[:, :, 2:Nz] .= (rand(rng, FT, N, N, Nz - 1) .- FT(0.5)) .*
+                    min.(m[p][:, :, 1:end-1], m[p][:, :, 2:end])
+                a
+            end
+            ws = CSAdvectionWorkspace(mesh, m[1]; n_tracers = Nt, column_scratch = true,
+                                      column_scratch_panels = 4)
+            function sweep()
+                fill!(ws.column_scratch, FT(NaN))
+                out = map(a -> fill(FT(-1), size(a)), rm)
+                air = map(a -> fill(FT(-1), size(a)), m)
+                _sweep_z_panels_mt_pingpong!(out, air, rm, m, cm, mesh, scheme, ws;
+                                              flux_scale = FT(0.73))
+                return map(a -> reinterpret(UInt8, vec(a)), (out..., air...))
+            end
+            expected = sweep()
+            paired = K.with_cs_kernels(K.PackedCSKernels()) do
+                @test K.packed_cs_kernels()
+                sweep()
+            end
+            @test !K.packed_cs_kernels()
+            @test expected == paired
+            # With pairing the upper half of scratch is untouched, including
+            # the partial last panel group. Odd tracer counts use every slot.
+            @test isnan(ws.column_scratch[1, 1, 1, end]) == iseven(Nt)
+        end
+    end
+
     @testset "TransportModel builds the column scratch and runs the FV3 sweep" begin
         FT, Nc, Hp, Nz = Float64, 4, 3, 8
         N = Nc + 2Hp
@@ -353,9 +441,8 @@ test_profiles(Nz) = (
         # structured (lat-lon) sweeps refuse the FV3 profile
         @test _require_structured_vertical(PPMScheme()) === nothing
         @test_throws ArgumentError _require_structured_vertical(FV3_PPM)
-        # the FV3 profile's adjoint covers Lin–Rood's vertical sweeps, not the split PPM
         @test PPMScheme() isa AtmosTransport.Adjoints.CSAdjointSupportedScheme
-        @test !(FV3_PPM isa AtmosTransport.Adjoints.CSAdjointSupportedScheme)
+        @test FV3_PPM isa AtmosTransport.Adjoints.CSAdjointSupportedScheme
     end
 
 end

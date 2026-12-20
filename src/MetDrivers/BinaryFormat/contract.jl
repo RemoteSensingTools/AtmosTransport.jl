@@ -578,8 +578,21 @@ function validate_transport_contract!(header::AbstractDict)
 
     runtime_contract = get(header, "runtime_substep_contract", nothing)
     if runtime_contract !== nothing
-        String(runtime_contract) == "binary_schedule" ||
+        String(runtime_contract) in ("binary_schedule", "split_sweep_schedule") ||
             throw(ArgumentError("Transport-binary contract violation — unknown runtime_substep_contract=$(repr(runtime_contract))"))
+        if runtime_contract == "split_sweep_schedule"
+            limit = get(header, "sweep_courant_limit", nothing)
+            peak = get(header, "sweep_courant_max", nothing)
+            limit isa Real && peak isa Real && !(limit isa Bool || peak isa Bool) &&
+                0 < limit <= DEFAULT_POSITIVITY_CFL_LIMIT && 0 <= peak <= limit &&
+                get(header, "mass_basis", "") == "dry" &&
+                get(header, "flux_kind", "") == "substep_mass_amount" &&
+                get(header, "flux_sampling", "") == "window_constant" &&
+                get(header, "delta_semantics", "") == "forward_window_endpoint_difference" &&
+                "dm" in get(header, "payload_sections", ()) &&
+                !any(s -> s in header["payload_sections"], ("dam", "dbm", "dcm")) ||
+                throw(ArgumentError("invalid split_sweep_schedule metadata"))
+        end
         grid_type = lowercase(String(get(header, "grid_type", "")))
         if grid_type != "cubed_sphere"
             throw(ArgumentError(

@@ -66,6 +66,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "cs_kernels": {
+          "type": "string",
+          "enum": ["direct", "packed"],
+          "default": "direct",
+          "description": "Use packed launches where supported on a cubed sphere."
+        },
         "use_gpu": {
           "type": "boolean",
           "default": false,

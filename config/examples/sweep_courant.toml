@@ -1,0 +1,4 @@
+# Offline step selection for split PPM on a cubed sphere.
+# The default "combined" verifies the input schedule and preserves its counts.
+criterion = "sweep"
+limit = 0.95

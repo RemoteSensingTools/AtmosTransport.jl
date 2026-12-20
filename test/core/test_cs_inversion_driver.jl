@@ -207,6 +207,10 @@ end
     @test scheme_of("[advection]\nscheme = \"ppm\"\n") == AT.PPMScheme()
     @test scheme_of("[advection]\nscheme = \"ppm\"\nlimiter = \"cw84\"\n") ==
           AT.PPMScheme(AT.CW84Limiter())
+    @test scheme_of("[advection]\nscheme = \"ppm\"\nvertical = \"fv3_kord8\"\n") isa
+          AT.PPMScheme{AT.MonotoneLimiter, AT.FV3ScalarProfile{true}}
+    @test scheme_of("[advection]\nscheme = \"ppm\"\nlimiter = \"cw84\"\nvertical = \"fv3_kord8_signed\"\n") isa
+          AT.PPMScheme{AT.CW84Limiter, AT.FV3ScalarProfile{false}}
     @test scheme_of("[advection]\nscheme = \"upwind\"\n") == AT.UpwindScheme()
     @test scheme_of("[advection]\nscheme = \"linrood\"\nvertical = \"upwind\"\n") isa
           AT.LinRoodPPMScheme{5, AT.UpwindScheme}
@@ -231,8 +235,8 @@ end
     @test_throws ArgumentError _run_config_text(with_advection("[advection]\n"))
     @test_throws ArgumentError _run_config_text(with_advection(""))
     @test_throws ArgumentError _run_config_text(with_advection("[advection]\nscheme = \"slopes\"\n"))
-    @test_throws ArgumentError _run_config_text(with_advection("[advection]\nscheme = \"ppm\"\nvertical = \"fv3_kord8\"\n"))
     # The synthetic meteorology has three layers; the FV3 profile needs four.
+    @test_throws ArgumentError _run_config_text(with_advection("[advection]\nscheme = \"ppm\"\nvertical = \"fv3_kord8\"\n"))
     @test_throws ArgumentError _run_config_text(with_advection("[advection]\nscheme = \"linrood\"\n"))
     @test_throws ArgumentError _run_config_text(with_advection("[advection]\nscheme = \"none\"\n"))
     @test_throws ArgumentError _run_config_text(with_advection("[advection]\nscheme = \"ppm\"\nlimiter = \"minmod\"\n"))

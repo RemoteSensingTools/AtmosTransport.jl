@@ -237,7 +237,7 @@ function apply_surface_flux!(q_raw::NTuple{6, A}, op::SurfaceFluxOperator, works
         _cs_surface_flux_plan(q_raw, src, FT(dt), findfirst(==(src.tracer_name), tracer_names),
                               Hp, meteo)
     end
-    _launch_cs_surface_flux!(q_raw, plans, Hp, backend, deposit)
+    _launch_cs_surface_flux!(q_raw, plans, Hp, backend, _deposit_policy(deposit))
     synchronize(backend)
     return nothing
 end
@@ -266,7 +266,15 @@ center_emission_deposit(::SplitSurfaceFluxCoupling, _diffusion_op) = SurfaceLaye
 center_emission_deposit(::DiffusiveSurfaceFluxBoundary, diffusion_op) =
     emission_deposit(diffusion_op)
 
+_deposit_policy(d) = d
+function _deposit_policy(d::NTuple{6, <:ProfileDeposit})
+    # At small resolutions the shorter loop did not offset its extra checks.
+    packed_cs_kernels() && size(first(d).profile, 1) > 90 || return d
+    return map(p -> _SparseProfile(p.profile), d)
+end
+
 @inline _panel_deposit(d::SurfaceLayerDeposit, _p) = d
+@inline _panel_deposit(d::NTuple{6, <:_SparseProfile}, p) = select_panel(d, p)
 @inline _panel_deposit(d::NTuple{6, <:ProfileDeposit}, p) = select_panel(d, p)   # also inside kernels
 
 function _cs_interior_shape(q_panel, Hp, rate_panel, src, p)
