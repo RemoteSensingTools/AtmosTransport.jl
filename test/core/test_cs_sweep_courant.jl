@@ -5,6 +5,13 @@ include(joinpath(pkgdir(AT), "scripts", "preprocessing", "reschedule_cs_binary.j
 const PRE = AT.Preprocessing
 const CS = PRE.CubedSphereTarget
 const MD = AT.MetDrivers
+const PAR = AT.Parameters
+
+# Header of a GEOS native binary; rescheduling must keep it for the load-time gate.
+const GEOS_PROVENANCE = Dict{String, Any}(
+    PAR.GEOS_NATIVE_BINARY_MARKER_KEY => "identity",
+    PAR.GEOS_MASS_FLUX_CONVENTION_KEY => PAR.GEOS_MASS_FLUX_CONVENTION,
+    PAR.GEOS_MASS_FLUX_FACE_HUMIDITY_KEY => "centered")
 
 # A closed four-cell circulation on panel 1. Every donor has 100 kg and
 # exports amount kg per half sequence. No net change over a complete step.
@@ -15,7 +22,7 @@ function write_circulation(path, FT; bad_seam = false, bad_endpoint = false)
     writer = MD.open_streaming_cs_transport_binary(path, n, 6, nz, 2, vc;
         planet_radius = AT.Parameters.EARTH_RADIUS, FT, steps_per_window = 4,
         include_flux_delta = true, mass_basis = :dry,
-        surface_pressure_basis = AT.DrySurfacePressure())
+        surface_pressure_basis = AT.DrySurfacePressure(), extra_header = GEOS_PROVENANCE)
     for amount in (0, 30)
         am, bm, cm = panels(n+1,n,nz), panels(n,n+1,nz), panels(n,n,nz+1)
         am[1][4,3,:] .= amount
@@ -59,6 +66,13 @@ end
             result = PRE.reschedule_cs_binary(src, out, PRE.SweepCourant())
             @test result.steps == [1,2]
             @test result.peak ≈ 0.6 atol = eps(FT)
+            # Binaries derived from a GEOS native binary keep its mass-flux provenance.
+            for path in (joinpath(dir, "copy.bin"), out)
+                reader = MD.TransportBinaryReader(path; FT)
+                raw = reader.header.raw_header
+                close(reader)
+                @test all(((k, v),) -> get(raw, k, nothing) == v, GEOS_PROVENANCE)
+            end
             # The documented converter example must reproduce the typed policy.
             example = joinpath(pkgdir(AT), "config", "examples", "sweep_courant.toml")
             destdir = joinpath(dir, "example")
