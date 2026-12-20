@@ -1271,6 +1271,12 @@ function _transport_common_header(grid_type::String,
         "n_vdiff_qv" => n_vdiff,
         "n_geometry_elems" => 0,
         "elems_per_window" => elems_per_window,
+        unavailable_fidelity_header()...,
+    )
+end
+
+function unavailable_fidelity_header()
+    return Dict{String, Any}(
         "flux_fidelity_schema" => FLUX_FIDELITY_SCHEMA,
         "flux_fidelity_status" => fidelity_tag(FidelityUnavailable()),
         "flux_fidelity_kind" => fidelity_tag(NoFluxFidelityKind()),

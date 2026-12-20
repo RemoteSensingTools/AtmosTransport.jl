@@ -740,9 +740,9 @@ the horizontal Lin–Rood adjoint.
   rounding, and the tape's forward replay equals production transport bit for
   bit.
 
-The split-sweep `scheme = "ppm"` with `vertical = "fv3_kord8"` has no
-adjoint: its x, y and z records share one scheme type, so the reverse pass
-cannot yet tell its vertical records apart.
+Split PPM with a monotone or CW84 limiter uses the same FV3 transpose for
+both positive and signed profiles. The tape stores limiter decisions for
+horizontal sweeps and the incoming tracer mass for each vertical sweep.
 
 ## 5. Sub-grid vertical transport
 

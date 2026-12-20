@@ -94,6 +94,7 @@ using ....Operators: LinRoodPPMScheme, PPMScheme, CW84Limiter, FV3HuynhLimiter, 
                   NoConvection, TM5Convection, CMFMCConvection,
                   CMFMCMatrixConvection, IFSConvection
 using ....Architectures: AbstractArchitecture, architecture_from_config,
+                       cs_kernel_policy, with_cs_kernels,
                        is_gpu, ensure_runtime!,
                        array_adapter, architecture_label, device_name,
                        backend_name, synchronize_architecture!,
@@ -266,7 +267,9 @@ function _run_driven_simulation(cfg::AbstractDict, arch::AbstractArchitecture)
     # loop including snapshot capture / write.
     timers_on = SectionTimer.maybe_enable_from_env!()
     result = try
-        _run_driven_simulation_inputs(cfg, input_cfg, binary_paths, arch)
+        with_cs_kernels(cs_kernel_policy(_cfg_architecture_section(cfg))) do
+            _run_driven_simulation_inputs(cfg, input_cfg, binary_paths, arch)
+        end
     finally
         # Header inspection and resource construction can fail before stepping.
         timers_on && SectionTimer.disable!()

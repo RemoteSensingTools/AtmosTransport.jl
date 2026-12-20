@@ -19,6 +19,8 @@ export AbstractArchitecture, CPU, GPU
 export AbstractArchitectureRequest, CPURequest, CUDARequest, ROCmRequest, MetalRequest,
        AutoGPURequest
 export architecture_from_config
+export DirectCSKernels, PackedCSKernels, with_cs_kernels
+
 export autodetect_gpu_architecture, is_gpu, ensure_runtime!, array_adapter
 export architecture_label, device_name, backend_name, synchronize_architecture!
 export array_adapter_for, assert_residency!, assert_float_type!
@@ -30,6 +32,36 @@ export AbstractPointOp, index_space, apply_point!, host_parallel, Fused, Sequenc
        copy_arrays!
 export FusionPolicy, FuseLaunches, SeparateLaunches, fusion_policy
 export host_array, similar_arrays, scale_arrays!, zeros_like, fill_zero!
+
+"""Use the standard cubed-sphere kernel launches."""
+struct DirectCSKernels end
+
+"""Group compatible cubed-sphere work while preserving the split-step order."""
+struct PackedCSKernels end
+
+const CSKernelPolicy = Union{DirectCSKernels, PackedCSKernels}
+const _CS_KERNELS = gensym(:cs_kernels)
+
+"""
+    with_cs_kernels(f, policy)
+
+Run `f()` with `DirectCSKernels()` or `PackedCSKernels()` on the calling task.
+The previous policy is restored on return or error. Only host launchers
+consult this setting. Grid geometry, tracer count and backend determine
+which packed launches are available.
+"""
+with_cs_kernels(f::F, policy::CSKernelPolicy) where F =
+    task_local_storage(f, _CS_KERNELS, policy)
+cs_kernel_policy() = get(task_local_storage(), _CS_KERNELS, DirectCSKernels())::CSKernelPolicy
+packed_cs_kernels() = cs_kernel_policy() isa PackedCSKernels
+
+function cs_kernel_policy(config)
+    haskey(config, "cs_kernels") || return cs_kernel_policy()
+    name = config["cs_kernels"]
+    name == "direct" && return DirectCSKernels()
+    name == "packed" && return PackedCSKernels()
+    throw(ArgumentError("[architecture].cs_kernels must be direct or packed"))
+end
 
 """Return an Array unchanged; copy other array storage (including CPU views) to an Array."""
 host_array(a::Array) = a

@@ -12,7 +12,7 @@ Dependencies include static imports, qualified references, shared-module name us
 
 ## `ext`
 
-Size: **66825 bytes / 19092.9 tokens**. Public names: **0**.
+Size: **71952 bytes / 20557.7 tokens**. Public names: **0**.
 
 Depends on: `src`, `src/Extras/Visualization`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Reconstruction`, `src/Operators/Convection`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/SurfaceFlux`, `src/Parameters`, `src/Preprocessing`, `src/Preprocessing/Core`, `src/Preprocessing/Spectral`, `src/Tape`.
 
@@ -21,7 +21,7 @@ Used by: none.
 Files:
 
 - `AtmosTransportAMDGPUExt.jl` (2997 bytes)
-- `AtmosTransportCUDAExt.jl` (6253 bytes)
+- `AtmosTransportCUDAExt.jl` (11380 bytes)
 - `AtmosTransportMakieExt.jl` (52491 bytes)
 - `AtmosTransportMetalExt.jl` (4094 bytes)
 - `AtmosTransportNVTXExt.jl` (990 bytes)
@@ -32,15 +32,15 @@ None recorded.
 
 ## `src`
 
-Size: **88825 bytes / 25378.6 tokens**. Public names: **75**.
+Size: **90046 bytes / 25727.4 tokens**. Public names: **78**.
 
 Depends on: `src/Adjoints`, `src/Diagnostics`, `src/Extras/Analysis`, `src/Extras/Downloads`, `src/Extras/Visualization`, `src/GriddedIO`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Models`, `src/Observations`, `src/Operators`, `src/Output`, `src/Parameters`, `src/Preprocessing`, `src/Preprocessing/Core`, `src/Preprocessing/Sources/ERA5`, `src/Quantities`, `src/Regridding`, `src/State`, `src/Tape`.
 
-Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/ObservationBinding`, `src/Adjoints/Inversion/Solver`, `src/Diagnostics`, `src/Extras/Analysis`, `src/Extras/Downloads`, `src/Extras/Visualization`, `src/GriddedIO`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Models`, `src/Models/Core`, `src/Models/InitialConditions`, `src/Models/Physics`, `src/Models/Runner`, `src/Models/Runner/DrivenRunner`, `src/Observations/Sampling`, `src/Observations/Sources`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Structured`, `src/Operators/Chemistry`, `src/Operators/Convection/CMFMC`, `src/Operators/Convection/IFS`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/StepPlan`, `src/Operators/SurfaceFlux`, `src/Output`, `src/Preprocessing`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/PhysicsInputs`, `src/Preprocessing/Sources/ERA5`, `src/Preprocessing/Sources/GEOS`, `src/Preprocessing/Sources/MERRA2`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/LatLon`, `src/Preprocessing/Targets/ReducedGaussian`, `src/Preprocessing/TransportBinary`, `src/Preprocessing/Vertical`, `src/Regridding`, `src/State`, `src/State/Fields`.
+Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/ObservationBinding`, `src/Adjoints/Inversion/Solver`, `src/Diagnostics`, `src/Extras/Analysis`, `src/Extras/Downloads`, `src/Extras/Visualization`, `src/GriddedIO`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Models`, `src/Models/Core`, `src/Models/InitialConditions`, `src/Models/Physics`, `src/Models/Runner`, `src/Models/Runner/DrivenRunner`, `src/Observations/Sampling`, `src/Observations/Sources`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Structured`, `src/Operators/Chemistry`, `src/Operators/Convection/CMFMC`, `src/Operators/Convection/IFS`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/StepPlan`, `src/Operators/SurfaceFlux`, `src/Output`, `src/Preprocessing`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/PhysicsInputs`, `src/Preprocessing/Sources/ERA5`, `src/Preprocessing/Sources/GEOS`, `src/Preprocessing/Sources/MERRA2`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/CubedSphere`, `src/Preprocessing/Targets/LatLon`, `src/Preprocessing/Targets/ReducedGaussian`, `src/Preprocessing/TransportBinary`, `src/Preprocessing/Vertical`, `src/Regridding`, `src/State`, `src/State/Fields`.
 
 Files:
 
-- `Architectures.jl` (42964 bytes)
+- `Architectures.jl` (44185 bytes)
 - `AtmosTransport.jl` (14695 bytes)
 - `AtomicFiles.jl` (8586 bytes)
 - `ConfigChecks.jl` (8030 bytes)
@@ -61,8 +61,8 @@ Used by: `src`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/ObservationBin
 
 Files:
 
-- `AdjointSupport.jl` (7587 bytes)
-- `Adjoints.jl` (8251 bytes)
+- `AdjointSupport.jl` (7645 bytes)
+- `Adjoints.jl` (8193 bytes)
 - `ConvectionAdjoint.jl` (10756 bytes)
 - `DiffusionAdjoint.jl` (8897 bytes)
 - `LinRoodTape.jl` (9985 bytes)
@@ -78,7 +78,7 @@ Forward ↔ adjoint mirrors:
 
 ## `src/Adjoints/Footprint`
 
-Size: **199920 bytes / 57120.0 tokens**. Public names: **10**.
+Size: **200500 bytes / 57285.7 tokens**. Public names: **10**.
 
 Depends on: `src`, `src/Adjoints`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryReaders`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Reconstruction`, `src/Operators/Chemistry`, `src/Operators/Convection`, `src/Operators/Convection/CMFMC`, `src/Operators/Diffusion`, `src/Operators/StepPlan`, `src/Operators/SurfaceFlux`, `src/Parameters`, `src/State`, `src/Tape`.
 
@@ -86,15 +86,15 @@ Used by: `src/Adjoints`, `src/Adjoints/Inversion/ObservationBinding`, `src/Adjoi
 
 Files:
 
-- `AutoTape.jl` (24798 bytes)
-- `Footprint.jl` (4474 bytes)
-- `FootprintAPI.jl` (19390 bytes)
+- `AutoTape.jl` (24991 bytes)
+- `Footprint.jl` (4493 bytes)
+- `FootprintAPI.jl` (19438 bytes)
 - `FootprintResult.jl` (3406 bytes)
 - `ReplaySupport.jl` (1215 bytes)
 - `ReverseLoop.jl` (17637 bytes)
 - `StepReplay.jl` (29993 bytes)
 - `StrideCheckpoint.jl` (19826 bytes)
-- `TapeRecorder.jl` (21041 bytes)
+- `TapeRecorder.jl` (21361 bytes)
 - `TapeRecording.jl` (9983 bytes)
 - `TapeRuntime.jl` (17666 bytes)
 - `WindowSource.jl` (30491 bytes)
@@ -342,7 +342,7 @@ None recorded.
 
 ## `src/MetDrivers/BinaryFormat`
 
-Size: **184138 bytes / 52610.9 tokens**. Public names: **93**.
+Size: **185169 bytes / 52905.4 tokens**. Public names: **93**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/Parameters`, `src/State`.
 
@@ -351,9 +351,9 @@ Used by: `src`, `src/Diagnostics`, `src/MetDrivers`, `src/MetDrivers/BinaryReade
 Files:
 
 - `BinaryFormat.jl` (3801 bytes)
-- `contract.jl` (39766 bytes)
+- `contract.jl` (40675 bytes)
 - `cubed_sphere.jl` (17901 bytes)
-- `header.jl` (63861 bytes)
+- `header.jl` (63983 bytes)
 - `inspect.jl` (8870 bytes)
 - `payload_sections.jl` (23154 bytes)
 - `streaming_writer.jl` (11475 bytes)
@@ -366,7 +366,7 @@ None recorded.
 
 ## `src/MetDrivers/BinaryReaders`
 
-Size: **109741 bytes / 31354.6 tokens**. Public names: **53**.
+Size: **109767 bytes / 31362.0 tokens**. Public names: **53**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/Parameters`, `src/State`.
 
@@ -377,7 +377,7 @@ Files:
 - `BinaryReaders.jl` (4133 bytes)
 - `cubed_sphere_driver.jl` (25155 bytes)
 - `cubed_sphere_reader.jl` (10087 bytes)
-- `driver.jl` (26779 bytes)
+- `driver.jl` (26805 bytes)
 - `inspect.jl` (5560 bytes)
 - `reader.jl` (27643 bytes)
 - `window_reads.jl` (10384 bytes)
@@ -465,9 +465,9 @@ None recorded.
 
 ## `src/Models/Runner`
 
-Size: **103573 bytes / 29592.3 tokens**. Public names: **10**.
+Size: **105049 bytes / 30014.0 tokens**. Public names: **10**.
 
-Depends on: `src`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Models/Core`, `src/Models/Runner/DrivenRunner`, `src/Operators`, `src/Operators/Chemistry`, `src/Operators/Convection`, `src/Operators/Convection/CMFMC`, `src/Operators/Convection/IFS`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/StepPlan`, `src/Operators/SurfaceFlux`, `src/State`, `src/State/Fields`.
+Depends on: `src`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Models/Core`, `src/Models/Runner/DrivenRunner`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/Reconstruction`, `src/Operators/Chemistry`, `src/Operators/Convection`, `src/Operators/Convection/CMFMC`, `src/Operators/Convection/IFS`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/StepPlan`, `src/Operators/SurfaceFlux`, `src/State`, `src/State/Fields`.
 
 Used by: `src/Diagnostics`, `src/Models`, `src/Models/Runner/DrivenRunner`.
 
@@ -479,7 +479,7 @@ Files:
 - `Runner.jl` (2192 bytes)
 - `adjoint_schedule.jl` (22325 bytes)
 - `driven_physics_refresh.jl` (17081 bytes)
-- `driven_stepping.jl` (21095 bytes)
+- `driven_stepping.jl` (22571 bytes)
 - `driven_window_state.jl` (12746 bytes)
 
 Forward ↔ adjoint mirrors:
@@ -488,7 +488,7 @@ Forward ↔ adjoint mirrors:
 
 ## `src/Models/Runner/DrivenRunner`
 
-Size: **177942 bytes / 50840.6 tokens**. Public names: **18**.
+Size: **178162 bytes / 50903.4 tokens**. Public names: **18**.
 
 Depends on: `src`, `src/GriddedIO`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Models/Core`, `src/Models/InitialConditions`, `src/Models/Physics`, `src/Models/Runner`, `src/Observations`, `src/Observations/Sampling`, `src/Observations/Sources`, `src/Operators`, `src/Operators/Advection/Reconstruction`, `src/Operators/Convection`, `src/Operators/Convection/CMFMC`, `src/Operators/Convection/IFS`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/StepPlan`, `src/Operators/SurfaceFlux`, `src/Output`, `src/Parameters`, `src/State`.
 
@@ -496,9 +496,9 @@ Used by: `src/Diagnostics`, `src/Models`, `src/Models/Runner`.
 
 Files:
 
-- `DrivenRunner.jl` (68880 bytes)
-- `config_keys.jl` (20387 bytes)
-- `configuration.jl` (31124 bytes)
+- `DrivenRunner.jl` (69031 bytes)
+- `config_keys.jl` (20399 bytes)
+- `configuration.jl` (31181 bytes)
 - `logging.jl` (2067 bytes)
 - `model_setup.jl` (10749 bytes)
 - `observations.jl` (13405 bytes)
@@ -607,15 +607,15 @@ None recorded.
 
 ## `src/Operators/Advection`
 
-Size: **136812 bytes / 39089.1 tokens**. Public names: **21**.
+Size: **136831 bytes / 39094.6 tokens**. Public names: **21**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/Operators`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Reconstruction`, `src/Operators/Advection/Structured`, `src/Parameters`, `src/State`.
 
-Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/ObservationBinding`, `src/Models/Core`, `src/Models/Physics`, `src/Operators`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Structured`, `src/Operators/StepPlan`.
+Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/ObservationBinding`, `src/Models/Core`, `src/Models/Physics`, `src/Models/Runner`, `src/Operators`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Structured`, `src/Operators/StepPlan`.
 
 Files:
 
-- `Advection.jl` (3806 bytes)
+- `Advection.jl` (3825 bytes)
 - `LinRood.jl` (24652 bytes)
 - `LinRoodSeams.jl` (2564 bytes)
 - `cs_dispatch.jl` (7493 bytes)
@@ -635,7 +635,7 @@ Forward ↔ adjoint mirrors:
 
 ## `src/Operators/Advection/CubedSphere`
 
-Size: **151210 bytes / 43202.9 tokens**. Public names: **4**.
+Size: **162047 bytes / 46299.1 tokens**. Public names: **4**.
 
 Depends on: `src`, `src/Grids`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/Reconstruction`, `src/Operators/Advection/Structured`, `src/Parameters`.
 
@@ -643,19 +643,19 @@ Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Operators/Advecti
 
 Files:
 
-- `AdvectionAdjoint.jl` (38972 bytes)
+- `AdvectionAdjoint.jl` (38755 bytes)
 - `CubedSphereSeams.jl` (12818 bytes)
 - `CubedSphereSeamsAdjoint.jl` (3569 bytes)
-- `CubedSphereStrang.jl` (16157 bytes)
+- `CubedSphereStrang.jl` (18030 bytes)
 - `HaloAdjoint.jl` (3043 bytes)
-- `HaloExchange.jl` (11428 bytes)
-- `adjoint_workspace.jl` (2209 bytes)
+- `HaloExchange.jl` (14767 bytes)
+- `adjoint_workspace.jl` (2206 bytes)
 - `cs_subcycling.jl` (5083 bytes)
-- `cs_sweep_common.jl` (12058 bytes)
+- `cs_sweep_common.jl` (14218 bytes)
 - `cs_sweep_x.jl` (2276 bytes)
 - `cs_sweep_y.jl` (2276 bytes)
 - `cs_sweep_z.jl` (5476 bytes)
-- `vertical_fv3_profile.jl` (22671 bytes)
+- `vertical_fv3_profile.jl` (26356 bytes)
 - `vertical_fv3_profile_adjoint.jl` (13174 bytes)
 
 Forward ↔ adjoint mirrors:
@@ -675,7 +675,7 @@ Size: **85942 bytes / 24554.9 tokens**. Public names: **22**.
 
 Depends on: `src/Operators`, `src/Parameters`.
 
-Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/ObservationBinding`, `src/Models/Core`, `src/Models/Physics`, `src/Models/Runner/DrivenRunner`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Structured`, `src/Operators/StepPlan`.
+Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Adjoints/Inversion/ObservationBinding`, `src/Models/Core`, `src/Models/Physics`, `src/Models/Runner`, `src/Models/Runner/DrivenRunner`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Structured`, `src/Operators/StepPlan`.
 
 Files:
 
@@ -847,7 +847,7 @@ Forward ↔ adjoint mirrors:
 
 ## `src/Operators/StepPlan`
 
-Size: **43319 bytes / 12376.9 tokens**. Public names: **31**.
+Size: **43589 bytes / 12454.0 tokens**. Public names: **31**.
 
 Depends on: `src`, `src/Grids`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Reconstruction`, `src/Operators/Chemistry`, `src/Operators/Convection`, `src/Operators/Diffusion`, `src/Operators/SurfaceFlux`, `src/State`, `src/State/Fields`.
 
@@ -855,8 +855,8 @@ Used by: `src/Adjoints`, `src/Adjoints/Footprint`, `src/Models`, `src/Models/Cor
 
 Files:
 
-- `StepPlan.jl` (31167 bytes)
-- `midpoint.jl` (12152 bytes)
+- `StepPlan.jl` (31187 bytes)
+- `midpoint.jl` (12402 bytes)
 
 Forward ↔ adjoint mirrors:
 
@@ -864,7 +864,7 @@ None recorded.
 
 ## `src/Operators/SurfaceFlux`
 
-Size: **74115 bytes / 21175.7 tokens**. Public names: **21**.
+Size: **75211 bytes / 21488.9 tokens**. Public names: **21**.
 
 Depends on: `src`, `src/MetDrivers`, `src/Operators`, `src/Operators/Diffusion`, `src/State`, `src/State/Fields`.
 
@@ -873,11 +873,11 @@ Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Diagnostics`, `sr
 Files:
 
 - `PerTracerFluxMap.jl` (4918 bytes)
-- `SurfaceFlux.jl` (2945 bytes)
+- `SurfaceFlux.jl` (2964 bytes)
 - `integrals.jl` (8976 bytes)
-- `operators.jl` (18328 bytes)
+- `operators.jl` (18706 bytes)
 - `sources.jl` (30136 bytes)
-- `surface_flux_kernels.jl` (8812 bytes)
+- `surface_flux_kernels.jl` (9511 bytes)
 
 Forward ↔ adjoint mirrors:
 
@@ -932,7 +932,7 @@ None recorded.
 
 ## `src/Preprocessing`
 
-Size: **71268 bytes / 20362.3 tokens**. Public names: **0**.
+Size: **71378 bytes / 20393.7 tokens**. Public names: **0**.
 
 Depends on: `src`, `src/GriddedIO`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Parameters`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/PhysicsInputs`, `src/Preprocessing/Sources/ERA5`, `src/Preprocessing/Sources/GEOS`, `src/Preprocessing/Sources/MERRA2`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/CubedSphere`, `src/Preprocessing/Targets/LatLon`, `src/Preprocessing/Targets/ReducedGaussian`, `src/Preprocessing/TransportBinary`, `src/Preprocessing/Vertical`, `src/Quantities`, `src/Regridding`, `src/State`.
 
@@ -940,7 +940,7 @@ Used by: `ext`, `src`.
 
 Files:
 
-- `Preprocessing.jl` (33941 bytes)
+- `Preprocessing.jl` (34051 bytes)
 - `entrypoint.jl` (37327 bytes)
 
 Forward ↔ adjoint mirrors:
@@ -1125,21 +1125,22 @@ None recorded.
 
 ## `src/Preprocessing/Targets/CubedSphere`
 
-Size: **147715 bytes / 42204.3 tokens**. Public names: **29**.
+Size: **158967 bytes / 45419.1 tokens**. Public names: **32**.
 
-Depends on: `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Parameters`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/LatLon`, `src/Preprocessing/TransportBinary`, `src/Quantities`, `src/Regridding`, `src/State`.
+Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Parameters`, `src/Preprocessing/Core`, `src/Preprocessing/MassClosure`, `src/Preprocessing/Spectral`, `src/Preprocessing/Targets/LatLon`, `src/Preprocessing/TransportBinary`, `src/Quantities`, `src/Regridding`, `src/State`.
 
 Used by: `src/Preprocessing`, `src/Preprocessing/Sources/ERA5`, `src/Preprocessing/Sources/GEOS`, `src/Preprocessing/Sources/MERRA2`.
 
 Files:
 
-- `CubedSphere.jl` (7391 bytes)
+- `CubedSphere.jl` (7890 bytes)
 - `cs_transport_helpers.jl` (7512 bytes)
 - `cubed_sphere_coarsen.jl` (16852 bytes)
 - `cubed_sphere_contracts.jl` (16301 bytes)
 - `cubed_sphere_regrid.jl` (40164 bytes)
 - `cubed_sphere_spectral.jl` (38244 bytes)
 - `mass_helpers.jl` (8474 bytes)
+- `sweep_courant.jl` (10753 bytes)
 - `tm5_spectral_day.jl` (12777 bytes)
 
 Forward ↔ adjoint mirrors:

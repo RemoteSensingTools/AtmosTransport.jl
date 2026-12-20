@@ -40,7 +40,7 @@ using ...Tape: AbstractCheckpointSchedule, AbstractTapeContent, AdjointTape, Aut
     MetWindowCheckpoint, _met_window_segments
 import ..Adjoints: require_adjoint_support
 using ..Adjoints: AbstractCSFootprintObjective, AbstractStepForcing, AirMassDependence,
-    CSAdjointLinRoodScheme, CSAdjointSupportedScheme, CSCellAverageObjective,
+    CSAdjointLinRoodScheme, CSAdjointSplitFV3, CSAdjointSupportedScheme, CSCellAverageObjective,
     CSPlacedPointObjective, CSRetrievalColumnObjective, CSSeedObjective, NoStepForcing,
     TracerDependence, _CSLinRoodHorizRecord, _accumulate_surface_footprint!,
     _apply_cs_convection_adjoint!,

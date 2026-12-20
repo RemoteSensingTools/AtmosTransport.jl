@@ -51,3 +51,19 @@ property_keys(node) = Set(String.(keys(node.properties)))
     end
     check_closed(SCHEMA)
 end
+
+@testset "Cubed-sphere kernel policy" begin
+    K = AtmosTransport.Architectures
+    @test K.cs_kernel_policy(Dict()) isa K.DirectCSKernels
+    @test K.cs_kernel_policy(Dict("cs_kernels" => "direct")) isa K.DirectCSKernels
+    @test K.cs_kernel_policy(Dict("cs_kernels" => "packed")) isa K.PackedCSKernels
+    K.with_cs_kernels(K.PackedCSKernels()) do
+        @test K.cs_kernel_policy(Dict()) isa K.PackedCSKernels
+        @test K.cs_kernel_policy(Dict("cs_kernels" => "direct")) isa K.DirectCSKernels
+    end
+    for bad in (true, "unknown")
+        cfg = Dict("architecture" => Dict("cs_kernels" => bad))
+        ok, errors = RunnerKeys.validate_config(cfg)
+        @test !ok && any(contains("cs_kernels"), errors)
+    end
+end

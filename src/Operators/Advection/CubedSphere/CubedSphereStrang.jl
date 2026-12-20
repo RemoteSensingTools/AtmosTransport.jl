@@ -53,6 +53,7 @@ recording exactly.
 """
 function fill_cs_step_start_halos!(panels_rm::NTuple{6}, panels_m::NTuple{6},
                                    mesh::CubedSphereMesh; sync::Bool = true)
+    _try_packed_halos!(panels_rm, panels_m, mesh, 1, sync) && return nothing
     fill_panel_halos!(panels_m, mesh; dir = 1, sync)
     fill_panel_halos!(panels_rm, mesh; dir = 1, sync)
     return nothing
@@ -161,6 +162,57 @@ function strang_split_cs_mt_pingpong!(panels_rm_4d::NTuple{6},
     _record_cs_subcycle_growth!(workspace, n_pal, n_pal, n_pal)
     fs_sub = fs / FT(n_pal)
 
+    backend = get_backend(first(panels_m))
+    block = (; panels_rm_4d, panels_m, panels_rm_4d_buf, panels_m_buf, panels_am,
+             panels_bm, panels_cm, mesh, scheme, workspace, n_pal, fs_sub, recorder)
+    execute_sweep_block!(_forward_sweeps!, backend, midpoint, block)
+    # Three swaps per pass. The reverse sweeps always return to the original buffers.
+    rm, m, _, _ = _midpoint_panels(block)
+    apply_midpoint!(midpoint, rm, m)
+    execute_sweep_block!(_reverse_sweeps!, backend, midpoint, block)
+    return panels_rm_4d, panels_m
+end
+
+"""
+    with_sweep_replay(f, backend; enabled=false)
+
+Run `f()` and return its value and sweep statistics. Backends without a
+replay policy always execute the ordinary sweeps. Keep device, stream and
+buffer ownership fixed for the duration of a replay session.
+"""
+function with_sweep_replay(f, backend; enabled = false)
+    stats = Dict{Symbol,Int}()
+    enabled && (stats[:unsupported_backend] = 1)
+    return (; value = f(), stats)
+end
+
+# Backend scheduling can change how a half is submitted, never the midpoint,
+# CFL selection, recorder calls, or final synchronization.
+# A midpoint must explicitly identify repeated interior steps.
+sweep_block_status(midpoint) = :other_midpoint
+@inline execute_sweep_block!(f::F, backend, midpoint, block) where F = f(block)
+
+@inline function _midpoint_panels(b)
+    (; panels_rm_4d, panels_m, panels_rm_4d_buf, panels_m_buf) = b
+    isodd(b.n_pal) && return panels_rm_4d_buf, panels_m_buf, panels_rm_4d, panels_m
+    return panels_rm_4d, panels_m, panels_rm_4d_buf, panels_m_buf
+end
+
+function _fill_sweep_halos!(rm, m, mesh, dir)
+    _try_packed_halos!(rm, m, mesh, dir, false) && return nothing
+    if dir == 1
+        SectionTimer.@section :cs_halo_rm_x fill_panel_halos!(rm, mesh; dir, sync = false)
+        SectionTimer.@section :cs_halo_m_x  fill_panel_halos!(m, mesh; dir, sync = false)
+    else
+        SectionTimer.@section :cs_halo_rm_y fill_panel_halos!(rm, mesh; dir, sync = false)
+        SectionTimer.@section :cs_halo_m_y  fill_panel_halos!(m, mesh; dir, sync = false)
+    end
+    return nothing
+end
+
+function _forward_sweeps!(block)
+    (; panels_rm_4d, panels_m, panels_rm_4d_buf, panels_m_buf, panels_am,
+     panels_bm, panels_cm, mesh, scheme, workspace, n_pal, fs_sub, recorder) = block
     active_rm = panels_rm_4d
     active_m = panels_m
     spare_rm = panels_rm_4d_buf
@@ -169,8 +221,7 @@ function strang_split_cs_mt_pingpong!(panels_rm_4d::NTuple{6},
     # Forward half: (X → Y → Z)^n_pal.
     for pass in 1:n_pal
         if pass > 1     # the previous Z sweep changed the interiors the X halos mirror
-            SectionTimer.@section :cs_halo_rm_x fill_panel_halos!(active_rm, mesh; dir = 1, sync = false)
-            SectionTimer.@section :cs_halo_m_x  fill_panel_halos!(active_m,  mesh; dir = 1, sync = false)
+            _fill_sweep_halos!(active_rm, active_m, mesh, 1)
             record_halo!(recorder, 1)
         end
         record_sweep!(recorder, :x, scheme, active_m, active_rm, panels_am, fs_sub)
@@ -178,8 +229,7 @@ function strang_split_cs_mt_pingpong!(panels_rm_4d::NTuple{6},
             _sweep_x_panels_mt_pingpong!(
                 spare_rm, spare_m, active_rm, active_m, panels_am, mesh, scheme;
                 flux_scale = fs_sub, seam_flux = workspace.seam_flux)
-            SectionTimer.@section :cs_halo_rm_x fill_panel_halos!(spare_rm, mesh; dir = 1, sync = false)
-            SectionTimer.@section :cs_halo_m_x  fill_panel_halos!(spare_m,  mesh; dir = 1, sync = false)
+            _fill_sweep_halos!(spare_rm, spare_m, mesh, 1)
         end
         record_halo!(recorder, 1)
         active_rm, spare_rm = spare_rm, active_rm
@@ -203,9 +253,12 @@ function strang_split_cs_mt_pingpong!(panels_rm_4d::NTuple{6},
         active_m, spare_m = spare_m, active_m
     end
 
-    # Only the current ping-pong buffers contain the midpoint state.
-    apply_midpoint!(midpoint, active_rm, active_m)
+    return nothing
+end
 
+function _reverse_sweeps!(block)
+    (; panels_am, panels_bm, panels_cm, mesh, scheme, workspace, n_pal, fs_sub, recorder) = block
+    active_rm, active_m, spare_rm, spare_m = _midpoint_panels(block)
     # Reverse half: (Z → Y → X)^n_pal.
     for _ in 1:n_pal
         record_sweep!(recorder, :z, scheme, active_m, active_rm, panels_cm, fs_sub)
@@ -215,8 +268,7 @@ function strang_split_cs_mt_pingpong!(panels_rm_4d::NTuple{6},
         active_rm, spare_rm = spare_rm, active_rm
         active_m, spare_m = spare_m, active_m
 
-        SectionTimer.@section :cs_halo_rm_y fill_panel_halos!(active_rm, mesh; dir = 2, sync = false)
-        SectionTimer.@section :cs_halo_m_y  fill_panel_halos!(active_m,  mesh; dir = 2, sync = false)
+        _fill_sweep_halos!(active_rm, active_m, mesh, 2)
         record_halo!(recorder, 2)
         # No halo fill after Y: the X fill below rewrites every halo cell
         # (all edges, then all corners) from the interiors alone.
@@ -227,8 +279,7 @@ function strang_split_cs_mt_pingpong!(panels_rm_4d::NTuple{6},
         active_rm, spare_rm = spare_rm, active_rm
         active_m, spare_m = spare_m, active_m
 
-        SectionTimer.@section :cs_halo_rm_x fill_panel_halos!(active_rm, mesh; dir = 1, sync = false)
-        SectionTimer.@section :cs_halo_m_x  fill_panel_halos!(active_m,  mesh; dir = 1, sync = false)
+        _fill_sweep_halos!(active_rm, active_m, mesh, 1)
         record_halo!(recorder, 1)
         # No halo fill after X: the next pass starts with the column-local Z
         # sweep and refills before its Y sweep, and the next step starts with
@@ -242,7 +293,7 @@ function strang_split_cs_mt_pingpong!(panels_rm_4d::NTuple{6},
         active_m, spare_m = spare_m, active_m
     end
 
-    return active_rm, active_m
+    return nothing
 end
 
 """Packed-tracer Z-sweep of all six panels into the ping-pong buffers."""

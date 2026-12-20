@@ -667,3 +667,32 @@ between them. Performance-tuning notes live beside the implementation.
   verify the conservation contract bit-by-bit.
 - [Validation status](@ref) — what we've actually validated end-to-end
   vs what's still on the to-do list.
+
+## Courant limits for split cubed-sphere transport
+
+The default binary schedule budgets all six outgoing transfers against the
+smaller endpoint dry-air mass. An optional preprocessing pass uses the mass
+available at the start of each sweep. For example, an X sweep can supply air
+that leaves the cell during Y. The two Z sweeps remain separate, so emissions
+and diffusion can still act between them.
+
+Consider one cell in a window with constant face transfers. Write each sweep's
+transfers as amounts summed over the window for that occurrence in X Y Z Z Y X.
+Let ``O`` denote the sum of the outgoing amounts for a sweep, ``P`` the net
+inflow of all preceding sweeps in the sequence and ``D`` the net inflow of all
+six. With ``n`` complete steps, the donor mass in step ``j`` (starting at zero)
+is ``m_0 + (jD + P)/n``. The first and last steps bound every intermediate
+value. A limit ``L`` therefore requires
+
+``n ≥ max((O/L - P)/m_0, (O/L - P + D)/(m_0 + D))``.
+
+The largest requirement across cells and sweeps sets one integer count per
+window. A rotated seam belongs to the axis of its canonical face on both
+panels. Preprocessing checks the mirrored faces and replays all six sweeps
+in storage precision after scaling. It also checks the independent continuity
+equation against the prescribed endpoint. The bound protects dry air. Local
+tracer undershoots remain possible.
+
+The schedule is fixed during forward and reverse transport. Reducing the
+count changes reconstruction and midpoint physics cadence. Each inversion
+must use the same binary for its forward trajectory and its adjoint.

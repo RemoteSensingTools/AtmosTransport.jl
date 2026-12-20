@@ -107,6 +107,43 @@ for installation, opt-in smoke checks, and profiling. Auto detection tries
 Metal → CUDA → ROCm on macOS, and CUDA → ROCm on Linux and other hosts,
 stopping at the first functional runtime.
 
+## Cubed-sphere kernels
+
+The default is `[architecture] cs_kernels = "direct"`. Set it to `"packed"`
+to group work within a sweep. Both choices retain the same time steps, panel
+seams and midpoint between the two vertical sweeps.
+
+| Operation | When packed | Work shared |
+|---|---|---|
+| FV3 vertical profile | Even tracer count | Two tracers share the elimination coefficients for the air column. Each retains its own reconstruction and limiter. |
+| Monotone PPM in Y | Panel width divisible by three, halo width at least three | Three rows share four face fluxes. |
+| Halo exchange | CUDA FP32 through C90 | Air, tracers and rotated corners share a launch. |
+| Profile emissions | Above C90 | Skip leading zero shares in the compensated update after checking the entire column. |
+
+Other cases use the ordinary calculation. When using Julia directly, select
+the policy on the task that advances the simulation.
+
+```julia
+using AtmosTransport
+using AtmosTransport.Architectures: with_cs_kernels, PackedCSKernels
+
+with_cs_kernels(PackedCSKernels()) do
+    run!(sim)
+end
+```
+
+The scope also works around a footprint calculation. It restores the previous
+choice on exit. An explicit TOML choice takes precedence. To change step
+counts separately, see [sweep-based preprocessing](../preprocessing/overview.md#Optional-sweep-based-step-selection).
+Use the same meteorology files for forward and adjoint calculations.
+
+CUDA Graphs are an independent experiment, disabled by default. To try
+replay on one CUDA stream with fixed buffers, wrap the run in
+`AtmosTransport.Operators.Advection.with_sweep_replay(f, CUDA.CUDABackend(); enabled = true)`.
+The result contains `value` and `stats`. Each half of an eligible interior
+step warms up before capture. Boundary steps, profiling and adjoint recording
+use ordinary launches. Check the hit count before interpreting a timing.
+
 ## Kernels written once, fused by dispatch
 
 Work that runs independently at every index of a block can be written as a

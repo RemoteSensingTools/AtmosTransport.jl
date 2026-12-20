@@ -6,7 +6,7 @@ using KernelAbstractions: @kernel, @index, @Const, synchronize, get_backend, CPU
 # =========================================================================
 # CS panel sweep kernels
 #
-# These launch on ndrange=(Nc, Nc, Nz) and read/write the interior region
+# Untiled sweeps launch on ndrange=(Nc, Nc, Nz). All write the interior region
 # of halo-padded arrays. The Hp offset is added to all indices.
 # =========================================================================
 
@@ -51,6 +51,49 @@ end
             flux_S = _yface_tracer_flux(i, Int32(j), k, rm_t, m, bm_s, scheme, Ny_padded)
             flux_N = _yface_tracer_flux(i, Int32(j) + Int32(1), k, rm_t, m, bm_n, scheme, Ny_padded)
             rm_new_4d[i, j, k, t] = rm_4d[i, j, k, t] + flux_S - flux_N
+        end
+    end
+end
+
+@inline _cs_y_tile(direction, scheme, Nc, Hp) = false
+@inline _cs_y_tile(::Val{2}, ::PPMScheme{MonotoneLimiter}, Nc, Hp) =
+    Hp >= 3 && Nc % 3 == 0 && packed_cs_kernels()
+
+# For a Y face at j in Hp+1:Nc+Hp+1, the six-point PPM stencil
+# j-3:j+2 fits inside the padded panel. Both donors are in 3:Ny-2,
+# where Y uses the same limiter as X. Read the same stencil along Y
+# without the closed-boundary index clamps. The seam mask stays on bm.
+struct _YStencil{A}
+    field::A
+end
+@inline Base.eltype(a::_YStencil) = eltype(a.field)
+Base.@propagate_inbounds Base.getindex(a::_YStencil, j, i, k) = a.field[i, j, k]
+
+# Adjacent rows share a face. Keep the four scaled transfers in registers
+# across tracers. Each warp still reads consecutive i cells in every row.
+@kernel function _cs_ysweep_three!(out, @Const(rm), m_out, @Const(m),
+                                   @Const(bm), scheme, Nc, Hp, Nt, flux_scale)
+    ii, tile, k = @index(Global, NTuple)
+    @inbounds begin
+        i = ii + Hp
+        j = 3 * (tile - 1) + 1 + Hp
+        mass = _YStencil(m)
+        b0 = flux_scale * bm[i, j, k]
+        b1 = flux_scale * bm[i, j + 1, k]
+        b2 = flux_scale * bm[i, j + 2, k]
+        b3 = flux_scale * bm[i, j + 3, k]
+        m_out[i, j, k] = m[i, j, k] + b0 - b1
+        m_out[i, j + 1, k] = m[i, j + 1, k] + b1 - b2
+        m_out[i, j + 2, k] = m[i, j + 2, k] + b2 - b3
+        for t in Int32(1):Int32(Nt)
+            r = _YStencil(TracerView(rm, t))
+            f0 = _xface_tracer_flux(Int32(j), i, k, r, mass, b0, scheme, _HaloPaddedAxis())
+            f1 = _xface_tracer_flux(Int32(j + 1), i, k, r, mass, b1, scheme, _HaloPaddedAxis())
+            f2 = _xface_tracer_flux(Int32(j + 2), i, k, r, mass, b2, scheme, _HaloPaddedAxis())
+            f3 = _xface_tracer_flux(Int32(j + 3), i, k, r, mass, b3, scheme, _HaloPaddedAxis())
+            out[i, j, k, t] = rm[i, j, k, t] + f0 - f1
+            out[i, j + 1, k, t] = rm[i, j + 1, k, t] + f1 - f2
+            out[i, j + 2, k, t] = rm[i, j + 2, k, t] + f2 - f3
         end
     end
 end
@@ -204,12 +247,14 @@ function _sweep_cs_panel_mt_pingpong!(rm_out, m_out, rm, m, flux,
     FT = eltype(m)
     backend = get_backend(rm)
     workgroupsize = _cs_packed_sweep_workgroupsize(backend, scheme, FT)
-    kernel! = _cs_panel_kernel(direction, scheme)(backend, workgroupsize)
+    tiled = _cs_y_tile(direction, scheme, Nc, Hp)
+    kernel! = (tiled ? _cs_ysweep_three! : _cs_panel_kernel(direction, scheme))(backend, workgroupsize)
+    rows = tiled ? Nc ÷ 3 : Nc
     launch_section, sync_section = _cs_panel_sections(direction)
     _profiled_launch_and_sync!(backend, launch_section, sync_section) do
         kernel!(rm_out, rm, m_out, m, flux, scheme,
                 Int32(D == 3 ? Nz : Nc), Int32(Hp), Int32(Nt), FT(flux_scale);
-                ndrange=(Nc, Nc, Nz))
+                ndrange=(Nc, rows, Nz))
     end
     return nothing
 end

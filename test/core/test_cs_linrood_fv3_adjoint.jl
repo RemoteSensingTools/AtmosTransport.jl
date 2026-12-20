@@ -297,3 +297,32 @@ end
         end
     end
 end
+
+@testset "Split PPM with FV3 vertical, mixed tape and fixed binary steps" begin
+    P = _fv3_linrood_problem(; direction = -1, Nc = 6, nsteps = 3)
+    objective = AT.CSColumnMeanObjective(1, 1, 1)
+    d = _emission_direction(P, 0.3)
+    schedule = AT.CSStepSchedule(; binary_substeps = true, binary_window_contract = true,
+                                steps_per_window = [2, 1], window_dt = 2.0)
+    args = (P.rm, P.m, P.am, P.bm, P.cm, P.mesh, objective)
+    for limiter in (AT.MonotoneLimiter(), AT.CW84Limiter()), vertical in (POSITIVE, SIGNED)
+        scheme = AT.PPMScheme(limiter; vertical)
+        @test AT.require_adjoint_support(scheme) === scheme
+        @test_throws ArgumentError AT.cs_surface_emission_footprint(args...; scheme, schedule,
+            tape = AT.AdjointTape(; content = AT.AirMassTape()))
+        auto = AT.cs_surface_emission_footprint(args...; scheme, schedule)
+        for checkpoint in (AT.FullCheckpoint(), AT.StrideCheckpoint(2))
+            tape = AT.AdjointTape(; checkpoint)
+            f = AT.with_cs_kernels(AT.PackedCSKernels()) do
+                AT.cs_surface_emission_footprint(args...; scheme, schedule, tape)
+            end
+            @test all(isapprox(f.footprints[s][p], auto.footprints[s][p]; rtol = 1e-11)
+                      for s in 1:P.nsteps for p in 1:6)
+        end
+        value(h) = AT.run_cs_footprint_forward(args...; scheme, schedule,
+                                                emission_rates = _scaled(P, h, d))
+        h = 1e-6
+        @test isapprox(_dot(P, auto.footprints, d), (value(h) - value(-h)) / (2h);
+                       rtol = 1e-7)
+    end
+end

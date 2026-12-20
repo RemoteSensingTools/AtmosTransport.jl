@@ -68,6 +68,12 @@ _append_codes!(_layout, ::CSAdjointLinearScheme, _panels) = nothing
 _append_codes!(layout, ::CSAdjointNonlinearScheme, panels) =
     (append!(layout, fill((panels, UInt8), 6)); nothing)
 
+function _append_codes!(layout, ::CSAdjointSplitFV3, panels)
+    append!(layout, fill((panels, UInt8), 4))
+    append!(layout, fill((panels, eltype(first(panels))), 2))
+    return nothing
+end
+
 function _size_tape!(runtime::_TapeRuntime, replay::_CSReplay, n::Int)
     runtime.sizing === nothing || return runtime.sizing
     if replay.meteo.binary_substeps && cs_advection_style(replay.advection) isa CSSplitSweepStyle

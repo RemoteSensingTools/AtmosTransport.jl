@@ -10,6 +10,9 @@ The `Models.Runner.DrivenRunner` module is also available through the legacy
 `summary`, `resources`, `output`, `observations`, `model_setup`, then `run_layout`.
 It retains the structured and CS transport loops.
 
+`[architecture].cs_kernels` selects direct or packed cubed-sphere launches
+for the duration of a run. The binary determines the step schedule.
+
 ## Entry Points
 
 - `validate_config(cfg) -> (ok, errors)` in [`configuration.jl`](configuration.jl)

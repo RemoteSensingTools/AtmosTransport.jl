@@ -5,6 +5,11 @@ Per-tracer surface source operators.
 This folder owns the source containers, the tracer-name lookup map, and
 the topology-specific kernels that inject mass into the surface layer.
 
+With packed kernels above C90, profile deposition still checks the full
+column for the negative redistribution fallback. Only the second pass skips
+leading zero shares. It keeps the signed-zero and nonfinite cases and always
+updates the surface compensation. The existing transpose is unchanged.
+
 ## Entry Points
 
 - Source containers:
