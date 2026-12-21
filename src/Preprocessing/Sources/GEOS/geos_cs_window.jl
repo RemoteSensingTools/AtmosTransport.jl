@@ -42,6 +42,14 @@ mutable struct GEOSCubedSphereWindowWorkspace{FT, ST, SW, RAW, CA, VP, CV, DV, V
     # ΔB-distributed rule (`compute_cs_cm_pressure_fixer!`), chaining the mass
     # `m_next = m_cur + 2·steps·ΔB·pit` (avoids dumping the column moisture-source
     # term into cm — the SH-UTLS "fingering"). See module header + commit e648bf3f.
+    # Correction (2026-12-19): the per-cell residual these closures were built
+    # around (1460–1508 Pa/h RMS on GEOS-IT C180) came mostly from reading
+    # MFXC/MFYC on the east/north faces, one cell off the FV3 west/south faces,
+    # not from a column moisture source; with the correct faces it is about
+    # 100 Pa/h (GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md in
+    # docs/resources/developer_notes). The motivation and thresholds of
+    # `:pressure_fixer`, `:moisture_filtered` and the OMEGA closures need
+    # re-evaluation; their behaviour is unchanged.
     cm_closure :: Symbol
     ΔB :: Vector{FT}          # B[k+1]-B[k], TOA-first, length Nz, Σ ΔB = 1
     # Raw (pinned) GEOS DELP_dry endpoint, preserved across the adaptive
@@ -288,7 +296,9 @@ function _geos_prepare_window_for_steps!(workspace::GEOSCubedSphereWindowWorkspa
         # Keep native horizontal fluxes UNBALANCED; close cm by construction via
         # the FV3 ΔB-distributed rule, and chain the implied endpoint mass
         # `m_next = m_cur + 2·steps·ΔB·pit` (replay closes to roundoff). This
-        # avoids dumping the column moisture-source term into cm. The raw-DELP
+        # avoids dumping the column moisture-source term into cm (a cause the
+        # 2026-12-19 face correction puts in doubt; see the `cm_closure` field
+        # comment). The raw-DELP
         # `m_next_target` set during ingest is replaced here by the pressure-
         # fixer endpoint so the chained mass / dm / ps stay self-consistent.
         compute_cs_cm_pressure_fixer!(workspace.cm_v4, workspace.am_v4,
@@ -306,7 +316,8 @@ function _geos_prepare_window_for_steps!(workspace::GEOSCubedSphereWindowWorkspa
         # Balance native fluxes to the raw GEOS DELP_dry endpoint (faithful winds;
         # column closes so per-column `pit = Σ_k dm_dry`). Then split the endpoint
         # tendency dm_dry = ΔB·pit (smooth, ps-driven hybrid expansion) + residual
-        # (the column moisture-source term that carries the SH-UTLS grid noise),
+        # (named the column moisture-source term, taken to carry the SH-UTLS grid
+        # noise; see the 2026-12-19 correction at the `cm_closure` field),
         # smooth ONLY the residual horizontally, and recombine. The residual has
         # zero column integral, and the per-level-identical linear smoother
         # preserves that ⇒ surface pressure is conserved per column EXACTLY; only
@@ -378,6 +389,8 @@ function _geos_prepare_window_for_steps!(workspace::GEOSCubedSphereWindowWorkspa
         # pressure-tapered high-pass OMEGA discrepancy with a per-level flux cap.
         # The final cm is always diagnosed from the realized horizontal fluxes,
         # so continuity remains exact even when the regularized target is capped.
+        # The UTLS artifact these modes target was measured with the east/north
+        # face reading; see the 2026-12-19 correction at the `cm_closure` field.
         bal_diag = balance_cs_column_mass_fluxes!(
             workspace.am_v4, workspace.bm_v4, workspace.m_cur,
             workspace.m_next_target, grid.face_table, grid.cell_degree, steps,

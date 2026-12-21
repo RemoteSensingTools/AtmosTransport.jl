@@ -148,14 +148,21 @@ end
                         end
                     end
                     # Window w uses tavg hour w-1. Both file orders must return
-                    # top-down dry fluxes, scaled only by the 450 s dynamics step.
+                    # top-down fluxes scaled by the 450 s dynamics step and
+                    # dried with the window-mean humidity, uniform within a
+                    # panel; faces on a panel seam mix two panels and are
+                    # left to test_geos_cs_passthrough.jl.
                     for p in 1:FP_NP
+                        dry = [1 - (0.001k + 0.0001p + 0.00001(win - 0.5))
+                               for i in 1:FP_NC, j in 1:FP_NC, k in 1:FP_NZ]
                         expected_am = [Float64((win - 1) * 10_000 + k * 100 + p) * inv(450.0)
-                                       for i in 1:FP_NC, j in 1:FP_NC, k in 1:FP_NZ]
+                                       for i in 1:FP_NC, j in 1:FP_NC, k in 1:FP_NZ] .* dry
                         expected_bm = [Float64(-(2 * ((win - 1) * 10_000 + k * 100 + p) + 50)) * inv(450.0)
-                                       for i in 1:FP_NC, j in 1:FP_NC, k in 1:FP_NZ]
-                        @test raw.am[p] == expected_am
-                        @test raw.bm[p] == expected_bm
+                                       for i in 1:FP_NC, j in 1:FP_NC, k in 1:FP_NZ] .* dry
+                        # Only rounding differs: the reader averages the two
+                        # endpoint humidities, the test uses the mid-window value.
+                        @test isapprox(raw.am[p][2:end, :, :], expected_am[2:end, :, :]; rtol = 1e-13)
+                        @test isapprox(raw.bm[p][:, 2:end, :], expected_bm[:, 2:end, :]; rtol = 1e-13)
                     end
                 end
             finally

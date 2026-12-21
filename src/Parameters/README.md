@@ -109,6 +109,13 @@ other AtmosTransport modules; every later module may import from it.
     accumulation period of its hourly accumulated fields
   - `GEOS_MASS_FLUX_DT_SECONDS` (450 s), the FV3 dynamics step over which
     GEOS-FP / GEOS-IT accumulate `MFXC`/`MFYC` (not the hourly met interval)
+  - `GEOS_MASS_FLUX_CONVENTION_KEY`, `GEOS_MASS_FLUX_CONVENTION`
+    (`"fv3_west_south_total_air_to_dry_v1"`) and
+    `GEOS_MASS_FLUX_FACE_HUMIDITY_KEY`, the header record of how the GEOS
+    native preprocessor read `MFXC`/`MFYC` (FV3 west/south faces, total air
+    converted to dry) and with which face-humidity rule;
+    `GEOS_NATIVE_BINARY_MARKER_KEY` marks a GEOS native binary, and the reader
+    rejects such binaries without the current convention
   - `GEOS_MET_INTERVAL_SECONDS` (3600 s) and `GEOS_3HOURLY_INTERVAL_SECONDS`
     (10800 s), the hourly CTM and three-hourly (A3, I3) GEOS / MERRA-2
     collections

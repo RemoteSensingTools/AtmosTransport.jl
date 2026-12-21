@@ -21,8 +21,10 @@
 #
 # Critical conventions baked into this reader:
 #
-#   * CTM_A1 MFXC/MFYC are dry dynamics-step face masses in pressure-area
-#     units (`MFXC ≈ CX * DELP * cell_area`). `mass_flux_dt = 450 s`
+#   * CTM_A1 MFXC/MFYC are dynamics-step face masses of TOTAL air in
+#     pressure-area units (`MFXC ≈ CX * DELP * cell_area`, with DELP the
+#     dycore's total-air layer thickness), staggered on the WEST (MFXC) and
+#     SOUTH (MFYC) face of each cell as in FV3. `mass_flux_dt = 450 s`
 #     (`GEOS_MASS_FLUX_DT_SECONDS`) is still used because `read_window!`
 #     exposes a rate-like RawWindow (`MFXC / mass_flux_dt`) for diagnostics
 #     and legacy contracts. The v4 writer converts each raw amount to one
@@ -34,13 +36,16 @@
 #     top-to-bottom convention. Auto-detection compares DELP[k=1] vs
 #     DELP[k=Nz]; the surface side has the larger pressure thickness.
 #
-#   * DELP and PS in the GEOS archive are MOIST (total atmosphere). MFXC and
-#     MFYC are ALREADY DRY mass fluxes per GMAO and the in-tree diagnostic
-#     `scripts/diagnostics/heritage/compare_era5_geosit_met.jl`
-#     (`am_moist = MFXC / (g·dt_dyn) / (1−qv)`).
-#     The reader converts DELP and PS to dry via the hybrid coordinate plus
-#     QV; MFXC and MFYC pass through unchanged apart from the RawWindow
-#     rate normalization described above.
+#   * DELP, PS, MFXC and MFYC in the GEOS archive are all TOTAL air. The
+#     reader converts DELP and PS to dry via the hybrid coordinate plus QV,
+#     and MFXC/MFYC to dry air with a (1 - q) face factor at native
+#     resolution (`native_mass_flux_basis`, `cs_total_air_fluxes_to_dry!`,
+#     face humidity from `flux_face_humidity`). Evidence: the FV3 dycore
+#     advects `delp` (total air) and GEOS exports its mass flux without a
+#     humidity factor (`DynCore_GridCompMod.F90`); GCHP's standard (MAPL2)
+#     `GCHPctmEnv` multiplies MFX by (1 - SPHU0) since 14.8.1. Sources and
+#     measurements: `MassClosure/cs_native_fluxes.jl` and
+#     docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md.
 #
 #   * `m` and `m_next` in the produced `RawWindow` are DELP_dry at the two
 #     window endpoints, reconstructed from PS_total via the hybrid coordinate.
@@ -60,11 +65,16 @@ Settings for one of the two supported GEOS flavors:
 - `flavor = :geosit` — GEOS-IT (file pattern `GEOSIT.{date}.{collection}.C{Nc}.nc`).
 - `flavor = :geosfp` — GEOS-FP native hourly `GEOS.fp.asm.{tavg,inst}_1hr_ctm_cNNNN_v72` files.
 
+`flux_face_humidity` (an `AbstractFaceHumidityRule`, default
+`CenteredFaceHumidity()`) sets the face humidity with which the total-air
+`MFXC`/`MFYC` are converted to dry air; `GCHPCellFaceHumidity()` takes
+GCHP's spatial rule (not its start-of-step time treatment) for parity runs.
+
 Auto-detection of level orientation runs at `open_geos_day` time when
 `level_orientation = :auto`. Set explicitly to `:bottom_up` or `:top_down`
 to skip the heuristic.
 """
-Base.@kwdef struct GEOSSettings{flavor} <: AbstractGEOSSettings
+Base.@kwdef struct GEOSSettings{flavor, H <: AbstractFaceHumidityRule} <: AbstractGEOSSettings
     root_dir            :: String
     Nc                  :: Int
     mass_flux_dt        :: Float64 = GEOS_MASS_FLUX_DT_SECONDS
@@ -76,7 +86,12 @@ Base.@kwdef struct GEOSSettings{flavor} <: AbstractGEOSSettings
     physics_layout      :: Symbol  = :auto    # :auto, :latlon_025, :cubed_sphere
     coefficients_file   :: String  = "config/geos_L72_coefficients.toml"
     column_balance_weights :: Symbol = :hybrid_mass  # a key of COLUMN_WEIGHT_KINDS (cs_poisson_balance.jl)
+    flux_face_humidity  :: H       = CenteredFaceHumidity()
 end
+
+GEOSSettings{flavor}(; flux_face_humidity::AbstractFaceHumidityRule = CenteredFaceHumidity(),
+                     kwargs...) where {flavor} =
+    GEOSSettings{flavor, typeof(flux_face_humidity)}(; flux_face_humidity, kwargs...)
 
 const GEOSITSettings = GEOSSettings{:geosit}
 const GEOSFPSettings = GEOSSettings{:geosfp}

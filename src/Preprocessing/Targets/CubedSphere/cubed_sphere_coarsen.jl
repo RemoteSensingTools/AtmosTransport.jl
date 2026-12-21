@@ -137,7 +137,9 @@ function _experimental_coarsen_metadata(reader, output_Nc::Int, ratio::Int)
     for key in ("date",
                 "vertical_mapping_method", "target_vertical_name",
                 "target_coefficients", "merge_map", "merge_min_thickness_Pa",
-                "horizontal_balance")    # block sums keep the source's balance
+                "horizontal_balance",    # block sums keep the source's balance
+                GEOS_MASS_FLUX_CONVENTION_KEY,     # and the source's GEOS face reading
+                GEOS_MASS_FLUX_FACE_HUMIDITY_KEY)
         haskey(raw, key) && (metadata[key] = raw[key])
     end
     pin_enabled = dry_mass_pin_enabled(raw, basename(reader.path))

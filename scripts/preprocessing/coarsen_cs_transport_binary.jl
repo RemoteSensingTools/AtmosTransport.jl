@@ -22,6 +22,23 @@ if !isdefined(AtmosTransport.Preprocessing, :coarsen_nested_cs_transport_binary)
     isdefined(AtmosTransport.Regridding, :coarsen_sum!) ||
         Base.include(AtmosTransport.Regridding,
                      joinpath(@__DIR__, "..", "..", "src", "Regridding", "cs_nesting.jl"))
+    # It also predates the GEOS mass-flux provenance keys that the coarsener
+    # copies; bind them from this tree's constants file, the single source.
+    if !isdefined(AtmosTransport.Preprocessing, :GEOS_MASS_FLUX_CONVENTION_KEY)
+        geos_keys = Module(:GEOSMassFluxKeys)
+        Base.include(geos_keys, joinpath(@__DIR__, "..", "..", "src", "Parameters",
+                                         "MetSourceConstants.jl"))
+        for name in (:GEOS_MASS_FLUX_CONVENTION_KEY, :GEOS_MASS_FLUX_FACE_HUMIDITY_KEY)
+            # The constants were defined after this block started (world age).
+            value = Base.invokelatest(getfield, geos_keys, name)
+            Core.eval(AtmosTransport.Preprocessing, :(const $name = $value))
+        end
+    end
+    # Its Preprocessing facade does not import `CubedSphereBinaryGeometry`, which
+    # the coarsener's method signatures name.
+    isdefined(AtmosTransport.Preprocessing, :CubedSphereBinaryGeometry) ||
+        Core.eval(AtmosTransport.Preprocessing,
+                  :(using ..MetDrivers: CubedSphereBinaryGeometry))
     coarsener = joinpath(@__DIR__, "..", "..", "src", "Preprocessing",
                          "Targets", "CubedSphere", "cubed_sphere_coarsen.jl")
     # The current file lives in a child module; the pinned v4 tree assembles

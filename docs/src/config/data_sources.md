@@ -178,7 +178,7 @@ the project's own configs use historically.
   local directory.
 
 `GEOSSettings{:geosfp}` opens 24 hourly tavg CTM files (DELP for level-order
-detection, dry MFXC/MFYC) and 24 instantaneous CTM files (PS in Pa, QV in
+detection, total-air MFXC/MFYC) and 24 instantaneous CTM files (PS in Pa, QV in
 kg/kg), plus the next-day 00Z **inst** endpoint. Both collections are required;
 missing inst files error without a fallback. Download the following day too
 when staging a date range. Files may be in the root or `YYYYMMDD/` directories.
@@ -188,7 +188,8 @@ may use `HH00`) and inst files with `HH00` timestamps. Window 1 spans
 layer pressure is `(1-QV_inst) * (ΔA + ΔB*PS_inst)` using the same hybrid
 construction as GEOS-IT, and dry surface pressure is its column sum. Tavg PS
 and DELP describe a window mean and cannot supply instantaneous endpoint mass.
-MFXC/MFYC retain their 450 s dynamics-step scaling. When
+MFXC/MFYC retain their 450 s dynamics-step scaling and are converted to dry
+air as for GEOS-IT (`flux_face_humidity` below). When
 `[source] include_surface = true` or
 `include_convection = true`, set `[source] physics_dir` to a directory
 containing `GEOSFP.YYYYMMDD.{A1,A3mstE,A3dyn,I3}.025x03125.nc` files (or
@@ -252,6 +253,29 @@ without reading meteorological input. See
 [Vertical transport](../theory/vertical_transport.md) section 2 and
 `config/met_sources/merra2_geoschem_hybridb.toml` (the base MERRA-2 source now
 uses `hybrid_mass`).
+
+`flux_face_humidity` (GEOS-IT and GEOS-FP) sets the face humidity `q̂` with
+which the total-air `MFXC`/`MFYC` become dry-air fluxes, `(1 − q̂) MFXC`,
+at native resolution before staggering, coarsening and balance. Each cell
+enters with the mean of the window's two endpoint humidities:
+- `"centered"` (default): the mean of the two cells that share the face,
+  across panel seams too;
+- `"gchp_cell"`: the cell whose west/south face stores the flux, GCHP's
+  spatial rule (`MFX * (1 − SPHU0)` in the standard
+  `GCHPctmEnv_GridCompMod.F90` since 14.8.1, PR #577, switch
+  `CORRECT_MASS_FLUX_FOR_HUMIDITY`, default 1; the 14.8.1 MAPL3 file
+  still divides). It does not reproduce GCHP's time treatment: GCHP uses the
+  humidity at the start of each transport step, this rule the window mean.
+
+The binary header records the rule (`geos_mass_flux_face_humidity`). See
+[GEOS native cubed-sphere](@ref) for the flux conventions.
+
+GEOS-FP `tavg_1hr_ctm` files label `MFXC`/`MFYC` with units `Pa m+2 s-1`, but
+the values are amounts per 450 s dynamics step, like GEOS-IT's: fitting the
+pressure tendency to the flux divergence gives a factor of 7.79–7.89 steps per
+hour (C720, 2021-12-01; developer note
+`docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`), close to 3600/450 = 8. Keep
+`mass_flux_dt_seconds = 450.0`; do not rescale the fluxes by the label.
 
 Face-flux construction (MERRA-2, ERA5 N320, and spectral ERA5-to-CS; see
 [Vertical transport](../theory/vertical_transport.md) section 1):

@@ -7,7 +7,7 @@ Horizontal flux construction, wind rotation, Poisson balance and vertical mass-f
 - [`MassClosure.jl`](MassClosure.jl) — module imports, public API and include order.
 - [`column_weights.jl`](column_weights.jl) — hybrid and mass weights; Common interface implementations.
 - [`cs_flux_reconstruction.jl`](cs_flux_reconstruction.jl) — panel-average and vector face construction.
-- [`cs_native_fluxes.jl`](cs_native_fluxes.jl) — GEOS native flux staggering and pressure-fixer closure.
+- [`cs_native_fluxes.jl`](cs_native_fluxes.jl) — native FV3 (GEOS) flux staggering, total-air → dry face conversion and pressure-fixer closure.
 - [`cs_poisson_balance.jl`](cs_poisson_balance.jl) — layer/column balance and explicit-endpoint cm diagnosis.
 - [`cs_poisson_solver.jl`](cs_poisson_solver.jl) — CS graph Laplacian, PCG, correction and seam mirrors.
 - [`cs_wind_rotation.jl`](cs_wind_rotation.jl) — geographic to panel winds and LL flux wind recovery.
@@ -30,6 +30,7 @@ Deferred target and source workflows call these stage APIs.
 
 ## Shared helpers owned here
 
+- `AbstractFaceHumidityRule`
 - `AbstractFaceLengths`
 - `AbstractWindRegrid`
 - `AlongFaceFilter`
@@ -38,6 +39,7 @@ Deferred target and source workflows call these stage APIs.
 - `CSVectorFaceGeometry`
 - `CartesianWindRegrid`
 - `CellCenterlineLengths`
+- `CenteredFaceHumidity`
 - `ColumnResidualWeight`
 - `CompressedLaplacian`
 - `DryMassFluxThickness`
@@ -46,6 +48,7 @@ Deferred target and source workflows call these stage APIs.
 - `FACE_INTERPOLATION_KINDS`
 - `FACE_LENGTH_KINDS`
 - `FLUX_THICKNESS_KINDS`
+- `GCHPCellFaceHumidity`
 - `HybridBWeightedColumn`
 - `HybridMassWeightedColumn`
 - `LineIntegralFaceFluxes`
@@ -72,11 +75,14 @@ Deferred target and source workflows call these stage APIs.
 - `cs_face_fluxes!`
 - `cs_graph_laplacian_mul!`
 - `cs_linf`
+- `cs_total_air_fluxes_to_dry!`
 - `cs_vector_face_fluxes!`
 - `diagnose_balanced_cs_cm!`
 - `diagnose_cs_cm!`
 - `east_north_to_cartesian`
 - `face_flux_method`
+- `face_humidity_tag`
+- `face_specific_humidity`
 - `face_fluxes!`
 - `fill_cs_layer_thickness!`
 - `flux_header_face_interpolation`

@@ -658,7 +658,7 @@ between them. Performance-tuning notes live beside the implementation.
 | CS multi-tracer fused kernels (X / Y / Z) | `src/Operators/Advection/CubedSphere/cs_sweep_common.jl` |
 | CS paired split seam exchange | `src/Operators/Advection/CubedSphere/CubedSphereSeams.jl` |
 | CS paired split seam adjoint | `src/Operators/Advection/CubedSphere/CubedSphereSeamsAdjoint.jl` |
-| CS panel-edge halo sync | `src/Grids/PanelConnectivity.jl` + `cs_native_fluxes.jl::_propagate_cs_outflow_to_halo!` |
+| CS panel-edge faces of native GEOS fluxes | `src/Grids/PanelConnectivity.jl` + `cs_native_fluxes.jl::_fill_cs_east_north_edge_faces!` |
 | Lin-Rood cross-term + del-2 damping | `src/Operators/Advection/linrood_horizontal.jl` (driver), `LinRood.jl` (kernels, damping) |
 
 ## What's next

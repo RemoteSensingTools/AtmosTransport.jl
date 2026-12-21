@@ -1,9 +1,34 @@
 > **Archived research note.** This dated investigation is preserved for
 > scientific provenance. Paths, run status, and implementation details may
 > have changed; use the maintained manual for current workflows.
+
+> **Correction 2026-12-19.** Every residual `M` and fix ranking in this note was
+> computed with `MFXC`/`MFYC` on the east/north cell faces, one cell off (FV3
+> stores the west/south faces), and with the total-air fluxes taken as dry.
+> With the FV3 west/south faces the per-cell column residual before the
+> balance on GEOS-IT C180 (2021-12-01, windows 4, 12, 20) is 101–104 Pa/h RMS
+> instead of 1460–1508 Pa/h (manual: GEOS native cubed-sphere, "Native
+> mass-flux conventions"; evidence in
+> [GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md](GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md)).
+> The **Status / Production guidance** paragraph below, the claim that `M` is
+> "intrinsic to native FV3" (section 3, "FP/IT ratio = 1.03") and the
+> recommendations of section 9 are **withdrawn**. With the correct faces the
+> two products differ at the cell scale: the per-cell residual is about
+> 555 Pa/h on GEOS-FP C720 against about 110 Pa/h on GEOS-IT C180 (2021-12-01,
+> window 12). Over blocks of 12 or more C180 cells they agree (17 against
+> 18 Pa/h; 8 against 11 over 30 cells). A smaller cell-scale residual remains
+> in both, of unknown cause. What is withdrawn is the claim that the old
+> residual of about 1,400 Pa/h is intrinsic to the data, not the existence of
+> any residual. In a one-day transport A/B (GEOS-IT C180, 2021-12-01, advection
+> only) the corrected faces reduce the SH stratosphere and UTLS grid-scale
+> roughness of the transported tracers by a factor of about 1.5–3 at 24 h
+> (section 9 of the linked note). Whether a residual artefact remains needs a
+> multi-day run; current main does not reproduce the June 2026 fingering
+> level, so the A/B does not show how much of it the face shift caused.
+
 # GEOS native-mass-flux SH-UTLS "fingering": diagnosis and resolution
 
-**Status (2026-06-03):** root cause established, every cm-side fix ruled out *with
+**Status (2026-06-03; withdrawn 2026-12-19, see the correction above):** root cause established, every cm-side fix ruled out *with
 evidence*, corroborated by the GCHP team's own open work
 ([geoschem/GCHP#342](https://github.com/geoschem/GCHP/issues/342)). **Production
 guidance: use the wind-derived / spectral path (ERA5, or 3-hourly GEOS/MERRA-2
@@ -66,7 +91,8 @@ machinery, `mass_flux_dt = 450`):
 | GEOS-IT C180 (replay) | 5.61e-4 |
 | **GEOS-FP C720 (online native)** | **5.78e-4** |
 
-**FP/IT ratio = 1.03.** GEOS-FP's online native fluxes carry the *same* residual,
+*(Withdrawn 2026-12-19: both `M` values were computed with the east/north face
+reading; see the correction at the top.)* **FP/IT ratio = 1.03.** GEOS-FP's online native fluxes carry the *same* residual,
 at the actual model grid (C720) — so it is not a GEOS-IT replay artifact, not a
 resolution/regrid artifact, and (ruled out separately) not the dry/moist
 conversion (`M` is uncorrelated with the column water-mass tendency, corr 0.01),
@@ -175,6 +201,8 @@ There is **no GMAO product that is simultaneously native-flux, hourly, and
   `:endpoint_balanced` is the production default.
 
 ## 9. Recommendation
+
+*(Withdrawn 2026-12-19; see the correction at the top.)*
 
 1. **Production / UTLS-sensitive science:** ERA5 (hourly, clean) or 3-hourly
    wind-derived GEOS/MERRA-2. This is what GEOS-Chem uses for CO₂.

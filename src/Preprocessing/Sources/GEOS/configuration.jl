@@ -1,6 +1,25 @@
 settings_constructor(::Val{Symbol("GEOS-IT")}) = GEOSITSettings
 settings_constructor(::Val{Symbol("GEOS-FP")}) = GEOSFPSettings
-supported_flux_keys(::Type{<:GEOSSettings}) = ("column_balance_weights",)
+supported_flux_keys(::Type{<:GEOSSettings}) = ("column_balance_weights", "flux_face_humidity")
+
+# Face-humidity rules of the total-air → dry conversion of MFXC/MFYC, selected
+# by `[preprocessing] flux_face_humidity` (their `face_humidity_tag`).
+const GEOS_FLUX_FACE_HUMIDITY_RULES = (CenteredFaceHumidity(), GCHPCellFaceHumidity())
+
+function _flux_face_humidity_option(pre_cfg)
+    default = face_humidity_tag(first(GEOS_FLUX_FACE_HUMIDITY_RULES))
+    raw = get(pre_cfg, "flux_face_humidity", default)
+    raw isa AbstractString || throw(ArgumentError(
+        "[preprocessing].flux_face_humidity must be a string; got $(repr(raw))"))
+    tag = String(raw)
+    for rule in GEOS_FLUX_FACE_HUMIDITY_RULES
+        face_humidity_tag(rule) == tag && return rule
+    end
+    throw(ArgumentError(
+        "[preprocessing].flux_face_humidity must be one of " *
+        join(repr.(face_humidity_tag.(GEOS_FLUX_FACE_HUMIDITY_RULES)), ", ") *
+        "; got $(repr(tag))."))
+end
 
 # ---------------------------------------------------------------------------
 # GEOS-IT / GEOS-FP — flat NetCDF archive with a per-day file per collection.
@@ -49,6 +68,7 @@ function build_met_settings(ctor::Type{<:GEOSSettings}, cfg::AbstractDict,
                       include_surface, include_convection, include_vdiff_fields,
                       physics_dir, physics_layout,
                       column_balance_weights = column_balance_weights_option(pre_cfg),
+                      flux_face_humidity = _flux_face_humidity_option(pre_cfg),
                       coefficients_file = coefs, kwargs...)
     validate_column_balance_weights(settings.column_balance_weights, "GEOS")
     return settings

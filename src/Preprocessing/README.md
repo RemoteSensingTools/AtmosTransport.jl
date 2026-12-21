@@ -93,7 +93,8 @@ Default point-sampled ERA5 spectral to LL, RG, or CS:
 GEOS-IT / GEOS-FP to CS:
 
 1. `read_window!` fills a `RawWindow`: dry endpoint mass from moist `PS`/`QV`
-   (`endpoint_dry_mass!`), `MFXC`/`MFYC` divided by `mass_flux_dt`, top-down levels.
+   (`endpoint_dry_mass!`), total-air `MFXC`/`MFYC` divided by `mass_flux_dt` and
+   converted to dry air at native resolution, top-down levels.
    GEOS-FP fallback physics validates its own level order using physical
    `lev` metadata or matching physics I3 QV, then normalizes CMFMC/DTRAIN
    before coordinate-aware interpolation and drying. Cached daily stencils

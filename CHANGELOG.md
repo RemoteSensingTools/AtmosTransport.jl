@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- GEOS native preprocessing (GEOS-IT and GEOS-FP) reads `MFXC`/`MFYC` with
+  the FV3 conventions: each is the flux through the **west** (south) face of
+  its cell, and a panel's east/north edge faces come from the neighbouring
+  panel; before, they were put on the east/north faces, one cell off. They are
+  total-air fluxes and are now converted to dry air with a `(1 − q)` face
+  factor at native resolution (`[preprocessing] flux_face_humidity`,
+  `"centered"` by default, `"gchp_cell"` for GCHP's spatial rule). On GEOS-IT
+  C180 (2021-12-01, three windows) the per-cell column continuity residual
+  before the balance falls from 1460–1508 to 101–104 Pa/h
+  (`scripts/diagnostics/geos_native_flux_residuals.jl`; evidence in
+  `docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`).
+  The binary header records `geos_mass_flux_convention` and
+  `geos_mass_flux_face_humidity`. Opening a GEOS native binary written without
+  the convention record now fails; regenerate it.
+
 - Added opt-in packed cubed-sphere launches for paired FV3 columns,
   monotone PPM rows, small CUDA halos and sparse emission profiles.
   CUDA graph replay remains a separate opt-in experiment.

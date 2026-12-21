@@ -43,7 +43,7 @@ writers that turn these fields into transport binaries live in
 | Files | IT: daily `GEOSIT.YYYYMMDD.<collection>.C<Nc>.nc`; FP: hourly `tavg_1hr_ctm` (HH30) + `inst_1hr_ctm` (HH00) files | `<root>/ml_an_native_core/era5_core_YYYYMMDD.grib` (+ `ml_fc_convection/`, `sfc_an_native/`) | GES DISC `M2I3NVASM`/`M2T3NVASM`, or GEOS-Chem `MERRA2.YYYYMMDD.<tag>.05x0625.nc4` |
 | `windows_per_day` | 24 | 24 | 8 (3-hour blocks) |
 | Level order | detected from `DELP`, flipped to top-down | canonical GRIB order is top-down | detected from `QV`, flipped to top-down |
-| Horizontal flux | `MFXC`/`MFYC` divided by `mass_flux_dt` | built from winds by the writer | built from winds by the writer |
+| Horizontal flux | `MFXC`/`MFYC` divided by `mass_flux_dt`, total air → dry | built from winds by the writer | built from winds by the writer |
 | Fills `RawWindow` | yes (`read_window!`) | no | no |
 | `supports_day_threading` | `false` | `false` | `false` |
 
@@ -58,16 +58,19 @@ source-specific constructors extend its protocols in each child's `configuration
 ## Invariants
 
 - Readers return top-down arrays (`k = 1` at the model top).
-- GEOS `MFXC`/`MFYC` are dry and pass through unchanged apart from the
-  `1 / mass_flux_dt` scaling; `PS` and `DELP` are moist and are converted with
-  `QV` (`endpoint_dry_mass!`); `CMFMC` and `DTRAIN` are converted to dry with
-  the window-mean `QV`.
+- GEOS `MFXC`/`MFYC` are total-air fluxes through the FV3 west/south faces
+  of each cell; the reader scales them by `1 / mass_flux_dt` and converts them
+  to dry air with a `(1 - q)` face factor (`native_mass_flux_basis`,
+  `cs_total_air_fluxes_to_dry!`, rule `[preprocessing].flux_face_humidity`);
+  `PS` and `DELP` are moist and are converted with `QV`
+  (`endpoint_dry_mass!`); `CMFMC` and `DTRAIN` are converted to dry with the
+  window-mean `QV`.
 - GEOS `mass_flux_dt` defaults to `450` s; the loader accepts
   `[preprocessing].mass_flux_dt_seconds` in 100–3600 that divides 3600 exactly,
   and warns outside 400–500. `[preprocessing].level_orientation` must be
   `auto` (default), `bottom_up` or `top_down`; anything else throws.
 - GEOS-FP requires both `tavg_1hr_ctm_c0720_v72` (DELP for orientation,
-  dry MFXC/MFYC) and `inst_1hr_ctm_c0720_v72` (endpoint PS/QV), in the flat
+  total-air MFXC/MFYC) and `inst_1hr_ctm_c0720_v72` (endpoint PS/QV), in the flat
   root or `YYYYMMDD/` subdirectories. Window n is `(n-1):00`..`n:00` UTC;
   its endpoint dry DELP is `(1-QV_inst) * (ΔA + ΔB*PS_inst)`, using the
   same `endpoint_dry_mass!` as GEOS-IT. Tavg PS/DELP are window means and

@@ -27,6 +27,17 @@ close_day!(handles::GEOSDayHandles) = close_geos_day!(handles)
 close_day!(handles::GEOSFPNativeDayHandles) = close_geosfp_native_day!(handles)
 
 """
+    source_panel_convention(settings) -> GEOSNativePanelConvention
+
+Panel convention of the archived GEOS cubed sphere. The source mesh
+(`source_grid`) and the total-air → dry flux conversion
+(`_native_fluxes_to_dry!`) both take their panel connectivity from it, and
+the target geometry must use the same convention
+(`_validate_geos_native_panel_convention`).
+"""
+source_panel_convention(::AbstractGEOSSettings) = GEOSNativePanelConvention()
+
+"""
     source_grid(settings::GEOSSettings) -> CubedSphereMesh
 
 The native source mesh GEOS data is archived on (`Nc × Nc` per panel,
@@ -34,7 +45,7 @@ GEOS-native panel convention).
 """
 function source_grid(settings::GEOSSettings; FT::Type{<:AbstractFloat}=Float64)
     return CubedSphereMesh(; Nc = settings.Nc, FT = FT,
-                            convention = GEOSNativePanelConvention(),
+                            convention = source_panel_convention(settings),
                             radius = FT(EARTH_RADIUS))
 end
 
@@ -91,7 +102,8 @@ end
     Fill `raw` in place with one window of GEOS data on the source CS grid.
     Both endpoints (t_n, t_{n+1}) carry dry DELP + dry PS reconstructed from
     PS_total via the hybrid coordinate, plus the original QV. Dynamics-step
-    `am`/`bm` are MFXC/MFYC scaled by `1/mass_flux_dt`.
+    `am`/`bm` are the total-air MFXC/MFYC (west/south faces) scaled by
+    `1/mass_flux_dt` and converted to dry air with a `(1 - q)` face factor.
 
 The signature matches the canonical `AbstractMetSettings` contract
 declared in `met_sources.jl::read_window!`.
@@ -121,7 +133,7 @@ function read_window!(raw::RawWindow{FT}, settings::GEOSSettings,
               "open the day with `next_day_handle=true` and ensure the next-day file is on disk")
     end
 
-    # ---- Dynamics-step horizontal mass transport (dry, /mass_flux_dt) ----
+    # ---- Dynamics-step horizontal mass transport (total air, /mass_flux_dt) ----
     inv_dt = inv(FT(settings.mass_flux_dt))
     mfxc_raw = _read_panels_3d(handles.ctm_a1, "MFXC", win_idx, or; FT=FT)
     mfyc_raw = _read_panels_3d(handles.ctm_a1, "MFYC", win_idx, or; FT=FT)
@@ -131,7 +143,8 @@ function read_window!(raw::RawWindow{FT}, settings::GEOSSettings,
     @assert raw.qv      !== nothing "GEOS RawWindow must carry qv"
     @assert raw.qv_next !== nothing "GEOS RawWindow must carry qv_next"
     _fill_endpoints_and_fluxes!(raw, ps_n_total, qv_n_panels, ps_np1_total,
-                               qv_np1_panels, mfxc_raw, mfyc_raw, vc, inv_dt)
+                               qv_np1_panels, mfxc_raw, mfyc_raw, vc, inv_dt,
+                               settings)
 
     if settings.include_surface || settings.include_vdiff_fields
         _read_geos_surface_window!(raw, handles, win_idx)
@@ -155,8 +168,9 @@ come from inst_1hr_ctm files stamped (n-1)00 and n00, with next-day 0000
 ending window 24. The shared GEOS-IT `endpoint_dry_mass!` constructs
 `m[k] = (1-QV[k]) * (ΔA[k] + ΔB[k]*PS_inst)` and `ps = sum(m; dims=3)`.
 Tavg DELP describes the mean window, so it cannot represent either endpoint;
-it supplies the level-order detection only. Dry MFXC/MFYC come from the
-window's tavg HH30 file and retain their `1/mass_flux_dt` scaling (450 s).
+it supplies the level-order detection only. Total-air MFXC/MFYC come from the
+window's tavg HH30 file, retain their `1/mass_flux_dt` scaling (450 s) and
+are converted to dry air as for GEOS-IT.
 All fields use the existing native panel layout and detected level order.
 """
 function read_window!(raw::RawWindow{FT}, settings::GEOSSettings{:geosfp},
@@ -195,7 +209,8 @@ function read_window!(raw::RawWindow{FT}, settings::GEOSSettings{:geosfp},
     @assert raw.qv      !== nothing "GEOS-FP RawWindow must carry qv"
     @assert raw.qv_next !== nothing "GEOS-FP RawWindow must carry qv_next"
     _fill_endpoints_and_fluxes!(raw, ps_n_total, qv_n_panels, ps_np1_total,
-                               qv_np1_panels, mfxc_raw, mfyc_raw, vc, inv_dt)
+                               qv_np1_panels, mfxc_raw, mfyc_raw, vc, inv_dt,
+                               settings)
     if settings.include_surface
         _read_geosfp_surface_window!(raw, handles.physics, win_idx)
     end
@@ -460,7 +475,8 @@ _read_panels_3d(ds::NCDataset, name, win_idx, orientation; FT) =
     _read_panels_3d(ds[name], win_idx, orientation; FT=FT)
 
 function _fill_endpoints_and_fluxes!(raw, ps_n_total, qv_n_panels, ps_np1_total,
-                                    qv_np1_panels, mfxc_raw, mfyc_raw, vc, inv_dt)
+                                    qv_np1_panels, mfxc_raw, mfyc_raw, vc, inv_dt,
+                                    settings::AbstractGEOSSettings)
     for p in 1:6
         copyto!(raw.qv[p],      qv_n_panels[p])
         copyto!(raw.qv_next[p], qv_np1_panels[p])
@@ -469,5 +485,7 @@ function _fill_endpoints_and_fluxes!(raw, ps_n_total, qv_n_panels, ps_np1_total,
         _scale_flux!(raw.am[p], mfxc_raw[p], inv_dt)
         _scale_flux!(raw.bm[p], mfyc_raw[p], inv_dt)
     end
+    # Native resolution, before staggering, coarsening and balance.
+    _native_fluxes_to_dry!(native_mass_flux_basis(settings), raw, settings)
     return raw
 end

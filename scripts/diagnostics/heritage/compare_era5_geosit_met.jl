@@ -8,7 +8,9 @@
 #
 # CRITICAL: the two sources use DIFFERENT mass-flux bases:
 #   ERA5  binary: am, bm are MOIST mass fluxes  (mass_basis="moist")
-#   GEOS-IT raw:  MFXC, MFYC are DRY mass fluxes (FV3 dynamics)
+#   GEOS-IT raw:  MFXC, MFYC are TOTAL-AIR mass fluxes (FV3 dynamics; this
+#                 script first said dry without evidence, corrected 2026-12-19:
+#                 FV3 advects total-air delp, GCHP 14.8.1 multiplies by 1-SPHU0)
 #                 DELP is MOIST pressure thickness
 #                 QV is specific humidity (from I3 collection)
 #
@@ -208,8 +210,8 @@ function main()
 
     println("\n--- GEOS-IT raw (timestep 1) ---")
     field_stats("DELP", geos.delp; units="Pa")
-    field_stats("MFXC (DRY)", geos.mfxc; units="Pa·m² accum")
-    field_stats("MFYC (DRY)", geos.mfyc; units="Pa·m² accum")
+    field_stats("MFXC (total air)", geos.mfxc; units="Pa·m² accum")
+    field_stats("MFYC (total air)", geos.mfyc; units="Pa·m² accum")
     field_stats("PS", geos.ps; units="Pa")
     field_stats("QV", geos.qv; units="kg/kg")
     field_stats("T", geos.t_air; units="K")
@@ -256,7 +258,7 @@ function main()
     # --- 2d: Mass flux magnitude comparison ---
     println("\n--- Mass flux magnitudes ---")
     println("  NOTE: ERA5 am/bm are MOIST [kg per substep]")
-    println("        GEOS MFXC/MFYC are DRY [Pa·m² accumulated over dt_dyn≈450s]")
+    println("        GEOS MFXC/MFYC are TOTAL AIR [Pa·m² accumulated over dt_dyn≈450s]")
 
     # ERA5 flux stats
     era5_am_rms = sqrt(mean(era5.am .^ 2))
@@ -266,7 +268,7 @@ function main()
     #   mass_flux_kg_per_s = MFXC / (g × dt_dyn)
     # where MFXC is accumulated over dt_dyn ≈ 450 s
     dt_dyn = 450.0  # GEOS dynamics timestep [s]
-    geos_am_kgs = geos.mfxc ./ (GRAV * dt_dyn)  # DRY kg/s
+    geos_am_kgs = geos.mfxc ./ (GRAV * dt_dyn)  # total-air kg/s
     geos_bm_kgs = geos.mfyc ./ (GRAV * dt_dyn)
 
     geos_am_rms = sqrt(mean(geos_am_kgs .^ 2))
@@ -280,9 +282,9 @@ function main()
     era5_bm_kgs_rms = era5_bm_rms / era5_dt_sub
 
     @info @sprintf("  ERA5 |am| RMS (moist, kg/s) = %.4e", era5_am_kgs_rms)
-    @info @sprintf("  GEOS |MFX| RMS (dry, kg/s)  = %.4e", geos_am_rms)
+    @info @sprintf("  GEOS |MFX| RMS (moist, kg/s) = %.4e", geos_am_rms)
     @info @sprintf("  ERA5 |bm| RMS (moist, kg/s) = %.4e", era5_bm_kgs_rms)
-    @info @sprintf("  GEOS |MFY| RMS (dry, kg/s)  = %.4e", geos_bm_rms)
+    @info @sprintf("  GEOS |MFY| RMS (moist, kg/s) = %.4e", geos_bm_rms)
 
     # Expected relationship: am_moist ≈ am_dry / (1 - qv)
     # For global mean qv ≈ 2.5e-3: factor ≈ 1.0025 — a 0.25% correction
@@ -339,7 +341,7 @@ function main()
       - 34 merged levels (from ERA5 L137)
 
     GEOS-IT raw (CTM_A1.C180.nc):
-      - MFXC, MFYC are DRY mass fluxes [Pa·m² accumulated over 450s]
+      - MFXC, MFYC are TOTAL-AIR mass fluxes [Pa·m² accumulated over 450s]
       - DELP is MOIST pressure thickness [Pa]
       - QV from I3 is specific humidity [kg/kg]
       - 72 native levels (bottom-to-top in file, flipped to TOA-first above)
@@ -348,11 +350,11 @@ function main()
     To compare on a COMMON DRY basis:
       ERA5: am_dry = am_moist × (1 - qv_face)
             m_dry  = m_moist × (1 - qv)
-      GEOS: am_dry = MFXC / (g × dt_dyn)  [already dry]
+      GEOS: am_dry = MFXC / (g × dt_dyn) × (1 - qv_face)
             m_dry  = DELP × area / g × (1 - qv)
 
     To compare on a COMMON MOIST basis:
-      GEOS: am_moist = MFXC / (g × dt_dyn) / (1 - qv_face)
+      GEOS: am_moist = MFXC / (g × dt_dyn)  [total air as archived]
             m_moist  = DELP × area / g
     """)
 

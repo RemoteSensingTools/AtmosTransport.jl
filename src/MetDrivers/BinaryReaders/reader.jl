@@ -191,6 +191,36 @@ function _check_tm5_convection_provenance(reader::TransportBinaryReader)
     return nothing
 end
 
+"""
+    _check_geos_mass_flux_convention(reader) -> nothing
+
+Reject, on opening, a binary of the GEOS native cubed-sphere preprocessor
+(header key [`GEOS_NATIVE_BINARY_MARKER_KEY`](@ref)) that does not record the
+current [`GEOS_MASS_FLUX_CONVENTION`](@ref). Binaries written before that record
+put `MFXC`/`MFYC` on the east/north faces, one cell off the FV3 west/south
+faces, and kept them as total air, so their horizontal and vertical mass
+fluxes are wrong. Binaries of other preprocessors are not checked.
+"""
+function _check_geos_mass_flux_convention(reader::TransportBinaryReader)
+    raw = reader.header.raw_header
+    haskey(raw, GEOS_NATIVE_BINARY_MARKER_KEY) || return nothing
+    name = basename(reader.path)
+    convention = get(raw, GEOS_MASS_FLUX_CONVENTION_KEY, nothing)
+    convention === nothing && throw(ArgumentError(
+        "$name: GEOS native binary without `$(GEOS_MASS_FLUX_CONVENTION_KEY)`, written " *
+        "before the fix of the GEOS mass-flux convention: it put MFXC/MFYC on the " *
+        "east/north faces instead of the FV3 west/south faces and kept them as total " *
+        "air, so its horizontal and vertical mass fluxes are wrong. Regenerate the " *
+        "binary with the current preprocessor (scripts/preprocessing/" *
+        "preprocess_transport_binary.jl with the same preprocessing config)."))
+    String(convention) == GEOS_MASS_FLUX_CONVENTION || throw(ArgumentError(
+        "$name: GEOS native binary records `$(GEOS_MASS_FLUX_CONVENTION_KEY) = " *
+        "$(repr(convention))`, but this version reads only " *
+        "$(repr(GEOS_MASS_FLUX_CONVENTION)). Regenerate the binary with the current " *
+        "preprocessor."))
+    return nothing
+end
+
 has_cmfmc(r::TransportBinaryReader) = :cmfmc in r.header.payload_sections
 "Whether the binary carries the explicit DTRAIN payload (reader or capability summary)."
 has_dtrain(r::TransportBinaryReader) = :dtrain in r.header.payload_sections
@@ -246,6 +276,7 @@ function TransportBinaryReader(bin_path::String; FT::Type{<:AbstractFloat} = Flo
         end
         _check_tm5_convection_provenance(reader)
         _check_tm5_convection_basis(reader)
+        _check_geos_mass_flux_convention(reader)
         return reader
     catch
         isopen(io) && close(io)

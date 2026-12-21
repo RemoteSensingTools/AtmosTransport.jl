@@ -141,3 +141,22 @@ hours before claiming a complete 24-analysis day. For example:
 ```bash
 julia --startup-file=no --project=test scripts/diagnostics/tm5_default_quadrature.jl native-day SPECTRAL_DIR 2021-12-01 OUT
 ```
+
+## GEOS native flux residuals
+
+`geos_native_flux_residuals.jl` reads one GEOS-IT C180 day (read-only) and
+prints, for each requested hourly window, the column mass residual before the
+column balance (area-weighted RMS in Pa/h over interior, panel-edge and
+panel-corner cells) and the size of the balance correction, for four readings
+of `MFXC`/`MFYC`: east/north faces in total air (the reading before
+2026-12-19, re-created in the script), west/south faces in total air, and
+west/south faces converted to dry air with the `"centered"` and `"gchp_cell"`
+face rules. It calls the production reader, staggering and balance.
+
+```bash
+julia --project=. scripts/diagnostics/geos_native_flux_residuals.jl \
+    ~/data/AtmosTransport/met/geosit_c180/raw_catrine 2021-12-01 4 12 20
+```
+
+Results and their interpretation:
+`docs/resources/developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md`.

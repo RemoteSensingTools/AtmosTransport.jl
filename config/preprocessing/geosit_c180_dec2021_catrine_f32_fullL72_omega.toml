@@ -17,6 +17,13 @@
 # Requires include_vdiff_fields=true (A3dyn OMEGA + I3 QV) and the identity
 # vertical transform (Nz == Nz_native = 72).
 #
+# CORRECTION (2026-12-19): the "intrinsic MFXC<->DELP residual M" above was
+# measured with MFXC/MFYC read on the east/north faces, one cell off the FV3
+# west/south faces; that face shift caused most of it (1460–1508 Pa/h RMS per cell
+# on GEOS-IT C180, about 100 Pa/h with the correct faces; docs/resources/
+# developer_notes/GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md). The motivation
+# of this closure needs re-evaluation; its behaviour is unchanged.
+#
 # Output: `~/data/AtmosTransport/met/geosit/C180/transport_binary_dec2021_catrine_f32_fullL72_omega/`
 # ===========================================================================
 

@@ -132,6 +132,22 @@ No equivalent correction is applied to `AM/BM` before horizontal advection.
 
 Result: not exact parity unless GCHP run is configured with humidity correction disabled.
 
+**Update 2026-12-19.** The division above is that of the GCHP checkout this
+audit read (14.8.0 still divides, `GCHPctmEnv_GridCompMod.F90:1410`). GCHP's
+standard (MAPL2) `GCHPctmEnv_GridCompMod.F90` multiplies instead since 14.8.1
+(PR #577), `MFX_EXPORT = MFX_EXPORT * (1.d0 - SPHU0_EXPORT)` (lines 1016-1019
+at tag 14.8.1), under `CORRECT_MASS_FLUX_FOR_HUMIDITY` (default 1, lines
+569-579). That turns the total-air `MFXC`/`MFYC` of FV3 into dry-air fluxes;
+dividing converts in the wrong direction. The 14.8.1 MAPL3 file
+`GCHPctmEnv_GridCompMod.mapl3.F90` still divides (lines 375-379), with the
+switch default `.false.` (lines 210-214). The native GEOS preprocessor now converts `MFXC`/`MFYC` to
+dry air at native resolution with a `(1 - q)` face factor:
+`flux_face_humidity = "centered"` (default) takes the mean of the two cells
+sharing the face, `"gchp_cell"` the cell whose west/south face stores the
+flux, GCHP's spatial rule. Both use the window mean of the two endpoint
+humidities, whereas GCHP takes `SPHU0` at the start of each transport step.
+Evidence: [GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md](GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md).
+
 ## Advection Core Parity
 
 ## 4) Horizontal finite-volume kernel
@@ -208,7 +224,7 @@ High-confidence matches:
 Material differences from exact GCHP:
 
 1. No active `PS1/PS2 + SPHU1/SPHU2 -> DryPLE0/DryPLE1` pressure-edge construction in advection.
-2. No `MFX/MFY /= (1-SPHU0)` humidity correction (GCHP default behavior is enabled).
+2. No `MFX/MFY /= (1-SPHU0)` humidity correction (GCHP default behavior is enabled). Superseded 2026-12-19: see the update in section 3.
 3. Global `nsplt` simplification vs GCHP per-level `ksplt(k)` unless `GLOBAL_CFL` is used.
 
 For strict 1:1 parity, these three items need to be aligned.

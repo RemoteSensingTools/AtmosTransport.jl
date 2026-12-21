@@ -7,7 +7,7 @@
 #
 #   1. read_window! produces both endpoints + window-integrated fluxes.
 #   2. Level-flip turns bottom-up source into top-down output.
-#   3. mass_flux_dt scaling: am[i] = MFXC[i]/dt and similarly for bm.
+#   3. mass_flux_dt scaling and dry basis: am[i] = (1 - qv) MFXC[i]/dt, likewise bm.
 #   4. Endpoint dry-mass closure: Σ DELP_dry[k] == PS_dry exactly.
 #   5. Window-edge plumbing: the right endpoint of window 1 equals the
 #      left endpoint of window 2 (i.e. CTM_I1 hour 2 used for both).
@@ -223,17 +223,16 @@ end
         end
     end
 
-    @testset "mass_flux_dt scaling: am = MFXC / mass_flux_dt (no humidity correction)" begin
-        # GEOS-IT MFXC and MFYC are already DRY mass fluxes per GMAO; the
-        # reader only scales by `1 / mass_flux_dt` and does NOT multiply by
-        # (1 - qv). Multiplying by (1-qv) would double-dry, biasing transport
-        # low (codex P2 finding 2026-04-24).
+    @testset "mass_flux_dt scaling and dry basis: am = (1 - qv) MFXC / mass_flux_dt" begin
+        # GEOS MFXC/MFYC are total-air fluxes; the reader divides by
+        # `mass_flux_dt` and converts them to dry air. With uniform qv every
+        # face humidity rule gives the factor (1 - qv).
         handles = open_day(settings, Date(2021,12,1))
         try
             raw = allocate_raw_window(settings; FT=FT_TEST, Nz=NZ)
             read_window!(raw, settings, handles, Date(2021,12,1), 1)
-            @test all(isapprox.(raw.am[1], 50.0 / 450.0; rtol = 1e-12))
-            @test all(isapprox.(raw.bm[1], 30.0 / 450.0; rtol = 1e-12))
+            @test all(isapprox.(raw.am[1], (1 - 0.005) * 50.0 / 450.0; rtol = 1e-12))
+            @test all(isapprox.(raw.bm[1], (1 - 0.005) * 30.0 / 450.0; rtol = 1e-12))
         finally
             close_day!(handles)
         end

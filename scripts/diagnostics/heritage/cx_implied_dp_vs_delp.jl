@@ -36,7 +36,7 @@ function main()
     cx   = P.GEOS._read_panels_3d(reader.handles.ctm_a1, "CX",   WIN, or; FT=FT)
     delp = P.GEOS._read_panels_3d(reader.handles.ctm_a1, "DELP", WIN, or; FT=FT)
 
-    # dp_flux on the east face of cell i = MFXC[i]/CX[i]/area; the implied dp
+    # dp_flux on the west face of cell i (FV3 storage) = MFXC[i]/CX[i]/area; the implied dp
     # (×const) the flux carried. Compare to the cell DELP (the analyzed dp).
     # Report SH per-level: median ratio dp_flux/DELP (≈ const if consistent),
     # the grid-scale roughness of that ratio (0 if consistent), and the rel gap.

@@ -13,6 +13,14 @@
 #
 # Test: regen Dec 1, adv-only, compare SH-UTLS co2_natural fingering vs the
 # merged endpoint-closure binary (Path-A).
+#
+# CORRECTION (2026-12-19): the grid-scale residual this experiment targets was
+# measured with MFXC/MFYC read on the east/north faces, one cell off the FV3
+# west/south faces; that face shift, not a column moisture source, caused most
+# of it (1460–1508 Pa/h RMS per cell on GEOS-IT C180, about 100 Pa/h with the
+# correct faces; docs/resources/developer_notes/
+# GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md). The motivation and
+# thresholds of this closure need re-evaluation; its behaviour is unchanged.
 # ===========================================================================
 
 [source]

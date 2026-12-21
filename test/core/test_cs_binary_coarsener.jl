@@ -21,6 +21,8 @@ using .AtmosTransport.Preprocessing: coarsen_nested_cs_transport_binary
         ustar = panels2(0.4), hflux = panels2(50), t2m = panels2(280),
     )
 
+    geos_flux_key = AtmosTransport.Parameters.GEOS_MASS_FLUX_CONVENTION_KEY
+
     mktempdir() do dir
         source_path = joinpath(dir, "source_c6.bin")
         output_path = joinpath(dir, "output_c2.bin")
@@ -30,7 +32,8 @@ using .AtmosTransport.Preprocessing: coarsen_nested_cs_transport_binary
             extra_header = Dict{String, Any}(
                 "date" => "2021-01-01", "adaptive_substeps" => true,
                 "geos_global_mass_pin_enabled" => true,
-                "mass_fix_target_ps_dry_pa" => 98_325.0)
+                "mass_fix_target_ps_dry_pa" => 98_325.0,
+                geos_flux_key => AtmosTransport.Parameters.GEOS_MASS_FLUX_CONVENTION)
             horizontal_balance === nothing ||
                 (extra_header["horizontal_balance"] = horizontal_balance)
             writer = AtmosTransport.MetDrivers.open_streaming_cs_transport_binary(
@@ -70,6 +73,8 @@ using .AtmosTransport.Preprocessing: coarsen_nested_cs_transport_binary
             @test AtmosTransport.MetDrivers.surface_pressure_basis(reader) isa
                   DrySurfacePressure
             @test !haskey(reader.header.raw_header, "geos_global_mass_pin_enabled")
+            @test reader.header.raw_header[geos_flux_key] ==
+                  AtmosTransport.Parameters.GEOS_MASS_FLUX_CONVENTION
             @test reader.header.raw_header["validation_status"] ==
                   "testing_only_not_yet_scientifically_validated"
             # Legacy binaries predate this provenance field. The coarsener

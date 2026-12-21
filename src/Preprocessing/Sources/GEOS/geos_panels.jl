@@ -394,17 +394,34 @@ function endpoint_dry_mass!(delp_dry::AbstractArray{FT,3},
 end
 
 # ---------------------------------------------------------------------------
-# Mass-flux scaling.
+# Mass-flux scaling and basis.
 #
-# MFXC and MFYC in GEOS-IT and GEOS-FP CTM files are ALREADY dry mass fluxes
-# (per the in-tree diagnostic
-# `scripts/diagnostics/heritage/compare_era5_geosit_met.jl` and GMAO docs:
-# "GEOS am_moist = MFXC / (g × dt_dyn) / (1 − qv)"; getting MOIST from
-# native MFXC requires *dividing* by `(1 − qv)`, so multiplying by it would
-# double-dry). The reader therefore only divides by `mass_flux_dt` to convert
-# the dynamics-step accumulated quantity to a rate-like quantity; no humidity
-# correction is applied here.
+# MFXC and MFYC in GEOS-IT and GEOS-FP CTM files are TOTAL-air mass fluxes:
+# the FV3 dycore advects its total-air `delp`, and GEOS exports the
+# accumulated flux without a humidity factor (FVdycoreCubed
+# `DynCore_GridCompMod.F90`; GCHP's standard `GCHPctmEnv` converts them with
+# `MFX * (1 - SPHU0)` since 14.8.1). `_scale_flux!` divides the dynamics-step amount by
+# `mass_flux_dt`; `native_mass_flux_basis` declares the basis, and the reader
+# converts to dry air at native resolution (`_native_fluxes_to_dry!`).
 # ---------------------------------------------------------------------------
+
+"""
+    native_mass_flux_basis(settings) -> AbstractMassBasis
+
+Air-mass basis of a source's archived horizontal mass fluxes. GEOS
+`MFXC`/`MFYC` are total-air (`MoistBasis()`); the reader converts them to
+dry air before any other use.
+"""
+native_mass_flux_basis(::AbstractGEOSSettings) = MoistBasis()
+
+# Bring the raw native fluxes to the dry basis of every GEOS binary.
+_native_fluxes_to_dry!(::DryBasis, raw, _settings) = raw
+function _native_fluxes_to_dry!(::MoistBasis, raw, settings::GEOSSettings)
+    cs_total_air_fluxes_to_dry!(raw.am, raw.bm, raw.qv, raw.qv_next,
+                                settings.flux_face_humidity,
+                                panel_connectivity_for(source_panel_convention(settings)))
+    return raw
+end
 
 function _scale_flux!(am::AbstractArray{FT,3},
                       mfxc_raw::AbstractArray{FT,3},
