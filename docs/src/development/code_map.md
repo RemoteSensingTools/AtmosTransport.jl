@@ -12,18 +12,18 @@ Dependencies include static imports, qualified references, shared-module name us
 
 ## `ext`
 
-Size: **71952 bytes / 20557.7 tokens**. Public names: **0**.
+Size: **71973 bytes / 20563.7 tokens**. Public names: **0**.
 
-Depends on: `src`, `src/Extras/Visualization`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Reconstruction`, `src/Operators/Convection`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/SurfaceFlux`, `src/Parameters`, `src/Preprocessing`, `src/Preprocessing/Core`, `src/Preprocessing/Spectral`, `src/Tape`.
+Depends on: `src`, `src/Extras/Visualization`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/CubedSphere`, `src/Operators/Advection/Reconstruction`, `src/Operators/Convection`, `src/Operators/Convection/CMFMC`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/SurfaceFlux`, `src/Parameters`, `src/Preprocessing`, `src/Preprocessing/Core`, `src/Preprocessing/Spectral`, `src/Tape`.
 
 Used by: none.
 
 Files:
 
 - `AtmosTransportAMDGPUExt.jl` (2997 bytes)
-- `AtmosTransportCUDAExt.jl` (11380 bytes)
+- `AtmosTransportCUDAExt.jl` (11436 bytes)
 - `AtmosTransportMakieExt.jl` (52491 bytes)
-- `AtmosTransportMetalExt.jl` (4094 bytes)
+- `AtmosTransportMetalExt.jl` (4059 bytes)
 - `AtmosTransportNVTXExt.jl` (990 bytes)
 
 Forward ↔ adjoint mirrors:
@@ -32,7 +32,7 @@ None recorded.
 
 ## `src`
 
-Size: **90046 bytes / 25727.4 tokens**. Public names: **78**.
+Size: **92191 bytes / 26340.3 tokens**. Public names: **79**.
 
 Depends on: `src/Adjoints`, `src/Diagnostics`, `src/Extras/Analysis`, `src/Extras/Downloads`, `src/Extras/Visualization`, `src/GriddedIO`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Models`, `src/Observations`, `src/Operators`, `src/Output`, `src/Parameters`, `src/Preprocessing`, `src/Preprocessing/Core`, `src/Preprocessing/Sources/ERA5`, `src/Quantities`, `src/Regridding`, `src/State`, `src/Tape`.
 
@@ -40,7 +40,7 @@ Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Adjoints/Inversio
 
 Files:
 
-- `Architectures.jl` (44185 bytes)
+- `Architectures.jl` (46330 bytes)
 - `AtmosTransport.jl` (14695 bytes)
 - `AtomicFiles.jl` (8586 bytes)
 - `ConfigChecks.jl` (8030 bytes)
@@ -366,7 +366,7 @@ None recorded.
 
 ## `src/MetDrivers/BinaryReaders`
 
-Size: **112108 bytes / 32030.9 tokens**. Public names: **53**.
+Size: **112186 bytes / 32053.1 tokens**. Public names: **53**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/Parameters`, `src/State`.
 
@@ -375,7 +375,7 @@ Used by: `src`, `src/Adjoints/Footprint`, `src/Diagnostics`, `src/MetDrivers`, `
 Files:
 
 - `BinaryReaders.jl` (4296 bytes)
-- `cubed_sphere_driver.jl` (25155 bytes)
+- `cubed_sphere_driver.jl` (25233 bytes)
 - `cubed_sphere_reader.jl` (10087 bytes)
 - `driver.jl` (26805 bytes)
 - `inspect.jl` (5987 bytes)
@@ -465,7 +465,7 @@ None recorded.
 
 ## `src/Models/Runner`
 
-Size: **105049 bytes / 30014.0 tokens**. Public names: **10**.
+Size: **104996 bytes / 29998.9 tokens**. Public names: **10**.
 
 Depends on: `src`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Grids`, `src/MetDrivers`, `src/MetDrivers/BinaryFormat`, `src/MetDrivers/BinaryReaders`, `src/Models/Core`, `src/Models/Runner/DrivenRunner`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/Reconstruction`, `src/Operators/Chemistry`, `src/Operators/Convection`, `src/Operators/Convection/CMFMC`, `src/Operators/Convection/IFS`, `src/Operators/Convection/TM5`, `src/Operators/Diffusion`, `src/Operators/StepPlan`, `src/Operators/SurfaceFlux`, `src/State`, `src/State/Fields`.
 
@@ -479,8 +479,8 @@ Files:
 - `Runner.jl` (2192 bytes)
 - `adjoint_schedule.jl` (22325 bytes)
 - `driven_physics_refresh.jl` (17081 bytes)
-- `driven_stepping.jl` (22571 bytes)
-- `driven_window_state.jl` (12746 bytes)
+- `driven_stepping.jl` (22523 bytes)
+- `driven_window_state.jl` (12741 bytes)
 
 Forward ↔ adjoint mirrors:
 
@@ -635,7 +635,7 @@ Forward ↔ adjoint mirrors:
 
 ## `src/Operators/Advection/CubedSphere`
 
-Size: **162047 bytes / 46299.1 tokens**. Public names: **4**.
+Size: **162640 bytes / 46468.6 tokens**. Public names: **4**.
 
 Depends on: `src`, `src/Grids`, `src/Operators`, `src/Operators/Advection`, `src/Operators/Advection/Reconstruction`, `src/Operators/Advection/Structured`, `src/Parameters`.
 
@@ -655,8 +655,8 @@ Files:
 - `cs_sweep_x.jl` (2276 bytes)
 - `cs_sweep_y.jl` (2276 bytes)
 - `cs_sweep_z.jl` (5476 bytes)
-- `vertical_fv3_profile.jl` (26356 bytes)
-- `vertical_fv3_profile_adjoint.jl` (13174 bytes)
+- `vertical_fv3_profile.jl` (26503 bytes)
+- `vertical_fv3_profile_adjoint.jl` (13620 bytes)
 
 Forward ↔ adjoint mirrors:
 
@@ -712,7 +712,7 @@ None recorded.
 
 ## `src/Operators/Chemistry`
 
-Size: **12841 bytes / 3668.9 tokens**. Public names: **4**.
+Size: **12838 bytes / 3668.0 tokens**. Public names: **4**.
 
 Depends on: `src`, `src/MetDrivers`, `src/Operators`, `src/State`, `src/State/Fields`.
 
@@ -721,7 +721,7 @@ Used by: `src/Adjoints`, `src/Adjoints/Footprint`, `src/Models/Core`, `src/Model
 Files:
 
 - `Chemistry.jl` (10747 bytes)
-- `chemistry_kernels.jl` (2094 bytes)
+- `chemistry_kernels.jl` (2091 bytes)
 
 Forward ↔ adjoint mirrors:
 
@@ -749,19 +749,19 @@ None recorded.
 
 ## `src/Operators/Convection/CMFMC`
 
-Size: **98020 bytes / 28005.7 tokens**. Public names: **9**.
+Size: **98331 bytes / 28094.6 tokens**. Public names: **9**.
 
 Depends on: `src`, `src/Grids`, `src/MetDrivers`, `src/Operators`, `src/Operators/Convection`, `src/Operators/Convection/TM5`, `src/State`.
 
-Used by: `src/Adjoints`, `src/Adjoints/Footprint`, `src/Models/Physics`, `src/Models/Runner`, `src/Models/Runner/DrivenRunner`, `src/Operators/Convection`.
+Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Models/Physics`, `src/Models/Runner`, `src/Models/Runner/DrivenRunner`, `src/Operators/Convection`.
 
 Files:
 
 - `CMFMC.jl` (1262 bytes)
-- `CMFMCConvection.jl` (18785 bytes)
+- `CMFMCConvection.jl` (18809 bytes)
 - `CMFMCMatrixConvection.jl` (13269 bytes)
 - `adjoint_kernels.jl` (7606 bytes)
-- `cmfmc_kernels.jl` (44720 bytes)
+- `cmfmc_kernels.jl` (45007 bytes)
 - `cmfmc_matrix_kernels.jl` (7578 bytes)
 - `workspace.jl` (4800 bytes)
 
@@ -813,7 +813,7 @@ Forward ↔ adjoint mirrors:
 
 ## `src/Operators/Diffusion`
 
-Size: **161993 bytes / 46283.7 tokens**. Public names: **27**.
+Size: **162480 bytes / 46422.9 tokens**. Public names: **27**.
 
 Depends on: `src`, `src/MetDrivers`, `src/Operators`, `src/Parameters`, `src/State`, `src/State/Fields`.
 
@@ -821,16 +821,16 @@ Used by: `ext`, `src/Adjoints`, `src/Adjoints/Footprint`, `src/Adjoints/Inversio
 
 Files:
 
-- `Diffusion.jl` (3447 bytes)
+- `Diffusion.jl` (3464 bytes)
 - `LocalHoltslagBovilleKzField.jl` (7493 bytes)
 - `TM5CalcKzzCSField.jl` (4524 bytes)
-- `TM5CalcKzzField.jl` (8047 bytes)
+- `TM5CalcKzzField.jl` (8565 bytes)
 - `WindowPBLKzField.jl` (5312 bytes)
 - `adjoint_kernels.jl` (7588 bytes)
-- `conservative_dkg.jl` (11517 bytes)
-- `diffusion_kernels.jl` (17829 bytes)
+- `conservative_dkg.jl` (11514 bytes)
+- `diffusion_kernels.jl` (17995 bytes)
 - `dz_helpers.jl` (20670 bytes)
-- `gchp_nonlocal_pbl.jl` (8854 bytes)
+- `gchp_nonlocal_pbl.jl` (8643 bytes)
 - `operators.jl` (27596 bytes)
 - `pbl_physics.jl` (11070 bytes)
 - `tm5_calc_kzz.jl` (11424 bytes)
@@ -1089,7 +1089,7 @@ None recorded.
 
 ## `src/Preprocessing/Spectral`
 
-Size: **183257 bytes / 52359.1 tokens**. Public names: **52**.
+Size: **183286 bytes / 52367.4 tokens**. Public names: **52**.
 
 Depends on: `src`, `src/GriddedIO`, `src/Grids`, `src/Parameters`, `src/Preprocessing/Core`, `src/Preprocessing/Vertical`.
 
@@ -1097,12 +1097,12 @@ Used by: `ext`, `src/Preprocessing`, `src/Preprocessing/PhysicsInputs`, `src/Pre
 
 Files:
 
-- `Spectral.jl` (3437 bytes)
+- `Spectral.jl` (3454 bytes)
 - `cpu_band_synthesis.jl` (3964 bytes)
 - `cs_face_gather.jl` (3097 bytes)
 - `cs_point_synthesis.jl` (2623 bytes)
 - `cs_polar_synthesis.jl` (5549 bytes)
-- `cs_spectral_integrals.jl` (7862 bytes)
+- `cs_spectral_integrals.jl` (7884 bytes)
 - `device_face_quadrature.jl` (5600 bytes)
 - `device_spectral_synthesis.jl` (12096 bytes)
 - `discovery.jl` (1527 bytes)
@@ -1111,7 +1111,7 @@ Files:
 - `mass_support.jl` (41507 bytes)
 - `reduced_spectral_synthesis.jl` (7032 bytes)
 - `spectral_hour_io.jl` (4471 bytes)
-- `spectral_integral_fluxes.jl` (15769 bytes)
+- `spectral_integral_fluxes.jl` (15759 bytes)
 - `spectral_io.jl` (13730 bytes)
 - `spectral_quadrature.jl` (7107 bytes)
 - `spectral_synthesis.jl` (24329 bytes)

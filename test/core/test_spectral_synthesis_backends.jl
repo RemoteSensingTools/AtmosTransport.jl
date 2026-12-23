@@ -322,7 +322,7 @@ end
     @test scale isa Float32
     samples = SS.synthesize_rings(spectra,device)
     pressure = zeros(Float32,size(samples,1),1)
-    SS.surface_pressure_samples!(SS.KernelAbstractions.CPU(),256)(pressure,samples,scale;ndrange=length(pressure))
+    foreach(i -> SS.surface_pressure_sample!(pressure,samples,scale,i), eachindex(pressure))
     expected = exp.(SS.synthesize_rings(SS.surface_spectra(H,T,cpu.plan),cpu)[:,1])
     @test maximum(abs.(vec(pressure).-expected)./expected) < 2e-7
 end

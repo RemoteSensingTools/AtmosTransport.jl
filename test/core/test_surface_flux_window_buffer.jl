@@ -165,8 +165,8 @@ end
 
 # A device stand-in on the CPU: its own array type (so Adapt must move data
 # into it), elementwise writes, and `similar` that stays on the "device".
-struct DeviceStandIn{T, N} <: AbstractArray{T, N}
-    data :: Array{T, N}
+struct DeviceStandIn{T, N, A <: AbstractArray{T, N}} <: AbstractArray{T, N}
+    data :: A
 end
 Base.size(a::DeviceStandIn) = size(a.data)
 Base.getindex(a::DeviceStandIn{T, N}, i::Vararg{Int, N}) where {T, N} = a.data[i...]
@@ -174,6 +174,9 @@ Base.setindex!(a::DeviceStandIn{T, N}, v, i::Vararg{Int, N}) where {T, N} = (a.d
 Base.similar(a::DeviceStandIn, ::Type{T}, dims::Dims) where {T} = DeviceStandIn(similar(a.data, T, dims))
 struct ToDeviceStandIn end
 Adapt.adapt_storage(::ToDeviceStandIn, x::Array) = DeviceStandIn(copy(x))
+Adapt.adapt_structure(::ToDeviceStandIn, a::DeviceStandIn) = a
+# A kernel launch converts the wrapped array, on the host as on a device.
+Adapt.adapt_structure(to, a::DeviceStandIn) = DeviceStandIn(Adapt.adapt(to, a.data))
 
 const BULK_STAGE_CALLS = Ref(0)
 function SF._bulk_copy_flux_slices!(dest::DeviceStandIn, copies::AbstractVector)

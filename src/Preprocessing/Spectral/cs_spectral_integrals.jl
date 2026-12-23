@@ -106,7 +106,7 @@ function integrate_surface_pressure!(ws::CSSpectralIntegralWorkspace, H, T)
     surface = synthesize_rings(spectra, ws.surface)
     ps = similar(surface, size(surface, 1), 1)
     backend = get_backend(ps)
-    surface_pressure_samples!(backend, 256)(ps, surface, pressure_scale; ndrange=length(ps))
+    launch_or_loop!(surface_pressure_sample!, backend, 256, length(ps), ps, surface, pressure_scale; sync = false)
     return (; surface, ps)
 end
 

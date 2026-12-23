@@ -17,6 +17,13 @@ package reads no others.
 | `USER`, `USERNAME` | `user` attribute of NetCDF snapshot files. | `src/Output/netcdf_schema.jl` |
 | `NO_COLOR`, `TERM` | ANSI colors in the run summary only when `NO_COLOR` is unset or empty and `TERM` is set and not `dumb`. | `src/Models/Runner/DrivenRunner/configuration.jl` |
 
+PoCL, which compiles the kernels for the CPU, reads this one itself; the
+package does not:
+
+| Variable | Effect |
+|---|---|
+| `POCL_CACHE_DIR` | Directory of the compiled CPU kernels (default `~/.cache/pocl`). Set it before Julia starts, for example when the home directory is small or slow. |
+
 ## Profiling and diagnostics
 
 | Variable | Effect | Read in |

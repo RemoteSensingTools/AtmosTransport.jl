@@ -1,11 +1,9 @@
 # Direct target integrals. TM5 tmm.F90:1866–1876, 2135–2147, 2167–2179,
 # 2428–2473. R*Rv/g (not R²/g) follows the two-radius Gauss identity.
 
-"""Convert synthesized log surface pressure to pressure [Pa] at each sample."""
-@kernel function surface_pressure_samples!(ps, surface, scale=nothing)
-    i = @index(Global)
-    i <= length(ps) && (ps[i, 1] = surface_pressure_value(surface[i, 1],scale))
-end
+"""Convert synthesized log surface pressure to pressure [Pa] at sample `i`."""
+@inline surface_pressure_sample!(ps, surface, scale, i) =
+    (i <= length(ps) && (ps[i, 1] = surface_pressure_value(surface[i, 1],scale)); nothing)
 
 """
 Form the TM5 face integrands and independent layer forcing at refined samples.
@@ -153,7 +151,7 @@ function integrate_surface_pressure!(ws::SpectralIntegralWorkspace, H, T; layout
     p = ws.synthesis.plan
     ps = similar(p.coeffs, eltype(p.coeffs), size(surface, 1), 1)
     backend = get_backend(ps)
-    surface_pressure_samples!(backend, 256)(ps, surface, pressure_scale; ndrange = length(ps))
+    launch_or_loop!(surface_pressure_sample!, backend, 256, length(ps), ps, surface, pressure_scale; sync = false)
     prefix = longitude_integrals!(ws.quadrature.rule, ps, ws, 1, ws.longitude.surface)
     synchronize(backend)
     return (; surface, ps, prefix)

@@ -199,6 +199,51 @@ end
                                      KernelAbstractions.CPU(), 256) === nothing
 end
 
+# The host kernel compiler must keep Julia's arithmetic: error-free sums and
+# stored results rely on it. `exp` and the like may differ, hence
+# `launch_or_loop!`. `muladd` is left out: a kernel always fuses it, host code
+# only where LLVM finds it profitable.
+module _HostArithmetic
+using AtmosTransport.Architectures: _two_sum, _neumaier_sum
+using KernelAbstractions: @kernel, @index
+@inline function arithmetic_at!(out, a, b, c, i)
+    x, y, z = a[i], b[i], c[i]
+    s, e = _two_sum(x, y)
+    t, r = _neumaier_sum(k -> k == 1 ? x : k == 2 ? y : z, 1:3, typeof(x))
+    values = (s, e, t, r, x * y + z, x * y - z * x, fma(x, y, z), x / y, sqrt(abs(x)), min(x, y), max(x, y))
+    for n in eachindex(values)
+        out[i, n] = values[n]
+    end
+    return nothing
+end
+@kernel function arithmetic!(out, a, b, c)
+    i = @index(Global, Linear)
+    @inbounds arithmetic_at!(out, a, b, c, i)
+end
+@inline exp_at!(out, x, i, j) = (out[i, j] += exp(x[i, j]); nothing)
+end
+
+@testset "host kernels keep Julia's arithmetic, launch_or_loop! its functions ($FT)" for FT in (Float32, Float64)
+    cpu = KernelAbstractions.CPU()
+    field(phase) = FT[(-1)^i * 10.0^(i % 7 - 3) * (1 + sin(phase * i)) for i in 1:1000]
+    # The last rows: `min` and `max` of NaN and of zeros of both signs.
+    a, b, c = [field(1); FT[NaN, 1, 0, -0.0]], [field(2); FT[1, NaN, -0.0, 0]], [field(3); ones(FT, 4)]
+    n = length(a)
+    kernel, host = zeros(FT, n, 11), zeros(FT, n, 11)
+    Arch.launch!(_HostArithmetic.arithmetic!, cpu, 256, n, kernel, a, b, c)
+    foreach(i -> _HostArithmetic.arithmetic_at!(host, a, b, c, i), 1:n)
+    @test isequal(kernel, host)
+    @test all(i -> big(a[i]) + big(b[i]) == big(kernel[i, 1]) + big(kernel[i, 2]), 1:1000)
+
+    x = reshape(clamp.(a[1:1000], FT(-20), FT(20)), 40, 25)
+    out = zeros(FT, 40, 25)
+    Arch.launch_or_loop!(_HostArithmetic.exp_at!, cpu, 16, size(x), out, x)
+    @test isequal(out, exp.(x))                      # every index once, with Julia's `exp`
+    fill!(out, 0)
+    Arch.launch!(Arch._index_kernel!, cpu, nothing, size(x), _HostArithmetic.exp_at!, out, x)
+    @test out ≈ exp.(x)                              # the kernel a device runs, backend-chosen workgroup
+end
+
 @testset "select_panel returns panel p for p in 1:6" begin
     panels = ntuple(p -> fill(p, 2), 6)
     for p in 1:6

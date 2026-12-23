@@ -30,7 +30,7 @@ end
         # Retain the smaller portion directly, and carry the large remainder
         # with its rounding residual to the next layer.
         fraction = _dkg_small_fraction(ratio)
-        retained = muladd(fraction, amount, fraction * low)
+        retained = fma(fraction, amount, fraction * low)
         remainder, error = _two_sum(amount, -retained)
         incoming, correction = _two_sum(remainder, error + low)
     else

@@ -603,6 +603,13 @@ panel, all `Nt` packed tracers. The six-panel kernel
     return nothing
 end
 
+# Workgroup tiles (i, j) of the six-panel launch; a backend extension selects
+# its tile. The tile changes no result: every column runs alone.
+const _CMFMC_CS_WORKGROUP = (16, 16)
+const _CMFMC_CS_WORKGROUP_CUDA = (32, 4)
+
+@inline _cmfmc_cs_workgroupsize(_backend) = _CMFMC_CS_WORKGROUP
+
 """
 Six-panel column kernel: every array argument
 is a six-panel tuple (`ledger_carry` and `cloud_base` tuples of panels or of

@@ -47,15 +47,21 @@ AtmosTransport.Operators.Diffusion._cs_dkg_mass_workgroupsize(
 AtmosTransport.Operators.Diffusion._cs_dkg_tracer_workgroupsize(
     ::CUDABackend, ::Type) = (32, 1, 2)
 
+# Whole rows of 32 columns. With KernelAbstractions 0.10 the 16x16 tile takes
+# 1.36 times as long as with 0.9 on the L40S (Float32, C90 L72), this one 0.92
+# times. In Float64 the tile makes no difference.
+AtmosTransport.Operators.Convection.CMFMC._cmfmc_cs_workgroupsize(::CUDABackend) =
+    AtmosTransport.Operators.Convection.CMFMC._CMFMC_CS_WORKGROUP_CUDA
+
 # Static shared storage for a six-tracer Float64 batch is
 # 8*(L^2 + 9L + 2) + 4*(L + 2) bytes. L=73 uses 48,204 bytes;
 # L=74 exceeds the 48 KiB budget. Keep Float32's portable 85-level gate.
 AtmosTransport.Operators.Convection.TM5._tm5_collab_max_depth(
     ::Type{Float64}, ::CUDABackend) = AtmosTransport.Operators.Convection.TM5._TM5_COLLAB_MAX_DEPTH_FLOAT64_CUDA
 
-AtmosTransport.Architectures._array_adapter_for(::CUDA.AbstractGPUArray) = CuArray
+AtmosTransport.Architectures._array_adapter_for(::CuArray) = CuArray
 
-function AtmosTransport.Architectures._reclaim_backend_pool!(::CUDA.AbstractGPUArray)
+function AtmosTransport.Architectures._reclaim_backend_pool!(::CuArray)
     CUDA.synchronize()
     CUDA.reclaim()
     return nothing
@@ -63,17 +69,16 @@ end
 
 # Pinned host staging of device windows (`pin_host_memory!`): `CUDA.pin`
 # registers each host array in place with the driver.
-AtmosTransport.Architectures._pin_host_memory!(storage, ::CUDA.AbstractGPUArray) =
+AtmosTransport.Architectures._pin_host_memory!(storage, ::CuArray) =
     AtmosTransport.Architectures.foreach_host_array(a -> isempty(a) || CUDA.pin(a), storage)
 
 # Cached but unused pool memory counts as available. Trimming the pool here
 # would force the following allocations to repopulate it; CUDA's allocator
 # reclaims by itself when an allocation does not fit. The pool counters are
-# `nothing` when pooling is disabled.
+# `missing` when pooling is disabled.
 function AtmosTransport.Tape._device_tape_memory(::CUDABackend, _a)
-    info = CUDA.MemoryInfo()
-    cached = something(info.pool_reserved_bytes, 0) - something(info.pool_used_bytes, 0)
-    return Int(info.free_bytes) + max(Int(cached), 0), Int(info.total_bytes)
+    cached = coalesce(CUDA.cached_memory(), 0) - coalesce(CUDA.used_memory(), 0)
+    return CUDA.free_memory() + max(cached, 0), CUDA.total_memory()
 end
 
 # Adjoint tape hooks (`src/Tape/`). Tape memory is released explicitly when a
@@ -86,23 +91,23 @@ _free_tape_array!(a::CuArray) = CUDA.unsafe_free!(a)
 _tape_synchronize(::CuArray) = CUDA.synchronize()
 
 # A pinned-host tape arena registers each chunk with the driver once, when it
-# allocates it (`cuMemHostRegister`), and unregisters it before freeing it:
+# allocates it (`CUDA.register`), and unregisters it before freeing it:
 # a staged state is then one device→host copy into page-locked memory, with
 # no per-state allocation or registration. The registration belongs to the
 # context that was current when the chunk was allocated.
 struct _CUDAHostRegistration
     context::CUDA.CuContext
-    ptr::Ptr{Cvoid}
+    memory::CUDA.HostMemory
 end
 
-function _pin_host_chunk(::CuArray, ptr::Ptr, nbytes::Integer)
-    CUDA.cuMemHostRegister_v2(Ptr{Cvoid}(ptr), Csize_t(nbytes), Cuint(0))
-    return _CUDAHostRegistration(CUDA.context(), Ptr{Cvoid}(ptr))
-end
+_pin_host_chunk(::CuArray, ptr::Ptr, nbytes::Integer) =
+    _CUDAHostRegistration(CUDA.context(), CUDA.register(CUDA.HostMemory, ptr, nbytes))
 
+# A destroyed context has already dropped its registrations.
 function _unpin_host_chunk(registration::_CUDAHostRegistration)
-    CUDA.context!(registration.context; skip_destroyed = true) do
-        CUDA.cuMemHostUnregister(registration.ptr)
+    CUDA.CUDACore.isvalid(registration.context) || return nothing
+    CUDA.context!(registration.context) do
+        CUDA.unregister(registration.memory)
     end
     return nothing
 end
@@ -214,14 +219,6 @@ function _sweep_key(s, mid, b)
             b.scheme, b.n_pal, b.fs_sub, mid.dt, mid.tracer_names, Adv.packed_cs_kernels())
 end
 
-# Prefetch may do synchronous transfers on a different thread. CUDA 5
-# defaults to global capture, which would affect that independent stream.
-@static if isdefined(CUDA, :capture!)
-    _capture(f, stream) = CUDA.capture(f; stream)
-else
-    _capture(f, stream) = CUDA.capture(f; flags = CUDA.STREAM_CAPTURE_MODE_THREAD_LOCAL)
-end
-
 function Adv.execute_sweep_block!(f::F, ::CUDABackend, mid, b) where F
     s = get(task_local_storage(), _SWEEP_SESSION, nothing)
     s === nothing && return f(b)
@@ -255,7 +252,8 @@ function Adv.execute_sweep_block!(f::F, ::CUDABackend, mid, b) where F
             return f(b)
         end
         start = time_ns()
-        slot.graph = _capture(() -> f(b), s.stream)
+        # The capture records on a stream of its own; replays run on `s.stream`.
+        slot.graph = CUDA.capture(() -> f(b))
         slot.exec = CUDA.instantiate(slot.graph)
         _bump!(s, :setup_ns, Int(time_ns() - start))
         _bump!(s, :captures)

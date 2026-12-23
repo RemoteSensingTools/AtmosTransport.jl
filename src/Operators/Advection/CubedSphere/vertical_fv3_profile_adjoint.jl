@@ -210,15 +210,15 @@ is reversed first, then its elimination rows from the surface up.
 end
 
 """
-Reverse of `_cs_zsweep_fv3_kernel!` for one panel and one tracer, in place on
-the tracer-mass adjoint `lambda`; one work item per interior column. `rm` and
-`m` are the tracer and air mass that entered the forward sweep. Each work item
-reads all of its column's `lambda` before writing it; halo columns, which the
-forward sweep does not change, keep their adjoint.
+    _fv3_column_sweep_adjoint!(lambda, rm, m, cm, scratch, profile, ii, jj, Nz, Hp, flux_scale)
+
+Reverse of `_fv3_column_sweep!` for one tracer in interior column `(ii, jj)`, in
+place on the tracer-mass adjoint `lambda`. `rm` and `m` are the tracer and air
+mass that entered the forward sweep. All of the column's `lambda` is read
+before it is written.
 """
-@kernel function _cs_zsweep_fv3_adjoint_kernel!(lambda, @Const(rm), @Const(m), @Const(cm),
-                                                scratch, profile, Nz, Hp, flux_scale)
-    ii, jj = @index(Global, NTuple)
+@inline function _fv3_column_sweep_adjoint!(lambda, rm, m, cm, scratch, profile,
+                                            ii, jj, Nz, Hp, flux_scale)
     @inbounds begin
         FT = eltype(lambda)
         i = ii + Hp
@@ -246,6 +246,18 @@ forward sweep does not change, keep their adjoint.
             lambda[i, j, k] += _qbar_bar(adj, k) / _layer_mass(m, i, j, k)
         end
     end
+    return nothing
+end
+
+"""
+Reverse of `_cs_zsweep_fv3_kernel!` for one panel and one tracer; one work item
+per interior column. Halo columns, which the forward sweep does not change,
+keep their adjoint.
+"""
+@kernel function _cs_zsweep_fv3_adjoint_kernel!(lambda, @Const(rm), @Const(m), @Const(cm),
+                                                scratch, profile, Nz, Hp, flux_scale)
+    ii, jj = @index(Global, NTuple)
+    _fv3_column_sweep_adjoint!(lambda, rm, m, cm, scratch, profile, ii, jj, Nz, Hp, flux_scale)
 end
 
 """

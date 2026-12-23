@@ -107,6 +107,29 @@ for installation, opt-in smoke checks, and profiling. Auto detection tries
 Metal → CUDA → ROCm on macOS, and CUDA → ROCm on Linux and other hosts,
 stopping at the first functional runtime.
 
+On the CPU, KernelAbstractions compiles the kernels with PoCL and runs them on
+Julia's threads (`julia --threads=N`). PoCL keeps the compiled kernels in
+`~/.cache/pocl`; set `POCL_CACHE_DIR` before starting Julia to put them
+elsewhere. Arithmetic in such a kernel (`+`, `-`, `*`, `/`, `sqrt`, `fma`,
+`min`, `max` and the literal powers `x^-2` to `x^3`) gives the same bits as the
+same expression in Julia host code, and the compensated sums stay error-free.
+Two things differ. `muladd` always rounds once in a kernel on a CPU with FMA
+instructions, while Julia host code rounds once or twice, depending on the
+surrounding expression; the model's kernels use `fma` where one rounding is
+meant. And `exp`, `log`, `cbrt`, the trigonometric functions and all other
+powers, with integer exponents too, come from PoCL's math library. They can
+differ from Julia's by a few units in the last place, and the difference can
+depend on the workgroup size, which depends on the number of threads when the
+backend chooses it.
+
+The production kernels that need such functions (the GEOS-Chem non-local and
+TM5 `Calc_Kzz` diffusivities and the surface pressure of the spectral
+preprocessor) are therefore run on the CPU as threaded loops over the same
+column code (`launch_or_loop!`), so CPU model results do not depend on PoCL's
+math library. The pointwise cubed-sphere synthesis that tests and a benchmark
+use for comparison (`cs_exact_point_kernel!`) is an ordinary kernel and calls
+PoCL's `sincos`.
+
 ## Cubed-sphere kernels
 
 The default is `[architecture] cs_kernels = "direct"`. Set it to `"packed"`
@@ -194,9 +217,9 @@ the longest array instead of one `copyto!` per array, when all arrays live on
 one backend (the host, and batches that mix backends, keep plain `copyto!`s).
 The cubed-sphere forcing refresh copies its 18 flux panels this way at a
 window's first step (at every step when the fluxes are interpolated within
-the window). On CUDA and ROCm this saves launches; on Metal it also removes the queue
-synchronization Metal.jl performs around every `copyto!`, which cost about
-2.5 ms per step on an M5 Pro.
+the window). On CUDA and ROCm this saves launches; on Metal it also removes a
+wait for the queue around every `copyto!`, which cost about 2.5 ms per step on
+an M5 Pro with Metal.jl 1.10 (not measured again with later versions).
 
 ## One transport window
 
@@ -232,8 +255,7 @@ reads fill page-locked host memory, uploaded section by section through a
 section-sized device buffer (`MetDrivers.RawWindowStaging`). With unified
 memory (Metal, `Architectures.host_memory_model`) the reads fill a
 shared-storage device buffer that the unpack kernels read in place
-(`MetDrivers.MappedWindowStaging`): Metal.jl's host-to-device `copyto!`
-synchronizes the queue and stages through a temporary buffer on every call.
+(`MetDrivers.MappedWindowStaging`), without a copy.
 Either way the device window equals the upload of a window loaded on the
 host. Other binaries are converted on the host into a page-locked staging
 window.

@@ -40,7 +40,7 @@ AtmosTransport.MetDrivers.current_time(c::IntegralTestClock) = c.t
 
 # Stand-in for a Metal array on the CPU: its backend is a device, and a Float64
 # reduction over it or over a view of it throws (Metal has no Float64).
-struct NoFloat64Backend <: KA.GPU end
+struct NoFloat64Backend <: KA.Backend end
 struct NoFloat64Array{T, N} <: AbstractArray{T, N}
     data :: Array{T, N}
 end

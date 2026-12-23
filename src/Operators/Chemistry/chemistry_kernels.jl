@@ -41,6 +41,6 @@ Apply exponential decay in place to a packed tracer buffer as
     @inbounds for n in Int32(1):Nt_op
         t_idx = indices[n]
         c = tracers_raw[I, t_idx]
-        tracers_raw[I, t_idx] = muladd(c, decrements[n], c)
+        tracers_raw[I, t_idx] = fma(c, decrements[n], c)
     end
 end

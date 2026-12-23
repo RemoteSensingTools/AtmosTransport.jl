@@ -67,6 +67,14 @@ CS inversion driver, and binary-to-NetCDF converter import the installed project
 package and reuse that cache. Launch these scripts with `--project=.` from this
 checkout so Julia selects the matching source and dependencies.
 
+The packages that compile the kernels for the CPU (KernelAbstractions with
+PoCL and LLVM) take about 480 MB of disk space in the Julia depot on Linux.
+PoCL also keeps every compiled kernel in `~/.cache/pocl`: one run adds about 1
+MB, the complete test suite about 54 MB in 7,500 small files. Where the home
+directory has a quota, set `POCL_CACHE_DIR` to another directory before
+starting Julia; `JULIA_DEPOT_PATH` moves the depot. The cache can be deleted at
+any time; the next run compiles its kernels again.
+
 ## 4. Verify the package loads
 
 ```bash
@@ -115,10 +123,15 @@ float_type = "Float32"
   Float64. Hardware validation is pending; see the [ROCm runbook](../development/rocm.md).
 - Apple Silicon runs use Metal and require `Float32`. The extension has
   passed a C90/L66 forward smoke test on an M5 Pro with six and 32 tracers, including PPM, Dkg diffusion and full TM5 convection.
+  That test used Metal.jl 1.10.3, which is no longer supported; the current versions have not run on an Apple GPU yet.
   Broader operator coverage and Metal adjoints remain unverified; see
   [Validation status](@ref).
 - The runtime fails clearly if a requested GPU backend is unavailable; it does
   not silently change the execution path to CPU.
+- The supported versions are CUDA.jl 6, AMDGPU.jl 2.13 and Metal.jl 1.13 (macOS
+  15 or later) or later compatible releases, with KernelAbstractions.jl 0.10.
+  An environment made for an older AtmosTransport needs
+  `julia --project=gpu-env -e 'using Pkg; Pkg.update()'`.
 
 Backend packages are optional weak dependencies, so a fresh CPU installation
 does not fetch them. Create a separate local environment containing this

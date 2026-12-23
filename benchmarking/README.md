@@ -38,20 +38,11 @@ On Julia 1.11 and later `Pkg.instantiate()` alone is enough. The lab lane
 relies on that: every lab machine runs the exact Julia version pinned in
 `lab/machines.toml`, 1.11 or later (see [Lab lane](#lab-lane)).
 
-For ROCm, create the isolated environment in the
-[ROCm hardware runbook](../docs/src/development/rocm.md), then put it **first**
-on `JULIA_LOAD_PATH`:
-
-```bash
-JULIA_LOAD_PATH="/path/to/rocm-env:@:@stdlib" julia --threads=8 --project=benchmarking \
-  benchmarking/run_benchmarks.jl --backend=rocm --float-type=Float32
-```
-
-The benchmark environment includes CUDA 5, whose GPUCompiler requirement
-conflicts with AMDGPU 2.8. Keeping the AMDGPU environment first selects its
-compiler without changing the CUDA benchmark installation. Do not add both
-runtimes to one resolved environment. Loading this stack without a functional
-ROCm has been checked; hardware benchmark validation is pending.
+AMDGPU.jl is not a dependency of the benchmark environment. For ROCm, add this
+package to the environment of the
+[ROCm hardware runbook](../docs/src/development/rocm.md) and run the harness
+there; the runbook has the commands. Loading and a CPU case have been checked
+without a functional ROCm; hardware benchmark validation is pending.
 
 ## Running the harness
 
@@ -179,27 +170,15 @@ failure) frees the memory (`GC.gc`, `CUDA.reclaim`) and records the case as
 `skipped_memory` too, so one large case cannot end the run. Skipped cases are
 never published; the lab lane accepts and lists them.
 
-Metal reports a failed kernel differently. Metal.jl 1.9 (the version in the
-benchmark Manifest) runs each kernel launch in its own command buffer and
-reports a failed buffer only by printing `ERROR: Failed to submit command
-buffer: <description>` from the buffer's completion handler. Nothing is
-thrown, so a kernel that never ran would leave an `ok` record. While a Metal
-case runs, the harness therefore redirects standard output to a temporary
-file ([`src/device_errors.jl`](src/device_errors.jl)). After the case it
-commits an empty sentinel command buffer on the queue the case's kernels used,
-with a completion handler (`MTL.on_completed`) that sets a flag, and waits for
-the flag. The wait times out after 600 s and then fails the case. Then it
-reads and forwards the text. If every failed buffer ran out of memory
-(`Insufficient Memory (...ErrorOutOfMemory)`), the case is recorded as
-`skipped_memory`; any other failure records it as `failed`, with all the
-reported errors and their counts.
-
-The barrier relies on Metal behaviour that Apple does not document
-explicitly: a queue completes its command buffers in commit order and runs
-their completion handlers one at a time in that order. When the sentinel's
-handler runs, the handlers of the case's buffers have therefore returned.
-Work committed on another queue or from another task would not be covered;
-the benchmark cases launch all their kernels from the harness task.
+On Metal a failed command buffer raises an exception at the next
+synchronization (Metal.jl 1.10.1 and later). The harness ends every Metal case
+with one, on the task that launched the case's kernels, so a kernel that never
+ran cannot leave an `ok` record: when every failed command buffer ran out of
+memory (`Insufficient Memory (...ErrorOutOfMemory)`) the case is recorded as
+`skipped_memory`, otherwise as `failed`. The harness also captures the case's
+standard output ([`src/device_errors.jl`](src/device_errors.jl)) and treats
+printed command-buffer reports, which older Metal.jl versions gave, the same
+way. This path has not been run with Metal.jl 1.13 yet.
 
 The estimate is a linear model of the arrays a case allocates, fitted on CPU:
 the summed size of every array reachable from the model after construction
