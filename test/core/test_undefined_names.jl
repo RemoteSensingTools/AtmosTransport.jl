@@ -19,17 +19,6 @@ using AtmosTransport
 # Undefined references that are known not to execute. Every entry needs a
 # reason, and the test fails when an entry no longer matches (shrink only).
 const ALLOWED_UNDEFINED_NAMES = Dict(
-    # KernelAbstractions also instantiates a CPU body (`cpu__*`) for the
-    # GPU-only collaborative TM5 kernels. Locals that cross `@synchronize`
-    # appear there as globals. TM5Convection never launches these kernels on
-    # the CPU (it warns and takes the per-thread path).
-    "AtmosTransport.Operators.Convection.TM5.bidiagonal_lower" => "GPU-only collaborative TM5 kernel",
-    "AtmosTransport.Operators.Convection.TM5.icllfs" => "GPU-only collaborative TM5 kernel",
-    "AtmosTransport.Operators.Convection.TM5.icltop" => "GPU-only collaborative TM5 kernel",
-    "AtmosTransport.Operators.Convection.TM5.k_lo" => "GPU-only collaborative TM5 kernel",
-    "AtmosTransport.Operators.Convection.TM5.last_row" => "GPU-only collaborative TM5 kernel",
-    "AtmosTransport.Operators.Convection.TM5.n_batch" => "GPU-only collaborative TM5 kernel",
-    "AtmosTransport.Operators.Convection.TM5.no_conv" => "GPU-only collaborative TM5 kernel",
     # `Base.@kwdef struct PBLPhysicsParameters{FT}` also defines an outer
     # keyword constructor without `{FT}` whose defaults (`FT(15.0)`, ...) see no
     # `FT`. Production builds `PBLPhysicsParameters{FT}(...)`; the outer form

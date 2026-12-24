@@ -30,7 +30,29 @@ faster. Launch latency, synchronization and memory traffic often decide, not ari
   `Sequence`) give one kernel body for many small operations; the backend decides how a
   fused set is launched.
 - **A six-panel tuple inside a kernel** is indexed with `select_panel(t, p)` when the panel
-  number is a run-time value; `p` must be in 1:6 and is not checked there.
+  number is a run-time value; `p` must be in 1:6 and is not checked there. KernelAbstractions
+  0.10.9 can refuse such a kernel on the host ("Failed to validate generated SPIR-V: OpPhi")
+  when it writes the selected panel in more than one place: select the panel once, or use
+  `launch_or_loop!`.
+- **`exp`, `log`, `cbrt`, trigonometric functions and powers other than literal `x^-2` to `x^3`**
+  (integer exponents too: `x^5` differs) go through
+  `launch_or_loop!(body!, backend, workgroup, ndrange, args...)` instead of a `@kernel`. The
+  host backend compiles kernels with PoCL, whose math library rounds these functions
+  differently from Julia's, and not always the same way at another workgroup size, hence at
+  another thread count when the backend chooses the size. The call launches
+  `body!(args..., index...)` as a kernel on a device and loops over it with Julia threads on
+  the host. Plain arithmetic, `min`, `max`, `sqrt` and `fma` give Julia's bits in a host
+  kernel. `muladd` is always fused there (on a CPU with FMA); Julia host code may leave it
+  unfused, so write `fma` where one rounding is meant.
+- **`sqrt` of a negative number is NaN in a host kernel**, as on a device; Julia host code
+  throws a `DomainError`. Check the argument outside the kernel or return a status.
+- **The host has the rules of a device.** A kernel argument must be isbits after `Adapt`: a
+  struct or array type that holds an `Array` needs an Adapt rule, and `BigFloat` does not work
+  (a test in higher precision calls the column function directly). Every call in the body must
+  be inferred, also on Julia 1.10, which does not infer a closure that captures a type such as
+  `FT`: capture `FT(0.5)` instead.
+- **By-value arguments stay small**: Metal refuses a kernel argument above 4 KiB. A tuple of six
+  3-D panels takes 240 bytes; the largest context today, the `Calc_Kzz` inputs, 2400 bytes.
 - **Host checks happen outside the kernel**: a kernel returns a status value per work item;
   the host reduces it and throws before any state changes.
 - **A column kernel shares one body across grids.** The lat-lon, reduced-Gaussian and

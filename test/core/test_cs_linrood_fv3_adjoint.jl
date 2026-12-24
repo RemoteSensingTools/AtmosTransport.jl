@@ -27,13 +27,12 @@
 # ---------------------------------------------------------------------------
 
 using Test, Random
-using KernelAbstractions: CPU
 
 import AtmosTransport
 const AT = AtmosTransport
 const Adv = AtmosTransport.Operators.Advection
 using .Adv: FV3Column, FV3LinearizedColumn, FV3ScalarProfile, _fv3_unlimited_edges!,
-    _fv3_layer_profile, _sweep_z_panel_fv3!, _cs_zsweep_fv3_adjoint_kernel!,
+    _fv3_layer_profile, _fv3_column_sweep!, _fv3_column_sweep_adjoint!,
     _sweep_z_panels_fv3_adjoint!, _fv3_adjoint_column_scratch
 
 const POSITIVE = FV3ScalarProfile()
@@ -46,24 +45,24 @@ column_masses(Nz, FT = Float64) =
     FT.(diff(1e5 .* exp.(range(log(1e-4), 0; length = Nz + 1))))
 column(x) = reshape(x, 1, 1, :)
 
-# One forward sweep of a single column with the production kernel.
+# One forward sweep of a single column with the body of the production kernel
+# (called directly: a kernel takes no `BigFloat`).
 function column_sweep(rm, m, cm, profile)
     Nz, FT = length(rm), eltype(rm)
     rm_out, m_out = similar(rm, 1, 1, Nz, 1), similar(column(m))
     scratch = zeros(FT, 1, 1, Nz + 1, 3)
-    _sweep_z_panel_fv3!(rm_out, m_out, reshape(copy(rm), 1, 1, Nz, 1), column(m), column(cm),
-                        scratch, profile, 1, 0, Nz, 1)
+    _fv3_column_sweep!(rm_out, reshape(copy(rm), 1, 1, Nz, 1), m_out, column(m), column(cm),
+                       scratch, profile, 1, 1, 1, 1, Int32(Nz), Int32(0), one(FT))
     return vec(rm_out)
 end
 
-# Its transpose at the branches of the state `rm` (one work item).
+# Its transpose at the branches of the state `rm`.
 function column_adjoint(lambda, rm, m, cm, profile)
     Nz, FT = length(rm), eltype(rm)
     l = reshape(copy(lambda), 1, 1, Nz)
     scratch = _fv3_adjoint_column_scratch(l, 1, Nz, true)
-    kernel! = _cs_zsweep_fv3_adjoint_kernel!(CPU(), (1, 1))
-    kernel!(l, column(rm), column(m), column(cm), scratch, profile,
-            Int32(Nz), Int32(0), one(FT); ndrange = (1, 1))
+    _fv3_column_sweep_adjoint!(l, column(rm), column(m), column(cm), scratch, profile, 1, 1,
+                               Int32(Nz), Int32(0), one(FT))
     return vec(l)
 end
 

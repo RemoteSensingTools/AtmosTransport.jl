@@ -199,11 +199,12 @@ The runner prints a timing breakdown and writes a sibling
 include window loading, backend copying, forcing refresh, advection,
 diffusion, convection, and output; with time-varying surface fluxes,
 `surface_flux_upload` has backend-dependent semantics for each window's flux
-slices. On CUDA it measures host staging and enqueue time: asynchronous DMA
+slices. The slices come from ordinary (not page-locked) host memory. On CUDA
+the section measures host staging and enqueue time: asynchronous DMA
 completion can be paid at a later synchronization and is not necessarily
-included. On Metal, the optimized path avoids repeated global queue
-synchronizations, but each private-storage transfer waits for its blit to
-complete, so the section includes those per-transfer DMA completion waits.
+included. On Metal it includes one queue synchronization per window and the
+copies themselves, which Metal.jl 1.13 does on the CPU for shared-storage
+arrays (its default).
 Allocation sampling can be added with
 `ATMOSTR_ALLOC_TIMERS=1`.
 

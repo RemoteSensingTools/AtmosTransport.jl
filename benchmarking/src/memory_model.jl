@@ -127,16 +127,20 @@ end
 """
     is_out_of_memory(err) -> Bool
 
-Whether `err` (possibly wrapped in a task or composite exception) is an
-out-of-memory error: Julia's `OutOfMemoryError`, CUDA.jl's
-`OutOfGPUMemoryError`, or an allocation failure reported by message (Metal).
+Whether `err` (possibly wrapped in a task exception) is an out-of-memory error:
+Julia's `OutOfMemoryError`, CUDA.jl's `OutOfGPUMemoryError`, or an allocation
+failure reported by message (Metal). An error that collects several failures (a
+`CompositeException`, or Metal's `CommandBufferError` with one entry per failed
+command buffer) is one only when every failure ran out of memory.
 """
 function is_out_of_memory(err)
     err isa OutOfMemoryError && return true
     err isa TaskFailedException && return is_out_of_memory(err.task.exception)
-    err isa CompositeException && return any(is_out_of_memory, err.exceptions)
+    err isa CompositeException && return !isempty(err.exceptions) && all(is_out_of_memory, err.exceptions)
     err isa CapturedException && return is_out_of_memory(err.ex)
     nameof(typeof(err)) === :OutOfGPUMemoryError && return true
+    nameof(typeof(err)) === :CommandBufferError &&
+        return command_buffer_outcome([info.description for info in err.errors])[1] == "skipped_memory"
     message = try
         sprint(showerror, err)
     catch

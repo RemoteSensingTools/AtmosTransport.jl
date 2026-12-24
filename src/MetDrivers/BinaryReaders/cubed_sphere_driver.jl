@@ -98,8 +98,7 @@ end
 # All 18 flux panels in one launch on every device backend (CUDA, ROCm,
 # Metal): the stepping loop refreshes the model's fluxes at a window's first
 # step (every step when interpolated); one launch replaces 18 copies
-# everywhere, and on Metal also the queue synchronization that Metal.jl
-# performs around every `copyto!`.
+# everywhere, and on Metal also the host wait in every `copyto!`.
 @inline function copy_fluxes!(dest::CubedSphereFaceFluxState, src::CubedSphereFaceFluxState)
     copy_arrays!((dest.am..., dest.bm..., dest.cm...), (src.am..., src.bm..., src.cm...))
     return dest
@@ -252,8 +251,8 @@ abstract type AbstractRawWindowStaging end
 
 Raw window staging for discrete device memory: a page-locked host buffer
 holding one window payload and a device buffer holding its largest payload
-section; `unpack_window_payload!` uploads the window section by section
-(asynchronous copies from page-locked memory on CUDA).
+section; `unpack_window_payload!` uploads the window section by section from
+page-locked memory (AMDGPU.jl queues these copies, CUDA.jl 6 waits for each).
 """
 struct RawWindowStaging{H <: AbstractVector, D <: AbstractVector} <: AbstractRawWindowStaging
     host   :: H
@@ -268,10 +267,11 @@ Raw window staging for unified memory: `device` holds one window payload and
 so the reads fill device memory and `unpack_window_payload!` unpacks each
 section straight from its offset in the payload, with no upload.
 
-Rationale: on Metal, each host-to-device `copyto!` synchronizes the queue,
-copies through a temporary shared buffer and waits for the blit. On an M5 Pro
-a C90 window load (read, unpack, synchronize) took a median 65 ms with
-section uploads and 23 ms reading into a shared-storage buffer.
+Rationale: reading in place needs no copy. On an M5 Pro a C90 window load
+(read, unpack, synchronize) took a median 65 ms with section uploads and 23 ms
+reading into a shared-storage buffer, with a Metal.jl that synchronized the
+queue and staged every host-to-device `copyto!`; 1.13 no longer does so for
+shared-storage arrays, and the upload path has not been measured with it.
 """
 struct MappedWindowStaging{H <: AbstractVector, D <: AbstractVector} <: AbstractRawWindowStaging
     host   :: H

@@ -49,7 +49,11 @@ GPUCompiler with the test Manifest's LLVM, which can fail to precompile.
 The Manifests are not tracked, so a checkout prepared before CUDA became a
 test dependency keeps a stale test Manifest: `Pkg.instantiate()` then reports
 that CUDA is missing from the manifest, and `Pkg.resolve()` cannot downgrade
-LLVM for it. Rerun the setup command above to refresh it.
+LLVM for it. Rerun the setup command above to refresh it. The same holds for a
+Manifest from before the move to KernelAbstractions 0.10 and CUDA 6: the setup
+command upgrades both packages, while `Pkg.instantiate()` alone only warns and
+keeps the old versions, and `Pkg.resolve()` stops with an "empty intersection"
+error.
 
 ```bash
 julia --project=. -e 'using Pkg; Pkg.test()'         # CI-equivalent default

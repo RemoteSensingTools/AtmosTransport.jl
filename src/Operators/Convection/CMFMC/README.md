@@ -9,7 +9,8 @@ Architectures, Grids, State, MetDrivers and parent Convection storage/interfaces
 
 ## Used by
 
-The Convection facade, Models, StepPlans, Adjoints and focused convection tests.
+The Convection facade, Models, StepPlans, Adjoints, the CUDA extension (workgroup
+size) and focused convection tests.
 
 ## Shared helpers owned here
 
@@ -17,7 +18,7 @@ Public operator and workspace names are re-exported through Convection.
 The following numerical and validation helpers are shared with the reverse
 dispatch or the sibling family; the forward implementation owns their arithmetic.
 
-# shared: _cmfmc_cloud_base, _cmfmc_cs_panel_column_single_adjoint_kernel!, _cmfmc_dtrain_array, _cmfmc_matrix_synthetic_forcing, _cmfmc_tiny, _get_or_compute_n_sub!, _refresh_cmfmc_matrix_rates!, _require_edge_cloud_base
+# shared: _CMFMC_CS_WORKGROUP_CUDA, _cmfmc_cloud_base, _cmfmc_cs_panel_column_single_adjoint_kernel!, _cmfmc_cs_workgroupsize, _cmfmc_dtrain_array, _cmfmc_matrix_synthetic_forcing, _cmfmc_tiny, _get_or_compute_n_sub!, _refresh_cmfmc_matrix_rates!, _require_edge_cloud_base
 
 ## Forward<->adjoint mirrors
 

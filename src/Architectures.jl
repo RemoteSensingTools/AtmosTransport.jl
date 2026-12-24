@@ -27,7 +27,7 @@ export array_adapter_for, assert_residency!, assert_float_type!
 export reclaim_backend_pool!, _kahan_add
 export HostMemoryModel, DiscreteHostMemory, UnifiedHostMemory, host_memory_model,
        host_mapped_vector
-export launch!
+export launch!, launch_or_loop!
 export AbstractPointOp, index_space, apply_point!, host_parallel, Fused, Sequence, LinearCopy,
        copy_arrays!
 export FusionPolicy, FuseLaunches, SeparateLaunches, fusion_policy
@@ -424,8 +424,9 @@ Page-lock the host arrays in `storage` (a transport window, or any nest of
 tuples, named tuples and structs that `Adapt` walks) for copies to the device
 of `reference_array` (or of the first panel of a tuple), so those copies run
 as direct DMA transfers instead of being staged through a driver buffer. Such
-copies are asynchronous: wait with `synchronize_storage!` before the host
-arrays are rewritten or the device arrays are used on another task. A no-op
+copies can be asynchronous (with AMDGPU.jl; CUDA.jl 6 waits for each one): wait
+with `synchronize_storage!` before the host arrays are rewritten or the device
+arrays are used on another task. A no-op
 for CPU references and backends without pinned host memory. The arrays stay
 pinned until they are garbage collected.
 """
@@ -502,8 +503,8 @@ foreach_host_array(f, storage) = (Adapt.adapt(_HostArrayVisitor(f), storage); no
     synchronize_storage!(reference_array)
 
 Wait for the work queued on the current task's queue of the device that holds
-`reference_array` (or the first panel of a tuple): kernels and copies,
-including asynchronous copies from pinned host memory. A no-op on the CPU.
+`reference_array` (or the first panel of a tuple): kernels and asynchronous
+copies (`pin_host_memory!`). A no-op on the CPU.
 """
 function synchronize_storage!(reference_array)
     ref = reference_array isa Tuple ? reference_array[1] : reference_array
@@ -556,7 +557,8 @@ end
 
 Run the KernelAbstractions `kernel` (a `@kernel` function) on `backend` with
 `workgroup` over `ndrange`, then `synchronize(backend)` unless `sync = false`
-(several launches on one backend can share one synchronization). Kernel
+(several launches on one backend can share one synchronization). With
+`workgroup = nothing` the backend chooses the workgroup size. Kernel
 launches are being moved onto this helper module by module, so that workgroup
 choices and synchronization are explicit at each call site; the cubed-sphere
 advection sweeps keep their own profiled launch, which skips the host
@@ -564,8 +566,49 @@ synchronization on GPU.
 """
 @inline function launch!(kernel::F, backend, workgroup, ndrange, args...;
                          sync::Bool = true) where {F}
-    kernel(backend, workgroup)(args...; ndrange)
+    _sized_kernel(kernel, backend, workgroup)(args...; ndrange)
     sync && KA.synchronize(backend)
+    return nothing
+end
+
+@inline _sized_kernel(kernel, backend, workgroup) = kernel(backend, workgroup)
+@inline _sized_kernel(kernel, backend, ::Nothing) = kernel(backend)
+
+"""
+    launch_or_loop!(body!, backend, workgroup, ndrange, args...;
+                    sync = true, kernel = _index_kernel!)
+
+Call `body!(args..., I...)` once for every index `I` of `ndrange`: as a kernel
+launched like `launch!` on a device, and in a loop over the Julia threads on the
+host. One index may write only its own cells, as in any kernel. `kernel` is the
+device kernel, `_index_kernel!` for any `body!`; another one must make the same
+call from the arguments `(body!, args...)`.
+
+Use it for a kernel that evaluates `exp`, `log`, a trigonometric function,
+`cbrt` or a power other than a literal `x^-2` to `x^3`. KernelAbstractions compiles
+kernels for the host with PoCL, whose versions of these functions differ from
+Julia's by up to a few ulp and can depend on the workgroup size, hence on the
+number of threads when the backend chooses it (`+`, `-`, `*`, `/`, `sqrt` and
+`fma` give the same bits). The loop is compiled by Julia, so host results use
+Julia's functions, as the host code around the kernels does.
+"""
+launch_or_loop!(body!::F, backend, workgroup, ndrange, args...;
+                sync::Bool = true, kernel::K = _index_kernel!) where {F, K} =
+    launch!(kernel, backend, workgroup, ndrange, body!, args...; sync)
+
+launch_or_loop!(body!::F, ::KA.CPU, _workgroup, ndrange, args...;
+                sync::Bool = true, kernel = nothing) where {F} =
+    _threaded_index_loop!(body!, CartesianIndices((ndrange...,)), args)
+
+# `args` stay separate kernel arguments: Metal limits each one to 4 KiB.
+@kernel function _index_kernel!(body!, args...)
+    body!(args..., @index(Global, NTuple)...)
+end
+
+function _threaded_index_loop!(body!::F, indices, args::A) where {F, A <: Tuple}
+    Threads.@threads for I in indices
+        body!(args..., Tuple(I)...)
+    end
     return nothing
 end
 
@@ -884,10 +927,11 @@ The single launch applies to every device backend (CUDA, ROCm and Metal), not
 only to Metal: it replaces a batch of copies by one launch, and copies values
 unchanged, so the result equals that of the `copyto!`s bit for bit. On CUDA
 and ROCm a device-to-device `copyto!` is already queued asynchronously, so the
-gain there is fewer launches. On Metal it also removes host synchronizations:
-Metal.jl synchronizes the queue before every device-to-device `copyto!` and
-waits for its blit, so the 18 panel copies of a cubed-sphere flux refresh cost
-about 2.5 ms per step on an M5 Pro.
+gain there is fewer launches. On Metal it also removes host waits: each
+device-to-device `copyto!` of Metal.jl waits, for the queued work on its two
+arrays or for its own blit. The 18 panel copies of a cubed-sphere flux refresh
+cost about 2.5 ms per step on an M5 Pro with Metal.jl 1.10; this has not been
+measured again with 1.13.
 """
 function copy_arrays!(dest::Tuple, src::Tuple)
     length(dest) == length(src) || throw(ArgumentError(
