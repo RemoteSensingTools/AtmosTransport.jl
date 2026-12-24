@@ -107,7 +107,7 @@ schematic.
 | Section | Unit | Basis | Layout |
 |---|---|---|---|
 | `:m`        | **kg per cell** | matches `mass_basis` header | `(Nx, Ny, Nz)` LL / `(ncells, Nz)` RG / `NTuple{6, (Nc, Nc, Nz)}` CS |
-| `:am`       | **kg per substep** (`flux_kind = :substep_mass_amount`; multiply by `steps_per_window` for per-window total) | matches header | LL: `(Nx+1, Ny, Nz)`; CS: `(Nc+1, Nc, Nz)` per panel (canonical + halo) |
+| `:am`       | **kg per substep** (`flux_kind = :substep_mass_amount`; the per-window total is `2 × steps_per_window` times the stored value) | matches header | LL: `(Nx+1, Ny, Nz)`; CS: `(Nc+1, Nc, Nz)` per panel (canonical + halo) |
 | `:bm`       | **kg per substep** | matches header | LL: `(Nx, Ny+1, Nz)`; CS: `(Nc, Nc+1, Nz)` per panel |
 | `:hflux`    | **kg per substep** | matches header | RG only — face-indexed `(nface_h, Nz)` |
 | `:cm`       | **kg per substep** | matches header | extends `Nz` by 1 along the vertical axis |

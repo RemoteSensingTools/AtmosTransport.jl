@@ -25,6 +25,14 @@
 > (section 9 of the linked note). Whether a residual artefact remains needs a
 > multi-day run; current main does not reproduce the June 2026 fingering
 > level, so the A/B does not show how much of it the face shift caused.
+>
+> **Pointer 2026-12-23.** That multi-day run, with ERA5 and MERRA-2 runs on the same
+> code, is in
+> [GEOS_IT_ERA5_MERRA2_COMPARISON_2026-12-23.md](GEOS_IT_ERA5_MERRA2_COMPARISON_2026-12-23.md):
+> no large excess of GEOS-IT over the two references is left in that case, and most of
+> the June 2026 excess had gone before the face correction. The MERRA-2 binaries, called
+> clean in this note, and the 72-layer ERA5 binaries (not used in this note) carry a
+> grid-tied ripple; the N320 ERA5 binaries used here show almost none.
 
 # GEOS native-mass-flux SH-UTLS "fingering": diagnosis and resolution
 

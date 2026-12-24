@@ -390,6 +390,19 @@ transport was not run. Bit-reproducibility of the build was not tested.
 
 ## 10. Not established
 
+> **Pointer 2026-12-23.** The comparison in
+> [GEOS_IT_ERA5_MERRA2_COMPARISON_2026-12-23.md](GEOS_IT_ERA5_MERRA2_COMPARISON_2026-12-23.md)
+> addresses three items of the fingering list below: a five-day run
+> (1-5 December 2021) with `co2_natural` and `logp`, ERA5 and MERRA-2 reference
+> runs on the same code, and one full-physics GEOS-IT run with a roughness check.
+> It also adds independent evidence for the west/south faces from the archived
+> winds, and tests the candidate for the grid-scale ratio of flux-implied `cm`
+> to archived `OMEGA`: one pass of FV3's omega filter on `cm` removes the
+> difference (its section 4), although the build that GMAO runs, and so its
+> `nf_omega`, was not inspected. Still open: why the code before this change
+> was already far below the June 2026 native-GEOS run, a second season,
+> GEOS-FP, and every other item of this section.
+
 - The cause of the GEOS-IT edge-row excess (section 4) and of the GEOS-FP
   grid-scale residual (section 6), and of the smaller cell-scale residual
   that remains in both products.
