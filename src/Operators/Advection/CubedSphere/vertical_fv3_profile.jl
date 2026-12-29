@@ -167,10 +167,12 @@ edge values are separate for each tracer.
     end
 
     a_bot = 1 + d4 * (d4 + FT(1.5))
-    bottom = let ratio = d4, g = g_prev
+    # `half`: Julia 1.10 does not infer a closure that captures the type `FT`,
+    # and a kernel cannot call an uninferred function.
+    bottom = let ratio = d4, g = g_prev, half = FT(0.5)
         _fv3_each(q_prev, penultimate, e_prev) do q, prev, edge
             (2 * ratio * (ratio + 1) * q + prev - a_bot * edge) /
-                (ratio * (ratio + FT(0.5)) - a_bot * g)
+                (ratio * (ratio + half) - a_bot * g)
         end
     end
     _set_edge!(col, Nz + 1, bottom)

@@ -10,14 +10,14 @@ pending**. Run the checks below before using it for scientific production.
 Use a Linux ROCm installation supporting your accelerator (MI300X: gfx942;
 MI355X: gfx950), including the kernel driver and access to `/dev/kfd` and the
 render device. Use Julia 1.10–1.13; local construction checks used Julia
-1.12.6 and AMDGPU 2.8.0. The compat range accepts AMDGPU 2.8 and subsequent
+1.12.6 and AMDGPU 2.13.1. The compat range accepts AMDGPU 2.13 and subsequent
 compatible 2.x releases. Resolve a fresh environment on each Julia version.
 
 From the checkout, create a separate environment. This leaves AMDGPU optional
 in AtmosTransport's own Project.toml and out of test/Project.toml:
 
 ```bash
-julia --threads=8 -e 'using Pkg; Pkg.activate("rocm-env"); Pkg.develop(path="."); Pkg.add(PackageSpec(name="AMDGPU", version="2.8")); Pkg.precompile()'
+julia --threads=8 -e 'using Pkg; Pkg.activate("rocm-env"); Pkg.develop(path="."); Pkg.add(PackageSpec(name="AMDGPU", version="2.13")); Pkg.precompile()'
 HIP_VISIBLE_DEVICES=0 julia --threads=8 --project=rocm-env -e 'using AMDGPU, AtmosTransport; AMDGPU.versioninfo(); @assert AMDGPU.functional(); @assert Base.get_extension(AtmosTransport, :AtmosTransportAMDGPUExt) !== nothing'
 ```
 
@@ -27,9 +27,8 @@ installation root. `HIP_VISIBLE_DEVICES` selects the accelerator. No
 `JULIA_AMDGPU_*` setting is required normally. For installation diagnostics,
 `JULIA_AMDGPU_CORE_MUST_LOAD=1` and `JULIA_AMDGPU_HIP_MUST_LOAD=1` turn runtime
 initialization failures into errors; leave them unset on machines without
-ROCm. These names are checked in AMDGPU 2.8's `src/AMDGPU.jl`. Record
-`AMDGPU.versioninfo()`, Julia version, package manifest, and ROCm version with
-results. See [AMDGPU installation information](https://amdgpu.juliagpu.org/stable/install_tips/).
+ROCm. Record `AMDGPU.versioninfo()`, Julia version, package manifest, and ROCm
+version with results. See [AMDGPU installation information](https://amdgpu.juliagpu.org/stable/install_tips/).
 
 ## Smoke checks
 
@@ -92,20 +91,19 @@ ROCm on Linux; use explicit `"rocm"` for reproducible hardware runs.
 
 ## Maintained synthetic benchmarks
 
-For the repository's synthetic [benchmark harness](benchmarks.md), put the
-isolated ROCm environment first on the environment stack:
+For the repository's synthetic [benchmark harness](benchmarks.md), add the
+benchmark package to the ROCm environment and run the harness there:
 
 ```bash
-JULIA_LOAD_PATH="/path/to/rocm-env:@:@stdlib" HIP_VISIBLE_DEVICES=0 \
-  julia --threads=8 --project=benchmarking benchmarking/run_benchmarks.jl \
-  --backend=rocm --float-type=Float32
+julia -e 'using Pkg; Pkg.activate("rocm-env"); Pkg.develop([PackageSpec(path="."), PackageSpec(path="benchmarking")]); Pkg.add([PackageSpec(name="AMDGPU", version="2.13"), PackageSpec(name="ArgParse")]); Pkg.precompile()'
+HIP_VISIBLE_DEVICES=0 julia --threads=8 --project=rocm-env \
+  benchmarking/run_benchmarks.jl --backend=rocm --float-type=Float32
 ```
 
-The benchmark environment declares CUDA 5, whose GPUCompiler requirement
-conflicts with AMDGPU 2.8. Resolve AMDGPU separately, then place that environment
-first so its compiler wins. Appending it after the CUDA environment fails to
-load AMDGPU. Loading both the AMDGPU runtime and benchmark package with the
-runtime environment first has been verified without a functional ROCm.
+The benchmark package also brings CUDA.jl and Metal.jl. The supported versions
+of all three resolve and load together, so no stacked environments are needed.
+Without a functional ROCm, loading and a CPU case of the harness have been
+checked this way.
 
 ## Transfer the scaling experiment
 

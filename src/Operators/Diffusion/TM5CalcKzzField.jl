@@ -122,12 +122,19 @@ struct TM5FlatLayout end
     end
 end
 
-@kernel function _tm5_refresh_kernel!(data, centres, out, guards,
-                                      @Const(inputs),@Const(mass),fluxes,metrics,params,
-                                      p_top,seconds,basis,layout,offset,L)
-    s = @index(Global,Linear)
+# Column `offset + s` of the grid, held in slot `s` of the scratch.
+@inline _tm5_refresh_slot!(data,centres,out,guards,inputs,mass,fluxes,metrics,params,
+                           p_top,seconds,basis,layout,offset,L,s) =
     _tm5_refresh_column!(data,centres,out,guards,inputs,mass,fluxes,metrics,params,
                          p_top,seconds,basis,layout,offset+s,s,L)
+
+# `_index_kernel!` with a fixed argument list. Its variable argument list makes
+# the CUDA compiler fuse other Float32 multiply-adds, which changes a fifth of
+# the exchange values in the last digits.
+@kernel function _tm5_refresh_kernel!(body!,data,centres,out,guards,inputs,mass,fluxes,metrics,params,
+                                      p_top,seconds,basis,layout,offset,L)
+    body!(data,centres,out,guards,inputs,mass,fluxes,metrics,params,
+          p_top,seconds,basis,layout,offset,L,@index(Global,NTuple)...)
 end
 
 function _tm5_refresh_chunks!(field, data, inputs, mass, fluxes, vertical, seconds, basis,
@@ -140,9 +147,9 @@ function _tm5_refresh_chunks!(field, data, inputs, mass, fluxes, vertical, secon
     guarded = 0
     for offset in 0:chunk:nc-1
         n = min(chunk,nc-offset)
-        launch!(_tm5_refresh_kernel!,backend,256,n,data,s.centres,s.out,s.guarded,
+        launch_or_loop!(_tm5_refresh_slot!,backend,256,n,data,s.centres,s.out,s.guarded,
             inputs,mass,fluxes,field.metrics,field.params,FT(first(vertical.A)),FT(seconds),
-            basis,layout,offset,L)
+            basis,layout,offset,L; kernel=_tm5_refresh_kernel!)
         guarded += sum(view(s.guarded,1:n))
     end
     if guarded > 0 && !field.guard_warned[]

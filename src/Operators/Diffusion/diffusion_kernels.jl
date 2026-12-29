@@ -302,12 +302,14 @@ end
 # `t` uses ledger carry slot `first_slot + t − 1` of `carry` (`nothing`: no
 # carry): 1 for packed tracers, the tracer's index for a single-tracer array.
 #
-# `air_mass` is deliberately not marked `@Const`. On the CPU backend `@Const`
-# wraps the kernel in `Base.Experimental.@aliasscope`, and with Julia 1.12.6 at
-# -O2 the back substitution then read the `elimination` scratch as it was
-# before the forward elimination of the same work item had stored to it, so the
-# solve left the tracer mass unchanged (correct at -O0 and -O1, and without
-# `@Const`).
+# `air_mass` is deliberately not marked `@Const`. On the CPU backend of
+# KernelAbstractions 0.9 `@Const` wrapped the kernel in
+# `Base.Experimental.@aliasscope`, and with Julia 1.12.6 at -O2 the back
+# substitution then read the `elimination` scratch as it was before the forward
+# elimination of the same work item had stored to it, so the solve left the
+# tracer mass unchanged (correct at -O0 and -O1, and without `@Const`). The CPU
+# backend of 0.10 compiles kernels with PoCL instead; whether `@Const` is safe
+# there has only been checked in one Float32 case.
 # ---------------------------------------------------------------------------
 
 # Structured lat-lon: tracers (Nx, Ny, Nz, Nt), air mass and workspace (Nx, Ny, Nz).

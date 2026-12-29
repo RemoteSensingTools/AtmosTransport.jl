@@ -5,7 +5,7 @@ import KernelAbstractions
 const C = AtmosTransport.Operators.Convection
 
 # Exercise host selection without querying or initializing any GPU.
-struct BatchTestBackend <: KernelAbstractions.GPU end
+struct BatchTestBackend <: KernelAbstractions.Backend end
 
 @testset "Collaborative convection batching: host selection" begin
     backend = BatchTestBackend()

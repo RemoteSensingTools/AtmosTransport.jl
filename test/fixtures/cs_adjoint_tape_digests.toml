@@ -1,6 +1,7 @@
 # Reference digests of test/helpers/cs_adjoint_tape_harness.jl (--record),
 # recorded from PR #152 (51988367d), integrated with main (4e73d5b8a),
-# on the [host] below; see test/README.md.
+# with KernelAbstractions 0.9.44. Recorded again with KernelAbstractions 0.10.9
+# on the [host] below: all digests are the same. See test/README.md.
 
 [cases.captured_cw84_tm5win_boundary_vmr.footprint]
 footprints = "2409503a14d9f1b2495e43cb7cf607d87bc04886"
@@ -249,4 +250,4 @@ initial_adjoint = "ef37585b1b8e02eae48a3d935ae62bc086bc0096"
 arch = "x86_64"
 cpu = "sapphirerapids"
 julia = "1.12.6"
-kernelabstractions = "0.9.44"
+kernelabstractions = "0.10.9"

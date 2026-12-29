@@ -2,6 +2,50 @@
 
 ## Unreleased
 
+- **Requires KernelAbstractions 0.10** (before: 0.9), and with it CUDA.jl 6,
+  AMDGPU.jl 2.13 or Metal.jl 1.13 (macOS 15 or later) when a GPU is used. Update
+  existing environments with `Pkg.update()`. On the CPU, kernels are now
+  compiled with PoCL and run on Julia's threads. PoCL caches compiled kernels in
+  `~/.cache/pocl` (`POCL_CACHE_DIR` moves it).
+  - **Results on the CPU** are unchanged bit for bit at one thread. Advection,
+    convection and diffusion also match at 8 and 16 threads; the adjoint varies
+    there from run to run at rounding level, as before.
+  - **Results on CUDA** are unchanged bit for bit except for:
+    - the lat-lon x sweep in Float32 (slopes and PPM), where the compiler fuses
+      one multiply-add pair differently: in one step up to 0.7 % of the cells
+      differ, by at most 6.5e-8 of the field maximum. After one day of a 72×37
+      slopes run the tracers differ by at most 5e-7 of their maximum (CO2 by
+      2.6e-10 of 5.5e-4). Float64 is identical;
+    - `sum` over CUDA arrays, which CUDA.jl 6 adds in another order. It is used
+      by the TM5 convection with merged layers when `n_merge` is 4 or more
+      (after 20 steps in Float32, 18–20 % of the cells differ, by at most
+      7.1e-6 of the field maximum; `n_merge` 1 to 3 is identical), and by the
+      background cost and the gradient norm of a 4D-Var inversion (the sums
+      differ by 1 to 3 units in the last place).
+  - **Speed on the CPU:** once compiled, a lat-lon PPM run (72×37, 10 steps per
+    hour) takes about 0.75 times as long per step at 1, 8 and 16 threads, and a
+    C24 PPM run about 0.8 times. Loading the package and compiling the kernels
+    take about 2 s longer in each new process, so a one-day run on such a small
+    grid with 8 or more threads is up to 2 s slower in total.
+  - **Speed on CUDA** (L40S, Float32): cubed-sphere advection takes 0.5 to 0.85
+    times as long at C90 with 72 levels. CMFMC convection there now launches
+    32×4 tiles, because the former 16×16 tiles became 1.36 times slower. On a
+    360×180 lat-lon grid CMFMC takes 1.2 times as long as before.
+  - **Metal** (Apple M5 Pro, Float32): the Metal tests pass, and 23 operator
+    cases match the former versions (Metal.jl 1.9.3) bit for bit. At C90 with
+    72 levels cubed-sphere advection takes 0.43 to 0.66 times as long and CMFMC
+    convection about 0.6 times; on a 360×180 lat-lon grid CMFMC takes 1.2 times
+    as long. The GEOS-Chem non-local diffusivity now compiles on Metal, and
+    time-varying surface fluxes stored as views can be uploaded; both failed
+    with Metal.jl 1.9.3. The benchmark harness uses the error reports of
+    Metal.jl 1.13.
+  - No ROCm hardware has run these versions yet; every kernel compiles for it.
+- `Architectures.launch_or_loop!` launches a function over an index range as a
+  kernel on a device and as a threaded loop on the host. The GEOS-Chem non-local
+  and TM5 `Calc_Kzz` diffusivities and the surface pressure of the spectral
+  preprocessor use it, because PoCL's `exp`, `log`, `cbrt` and powers differ
+  from Julia's in the last bits.
+
 - GEOS native preprocessing (GEOS-IT and GEOS-FP) reads `MFXC`/`MFYC` with
   the FV3 conventions: each is the flux through the **west** (south) face of
   its cell, and a panel's east/north edge faces come from the neighbouring
@@ -1332,7 +1376,7 @@ pairing. Attached CATRINE TM5 convection remains accepted.
   workspace was not checked on this path.
 - The ledgers rely on IEEE arithmetic without fast-math reassociation (which
   would break `TwoSum`). They are tested on CPU and CUDA; the Metal checks
-  (`test/diagnostic/test_metal_kernels.jl`) have not been run yet.
+  (`test/diagnostic/test_metal_kernels.jl`) pass on an Apple M5 Pro.
 - **ERA5 spectral pole rows are ordinary cells** (issue #58, pera-noaa). The
   spectral preprocessor set the zonal mass flux of the two pole rows of every
   lat-lon target and cubed-sphere staging grid to zero, although these rows

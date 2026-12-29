@@ -734,7 +734,7 @@ _query_available_bytes(::Val{:cpu}) = Int(Sys.free_memory())
 _query_available_bytes(::Val{:rocm}) =
     Int(Base.invokelatest(getproperty(_main_module(:AMDGPU), :free)))
 _query_available_bytes(::Val{:cuda}) =
-    Int(Base.invokelatest(getproperty(_main_module(:CUDA), :available_memory)))
+    Int(Base.invokelatest(getproperty(_main_module(:CUDA), :free_memory)))
 function _query_available_bytes(::Val{:metal})
     device = Base.invokelatest(getproperty(_main_module(:Metal), :device))
     budget = Base.invokelatest(getproperty, device, :recommendedMaxWorkingSetSize)
@@ -806,13 +806,12 @@ _required_device_bytes(case::BenchmarkCase) =
 """
     _run_case(case) -> Dict
 
-`_time_case`, checked for device errors that do not raise. On Metal the
-case's standard output is captured (`capture_stdout`, `device_errors.jl`)
-and the command buffers Metal.jl reports as failed decide the outcome: an
-out-of-memory buffer gives a `skipped_memory` record, any other failure a
-`failed` one. An exception (from the case, or from a completion barrier that
-never signalled) propagates to the caller ahead of any captured report, unless
-it is itself an out-of-memory error next to out-of-memory reports.
+`_time_case`. On Metal the case ends with a synchronization that throws if a
+command buffer failed (`_drain_metal_command_buffers`); the caller records an
+out-of-memory failure as `skipped_memory` and any other as `failed`. The case's
+standard output is still captured (`capture_stdout`, `device_errors.jl`) and
+checked for printed command-buffer reports, which Metal.jl before 1.10.1 gave
+instead of an exception.
 """
 function _run_case(case::BenchmarkCase)
     case.backend === :metal || return _time_case(case)
@@ -838,35 +837,14 @@ function _run_case(case::BenchmarkCase)
     return outcome
 end
 
-"Seconds the Metal completion barrier waits before it fails the case."
-const METAL_BARRIER_TIMEOUT = 600.0
-
 """
     _drain_metal_command_buffers()
 
-Completion barrier (`completion_barrier`) after a Metal case: commit an
-empty sentinel command buffer on the queue the case's kernels used (Metal.jl's
-task-local `global_queue(device())`, so this runs on the case's task) with a
-completion handler (`MTL.on_completed`) that signals the barrier. When it
-returns, every completion handler of the case has run, so its error reports
-are in the captured output and cannot reach the next case.
+Wait for the command buffers of a Metal case. Metal.jl throws a
+`CommandBufferError` here when one of them failed, so the report cannot reach
+the next case. Call it on the case's task, whose queue ran the kernels.
 """
-function _drain_metal_command_buffers()
-    metal = _main_module(:Metal)
-    completion_barrier(timeout = METAL_BARRIER_TIMEOUT) do signal
-        Base.invokelatest() do
-            mtl = getproperty(metal, :MTL)
-            # Like Metal.synchronize: create and commit inside an autorelease pool.
-            metal.NSAutoreleasePool() do
-                queue = metal.global_queue(metal.device())
-                sentinel = mtl.MTLCommandBuffer(queue)
-                mtl.on_completed(_ -> signal(), sentinel)
-                mtl.commit!(sentinel)
-            end
-        end
-    end
-    return nothing
-end
+_drain_metal_command_buffers() = _sync(:metal)
 
 "Raw record of a case that was not run because it does not fit in device memory."
 function _skipped_result(case::BenchmarkCase, reason::AbstractString)

@@ -39,7 +39,8 @@ Geometry and topology decisions come from
   derived diagnostics for LL, RG, and CS runs
 - `Parameters/` — physical constants and planetary parameters
 - `Architectures.jl` — unified CPU/vendor-specific GPU execution policies,
-  kernel launching (`launch!`) and point operations (`AbstractPointOp`,
+  kernel launching (`launch!`, `launch_or_loop!`: a kernel on a device, a
+  threaded loop on the host) and point operations (`AbstractPointOp`,
   `Fused`, `Sequence`: a kernel body written once, fused by dispatch;
   `copy_arrays!`: a set of device copies as one queued launch). The declared shared
   `_neumaier_sum(f, ks, T)` helper provides compensated sums in `ks` order

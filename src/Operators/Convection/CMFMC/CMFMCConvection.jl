@@ -338,7 +338,7 @@ function apply_convection!(q_raw::NTuple{6, <:AbstractArray{FT, 4}},
     backend = get_backend(q_raw[1])
     # One launch per substep covers the six panels (the third index selects
     # the panel); each column runs as in a one-panel launch.
-    kernel = _cmfmc_cs_panels_column_kernel!(backend, (16, 16))
+    kernel = _cmfmc_cs_panels_column_kernel!(backend, _cmfmc_cs_workgroupsize(backend))
     # The clamped variant is not ledgered and keeps no carry.
     carry = op.clamp ? nothing : _cmfmc_ledger_carry!(workspace, (Nc, Nc, Nt))
     carry_panels = ntuple(p -> carry === nothing ? nothing : carry[p], 6)

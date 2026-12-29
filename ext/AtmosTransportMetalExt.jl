@@ -23,9 +23,8 @@ AtmosTransport.Architectures._total_accumulator_type(::MetalBackend) = Float32
 # Apple silicon shares one memory between CPU and GPU: a shared-storage buffer
 # is a device array that host code reads and writes through an `Array` over
 # the same bytes. Raw transport-window staging reads each window straight into
-# such a buffer, which the unpack kernels then read, instead of uploading it
-# with `copyto!` (which synchronizes the queue and stages through a temporary
-# buffer for every call).
+# such a buffer, which the unpack kernels then read, instead of uploading a
+# host copy.
 AtmosTransport.Architectures._host_memory_model(::MtlArray) =
     AtmosTransport.Architectures.UnifiedHostMemory()
 
@@ -38,13 +37,14 @@ end
 # arrays bound directly (see `Architectures.fusion_policy`).
 AtmosTransport.Architectures.fusion_policy(::MetalBackend) = AtmosTransport.Architectures.SeparateLaunches()
 
-# Metal's ordinary host-to-MtlArray `copyto!` synchronizes the global queue
-# before every transfer. For dense, same-eltype Array-to-MtlArray copies, sync
-# once for the whole dispatch group and use the lower-level transfer primitive.
-# The primitive is deliberately called without `async=true`: private-storage
-# arrays therefore wait for each blit to complete. This removes repeated global
-# queue synchronizations, but Metal staging still includes every DMA completion
-# wait. Other source/destination pairs retain the ordinary `_copy_slice!` path.
+# Older Metal.jl versions (such as 1.9) synchronized the global queue in every
+# host-to-MtlArray `copyto!`. For dense, same-eltype Array-to-MtlArray copies
+# this hook synchronizes once for the whole dispatch group and calls the
+# lower-level transfer primitive, without `async=true`: the primitive returns
+# when the host array may be reused. Metal.jl 1.13's `copyto!` calls the same
+# primitive without a queue synchronization, so the hook should no longer be
+# needed; it stays until both paths have been compared on an Apple GPU. Other
+# source/destination pairs retain the ordinary `_copy_slice!` path.
 const SurfaceFlux = AtmosTransport.Operators.SurfaceFlux
 
 function _copy_flux_slice_lowlevel!(dest::MtlArray{T}, slot::Integer,

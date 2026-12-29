@@ -160,8 +160,8 @@ function _load_window_into_existing_backend!(existing_window,
     _window_backend_adapter(model_air_mass) === Array &&
         return SectionTimer.time_section(() -> _load_window(driver, win), :window_load_host)
     _staged_window_load!(existing_window, driver, win, host_staging)
-    # The uploads (asynchronous from page-locked memory) and unpack kernels run
-    # on this task's queue: finish them before the staging buffers are refilled
+    # The uploads (asynchronous with some backends) and unpack kernels run on
+    # this task's queue: finish them before the staging buffers are refilled
     # or the device window is handed to the stepping task.
     SectionTimer.time_section(:window_backend_copy) do
         Architectures.synchronize_storage!(model_air_mass)

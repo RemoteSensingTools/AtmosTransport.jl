@@ -202,7 +202,8 @@ end
                surface.hflux[1], surface.t2m[1], kernel_dz, areas, f.params, Hp;
                ndrange = (Nx, Ny))
         synchronize(CPU())
-        @test kernel_kz == cache[1]
+        # A host kernel's cube root is PoCL's, which rounds differently from Julia's.
+        @test all(isapprox.(kernel_kz, cache[1]; rtol = 8eps(FT)))
         @test kernel_dz == thickness[1]
 
         adapted = Adapt.adapt(Array, f)

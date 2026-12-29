@@ -11,26 +11,12 @@ one (plan 21 budget for JET iteration was 1 day).
 
 ## Known-tolerated noise sources
 
-Two patterns dominate the current report count and are NOT bugs:
+Two patterns make up almost all of the current reports and are NOT bugs:
 
-1. **KernelAbstractions `kwcall` dispatch** — JET can't prove that
-   `kernel(args...; ndrange=(...))` dispatches to the CPU or GPU
-   backend because `KA.Kernel` is generic over its Backend type
-   parameter. Every KA-using package hits this. Documented at
-   https://github.com/aviatesk/JET.jl/issues/?q=KernelAbstractions.
-   JET/Julia 1.12 reports more of these known-tolerated paths than
-   the Julia 1.10 JET stack, so the baseline is version-aware. The
-   exact-TM5 `dkg` diffusion path adds two kernels and four reports
-   (the failed GPU union-split branch and its propagated return type
-   for each kernel), without introducing runtime type instability.
-   Conservative CS seam caching and paired application add two more kernels
-   with the same four-report pattern on Julia 1.12 (measured separately with
-   the V100 paths passing through 65 tracers). The two conservative Dkg mass
-   kernels add the same four-report pattern; their CPU and V100 reference and
-   transpose checks pass through 65 tracers.
-   Lin-Rood halo-gradient kernels add two instances of the same unresolved
-   GPU `kwcall` pattern. Their Float32/Float64 transporting-footprint and
-   checkpoint checks pass with scalar GPU indexing disabled.
+1. **`Union{Nothing, T}` values checked elsewhere** — the progress bar of a
+   run timer, the reference time of an emission series, the lock of the input
+   stager: the calling code has already excluded `nothing`, which JET cannot
+   see.
 
 2. **Parametric `@kwdef` zero-arg constructors** — `Base.@kwdef`
    auto-generates a zero-arg constructor for
@@ -72,12 +58,10 @@ const HOT_PATH_MODULES = (
     AtmosTransport.Grids,
 )
 
-# Snapshot baselines captured during CI runs. Dominant sources are the
-# known-tolerated patterns documented above.
-# The 1.12 baseline was re-measured on this branch with JET 0.11.5 after the
-# PR-A merge: 115 reports. The drop from the former allowance reflects the
-# current Julia 1.12/JET inference stack; the remaining reports are the
-# known-tolerated patterns documented above.
+# Snapshot baselines. Julia 1.12.6 and 1.13.1 with JET 0.12.3 and
+# KernelAbstractions 0.10.9: 24 reports, almost all from the two patterns
+# documented above. (KernelAbstractions 0.9 added 88: kernel launches whose
+# backend JET could not resolve.)
 # Julia 1.10.12 / JET 0.9.14: before the module renames every counted report was
 # a JET load-time UndefVarError (118), so no hot-path inference ran on 1.10.
 # JET 0.9 resolves a relative `..Core` import to Julia's built-in Core and a
@@ -86,7 +70,7 @@ const HOT_PATH_MODULES = (
 # and Inversion.Observations -> ObservationBinding removes all of them: 0.
 # Keep these at the expected counts so the snapshot remains a real gate.
 const JET_HOT_PATH_BASELINE_1_10 = 0
-const JET_HOT_PATH_BASELINE_1_12 = 115
+const JET_HOT_PATH_BASELINE_1_12 = 24
 const JET_HOT_PATH_BASELINE =
     VERSION >= v"1.12" ? JET_HOT_PATH_BASELINE_1_12 :
                          JET_HOT_PATH_BASELINE_1_10
