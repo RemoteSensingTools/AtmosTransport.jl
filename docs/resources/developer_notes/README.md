@@ -18,6 +18,10 @@ Meteorology and preprocessing:
 - `ERA5_SPECTRAL_HUMIDITY_CONSISTENCY.md` — humidity and pressure consistency
   in spectral ERA5 conversion.
 - `GEOSIT_C180_GCHP_ATMOS_VARIABLE_MAPPING.md` — GEOS-IT C180 variable mapping.
+- `GEOS_IT_ERA5_MERRA2_COMPARISON_2026-12-23.md` — GEOS-IT, ERA5 and MERRA-2 on
+  C180, 1-5 December 2021: grid-scale tracer noise after the face correction,
+  full-physics differences between GEOS-IT and ERA5, and two pitfalls when
+  comparing binaries or runs with different layers.
 - `GEOS_MASS_FLUX_UTLS_FINGERING.md` — investigation of native GEOS mass-flux
   artifacts in the UTLS.
 - `GEOS_NATIVE_MASS_FLUX_CONVENTION_2026-12-19.md` — evidence that GEOS
