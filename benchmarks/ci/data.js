@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797727450678,
+  "lastUpdate": 1797846023811,
   "repoUrl": "https://github.com/RemoteSensingTools/AtmosTransport.jl",
   "entries": {
     "Benchmark": [
@@ -141520,6 +141520,726 @@ window.BENCHMARK_DATA = {
             "value": 0.013407116,
             "unit": "s/step",
             "extra": "{\"manifest_sha256\":\"a45a11cdbf011ed41c381027b885bfcf29d569f021be4356d410ebfc2ed5d2ef\",\"commit\":\"77067318730d0b371562b01adcdddf3f779f752f\",\"julia_version\":\"1.13.5\"}"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "fronge@gmail.com",
+            "name": "Christian Frankenberg",
+            "username": "cfranken"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7fabd472991e8d061b40885725c595227e242673",
+          "message": "Merge pull request #187 from RemoteSensingTools/fix/geos-native-flux-conventions\n\nFix GEOS native mass-flux staggering and air basis",
+          "timestamp": "2026-12-21T01:35:01-08:00",
+          "tree_id": "4674fc809748bd530734aa4ac069d8e006382539",
+          "url": "https://github.com/RemoteSensingTools/AtmosTransport.jl/commit/7fabd472991e8d061b40885725c595227e242673"
+        },
+        "date": 1797845973418,
+        "tool": "customSmallerIsBetter",
+        "benches": [
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32",
+            "value": 0.001950588,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":1.574909719530726e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / cs_halo_rm_y",
+            "value": 0.000037,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / advection",
+            "value": 0.001939,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / cs_cfl_x",
+            "value": 0.000112,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / cs_sweep_z",
+            "value": 0.000389,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / cs_sweep_y",
+            "value": 0.000567,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / cs_halo_m_x",
+            "value": 0.000081,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / cs_sweep_x",
+            "value": 0.000631,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / cs_halo_rm_x",
+            "value": 0.000074,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float32 / cs_halo_m_y",
+            "value": 0.000037,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32",
+            "value": 0.003433508,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":3.578847056712843e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / cs_halo_rm_y",
+            "value": 0.000097,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / advection",
+            "value": 0.003425,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / cs_cfl_x",
+            "value": 0.000115,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / cs_sweep_z",
+            "value": 0.000706,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / cs_sweep_y",
+            "value": 0.001099,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / cs_halo_m_x",
+            "value": 0.000049,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / cs_sweep_x",
+            "value": 0.001075,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / cs_halo_rm_x",
+            "value": 0.00019,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float32 / cs_halo_m_y",
+            "value": 0.000026,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 diffusion 1tr / CPU-AMD / Float32",
+            "value": 0.000145601,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":2.109875618986133e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 diffusion 1tr / CPU-AMD / Float32 / advection",
+            "value": 0.000137,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 diffusion 4tr / CPU-AMD / Float32",
+            "value": 0.000224892,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":5.463956032228803e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 diffusion 4tr / CPU-AMD / Float32 / advection",
+            "value": 0.000214,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 convection 1tr / CPU-AMD / Float32",
+            "value": 0.000229377,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":1.339279875488824e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 convection 1tr / CPU-AMD / Float32 / convection",
+            "value": 0.000217,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 convection 4tr / CPU-AMD / Float32",
+            "value": 0.000346694,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":3.5443359273595735e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 convection 4tr / CPU-AMD / Float32 / convection",
+            "value": 0.000336,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32",
+            "value": 0.00255894,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":1.200497080822528e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / cs_halo_rm_y",
+            "value": 0.000025,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / advection",
+            "value": 0.002337,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / cs_cfl_x",
+            "value": 0.000121,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / cs_sweep_z",
+            "value": 0.000528,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / cs_sweep_y",
+            "value": 0.000674,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / convection",
+            "value": 0.000207,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / diffusion",
+            "value": 0.000053,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / cs_halo_m_x",
+            "value": 0.000047,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / cs_sweep_x",
+            "value": 0.000767,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / cs_halo_rm_x",
+            "value": 0.00005,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float32 / cs_halo_m_y",
+            "value": 0.000024,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32",
+            "value": 0.004024036,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":3.0536506134636966e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / cs_halo_rm_y",
+            "value": 0.000119,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / advection",
+            "value": 0.003698,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / cs_cfl_x",
+            "value": 0.000121,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / diffusion",
+            "value": 0.000106,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / cs_sweep_z",
+            "value": 0.000703,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / cs_sweep_y",
+            "value": 0.001134,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / convection",
+            "value": 0.000312,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / cs_halo_m_x",
+            "value": 0.000051,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / cs_sweep_x",
+            "value": 0.00116,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / cs_halo_rm_x",
+            "value": 0.000209,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float32 / cs_halo_m_y",
+            "value": 0.000027,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 io 1tr / CPU-AMD / Float32",
+            "value": 0.000632717,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":4.8552512418664275e6,\"bytes_per_second\":6.369577552049336e8,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 io 1tr / CPU-AMD / Float32 / io",
+            "value": 0.000632717,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 io 4tr / CPU-AMD / Float32",
+            "value": 0.000687229,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":1.788050271452456e7,\"bytes_per_second\":9.219241330037004e8,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 io 4tr / CPU-AMD / Float32 / io",
+            "value": 0.000687229,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 adjoint 1tr / CPU-AMD / Float32",
+            "value": 0.010074927,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":304915.3606770551,\"adjoint_runs_per_second\":99.25630230372886,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 adjoint 1tr / CPU-AMD / Float32 / adjoint_forward_reverse",
+            "value": 0.010074927,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64",
+            "value": 0.002171122,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":1.414936608813323e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / cs_halo_rm_y",
+            "value": 0.000038,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / advection",
+            "value": 0.002161,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / cs_cfl_x",
+            "value": 0.000141,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / cs_sweep_z",
+            "value": 0.000405,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / cs_sweep_y",
+            "value": 0.000681,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / cs_halo_m_x",
+            "value": 0.000061,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / cs_sweep_x",
+            "value": 0.000695,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / cs_halo_rm_x",
+            "value": 0.000067,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 1tr / CPU-AMD / Float64 / cs_halo_m_y",
+            "value": 0.000036,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64",
+            "value": 0.004088311,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":3.0056421832879153e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / cs_halo_rm_y",
+            "value": 0.000128,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / advection",
+            "value": 0.004078,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / cs_cfl_x",
+            "value": 0.000133,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / cs_sweep_z",
+            "value": 0.000948,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / cs_sweep_y",
+            "value": 0.00118,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / cs_halo_m_x",
+            "value": 0.000056,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / cs_sweep_x",
+            "value": 0.001277,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / cs_halo_rm_x",
+            "value": 0.00023,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 advection 4tr / CPU-AMD / Float64 / cs_halo_m_y",
+            "value": 0.000029,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 diffusion 1tr / CPU-AMD / Float64",
+            "value": 0.00011942,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":2.5724334282364763e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 diffusion 1tr / CPU-AMD / Float64 / advection",
+            "value": 0.00011,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 diffusion 4tr / CPU-AMD / Float64",
+            "value": 0.000169215,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":7.26176757379665e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 diffusion 4tr / CPU-AMD / Float64 / advection",
+            "value": 0.000161,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 convection 1tr / CPU-AMD / Float64",
+            "value": 0.000231289,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":1.3282084318752728e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 convection 1tr / CPU-AMD / Float64 / convection",
+            "value": 0.000223,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 convection 4tr / CPU-AMD / Float64",
+            "value": 0.000366382,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":3.3538765550709367e7,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 convection 4tr / CPU-AMD / Float64 / convection",
+            "value": 0.000358,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64",
+            "value": 0.002240082,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":1.3713783691846994e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / cs_halo_rm_y",
+            "value": 0.00004,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / advection",
+            "value": 0.001999,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / cs_cfl_x",
+            "value": 0.00012,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / diffusion",
+            "value": 0.000051,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / cs_sweep_z",
+            "value": 0.000394,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / cs_sweep_y",
+            "value": 0.000578,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / convection",
+            "value": 0.000228,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / cs_halo_m_x",
+            "value": 0.000072,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / cs_sweep_x",
+            "value": 0.000607,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / cs_halo_rm_x",
+            "value": 0.000079,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 1tr / CPU-AMD / Float64 / cs_halo_m_y",
+            "value": 0.000036,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64",
+            "value": 0.003682348,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":3.337001282877121e6,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / cs_halo_rm_y",
+            "value": 0.00013,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / advection",
+            "value": 0.003337,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / cs_cfl_x",
+            "value": 0.000138,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / diffusion",
+            "value": 0.000112,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / cs_sweep_z",
+            "value": 0.000631,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / cs_sweep_y",
+            "value": 0.000927,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / convection",
+            "value": 0.000334,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / cs_halo_m_x",
+            "value": 0.000049,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / cs_sweep_x",
+            "value": 0.00098,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / cs_halo_rm_x",
+            "value": 0.000265,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 full 4tr / CPU-AMD / Float64 / cs_halo_m_y",
+            "value": 0.000024,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 io 1tr / CPU-AMD / Float64",
+            "value": 0.000772328,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":3.977584653152547e6,\"bytes_per_second\":1.0422644265130877e9,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 io 1tr / CPU-AMD / Float64 / io",
+            "value": 0.000772328,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 io 4tr / CPU-AMD / Float64",
+            "value": 0.001062226,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":1.1568159694829537e7,\"bytes_per_second\":1.1917699246676319e9,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 io 4tr / CPU-AMD / Float64 / io",
+            "value": 0.001062226,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "CPU Synthetic CS Sweep / C4 L32 adjoint 1tr / CPU-AMD / Float64",
+            "value": 0.008664876,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"device\":\"AMD EPYC 9V45 96-Core Processor\",\"updates_per_second\":354534.79080369987,\"adjoint_runs_per_second\":115.40846054807939,\"julia_version\":\"1.13.5\"}"
+          },
+          {
+            "name": "Operator Breakdown / CPU Synthetic CS Sweep / C4 L32 adjoint 1tr / CPU-AMD / Float64 / adjoint_forward_reverse",
+            "value": 0.008664876,
+            "unit": "s/step",
+            "extra": "{\"manifest_sha256\":\"1d6595d2c4f3a28cfa6754686e458434253d62c9139dce2852d0aa87b48e3eb1\",\"commit\":\"7fabd472991e8d061b40885725c595227e242673\",\"julia_version\":\"1.13.5\"}"
           }
         ]
       }
