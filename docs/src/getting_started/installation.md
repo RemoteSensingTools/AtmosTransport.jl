@@ -123,8 +123,8 @@ float_type = "Float32"
   Float64. Hardware validation is pending; see the [ROCm runbook](../development/rocm.md).
 - Apple Silicon runs use Metal and require `Float32`. The extension has
   passed a C90/L66 forward smoke test on an M5 Pro with six and 32 tracers, including PPM, Dkg diffusion and full TM5 convection.
-  That test used Metal.jl 1.10.3, which is no longer supported; the current versions have not run on an Apple GPU yet.
-  Broader operator coverage and Metal adjoints remain unverified; see
+  That test used Metal.jl 1.10.3, which is no longer supported. With Metal.jl 1.13 the Metal kernel tests and a small forward
+  smoke test pass on the same machine. Metal adjoints run, but their values remain unverified; see
   [Validation status](@ref).
 - The runtime fails clearly if a requested GPU backend is unavailable; it does
   not silently change the execution path to CPU.

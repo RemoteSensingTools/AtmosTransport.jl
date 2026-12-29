@@ -31,9 +31,15 @@
     times as long at C90 with 72 levels. CMFMC convection there now launches
     32×4 tiles, because the former 16×16 tiles became 1.36 times slower. On a
     360×180 lat-lon grid CMFMC takes 1.2 times as long as before.
-  - No Metal or ROCm hardware has run these versions yet; every kernel compiles
-    for both. In the Metal extension only comments changed, and the benchmark
-    harness now uses the error reports of Metal.jl 1.13.
+  - **Metal** (Apple M5 Pro, Float32): the Metal tests pass, and 23 operator
+    cases match the former versions (Metal.jl 1.9.3) bit for bit. At C90 with
+    72 levels cubed-sphere advection takes 0.43 to 0.66 times as long and CMFMC
+    convection about 0.6 times; on a 360×180 lat-lon grid CMFMC takes 1.2 times
+    as long. The GEOS-Chem non-local diffusivity now compiles on Metal, and
+    time-varying surface fluxes stored as views can be uploaded; both failed
+    with Metal.jl 1.9.3. The benchmark harness uses the error reports of
+    Metal.jl 1.13.
+  - No ROCm hardware has run these versions yet; every kernel compiles for it.
 - `Architectures.launch_or_loop!` launches a function over an index range as a
   kernel on a device and as a threaded loop on the host. The GEOS-Chem non-local
   and TM5 `Calc_Kzz` diffusivities and the surface pressure of the spectral
@@ -1370,7 +1376,7 @@ pairing. Attached CATRINE TM5 convection remains accepted.
   workspace was not checked on this path.
 - The ledgers rely on IEEE arithmetic without fast-math reassociation (which
   would break `TwoSum`). They are tested on CPU and CUDA; the Metal checks
-  (`test/diagnostic/test_metal_kernels.jl`) have not been run yet.
+  (`test/diagnostic/test_metal_kernels.jl`) pass on an Apple M5 Pro.
 - **ERA5 spectral pole rows are ordinary cells** (issue #58, pera-noaa). The
   spectral preprocessor set the zonal mass flux of the two pole rows of every
   lat-lon target and cubed-sphere staging grid to zero, although these rows

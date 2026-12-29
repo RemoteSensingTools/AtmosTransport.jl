@@ -178,7 +178,8 @@ memory (`Insufficient Memory (...ErrorOutOfMemory)`) the case is recorded as
 `skipped_memory`, otherwise as `failed`. The harness also captures the case's
 standard output ([`src/device_errors.jl`](src/device_errors.jl)) and treats
 printed command-buffer reports, which older Metal.jl versions gave, the same
-way. This path has not been run with Metal.jl 1.13 yet.
+way. With Metal.jl 1.13 only successful cases have been run, so the failure
+path is untested there.
 
 The estimate is a linear model of the arrays a case allocates, fitted on CPU:
 the summed size of every array reachable from the model after construction
